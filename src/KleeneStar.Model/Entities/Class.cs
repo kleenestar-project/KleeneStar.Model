@@ -62,6 +62,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets a value indicating whether the class is abstract.
         /// </summary>
+        [RestConverter<RestValueConverterBool>]
         public bool IsAbstract { get; set; }
 
         /// <summary>
@@ -86,6 +87,7 @@ namespace KleeneStar.Model.Entities
         /// copying a field by hand. The flag offers the class as a blueprint; it changes nothing
         /// about the class itself.
         /// </remarks>
+        [RestConverter<RestValueConverterBool>]
         public bool IsBlueprint { get; set; }
 
         /// <summary>
@@ -109,6 +111,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets a value indicating whether the class is sealed.
         /// </summary>
+        [RestConverter<RestValueConverterBool>]
         public bool Sealed { get; set; }
 
         /// <summary>
@@ -133,6 +136,7 @@ namespace KleeneStar.Model.Entities
         /// portal as a request type. Portal-visible classes appear in the portal's
         /// request-type catalog; their objects surface as portal issues.
         /// </summary>
+        [RestConverter<RestValueConverterBool>]
         public bool PortalVisible { get; set; }
 
         /// <summary>
