@@ -157,7 +157,12 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Indicates one of a few options, offered as radio buttons.
         /// </summary>
-        Radio
+        Radio,
+
+        /// <summary>
+        /// Indicates an ordered path of object references across dependent levels.
+        /// </summary>
+        CascadingReference = 30
     }
 
     /// <summary>
@@ -207,6 +212,7 @@ namespace KleeneStar.Model.Entities
                 FieldType.Tile => Guid.Parse("FA470863-19D2-4B5F-3CE4-385AFB1CA900"),
                 FieldType.Move => Guid.Parse("0B581974-2AE3-4C60-4DF5-496B0C2DBA11"),
                 FieldType.Cascading => Guid.Parse("1C692A85-3BF4-4D71-5E06-5A7C1D3ECB22"),
+                FieldType.CascadingReference => Guid.Parse("24E33C16-EEB0-4613-AD00-623A73720C6E"),
                 FieldType.Radio => Guid.Parse("2D7A3B96-4C05-4E82-6F17-6B8D2E4FDC33"),
                 _ => Guid.Empty
             };
@@ -249,6 +255,7 @@ namespace KleeneStar.Model.Entities
                 FieldType.Tile => "kleenestar.core:fieldtype.tile.label",
                 FieldType.Move => "kleenestar.core:fieldtype.move.label",
                 FieldType.Cascading => "kleenestar.core:fieldtype.cascading.label",
+                FieldType.CascadingReference => "kleenestar.core:fieldtype.cascadingreference.label",
                 FieldType.Radio => "kleenestar.core:fieldtype.radio.label",
                 _ => null
             };
@@ -297,6 +304,7 @@ namespace KleeneStar.Model.Entities
                 FieldType.Tile => "tile",
                 FieldType.Move => "move",
                 FieldType.Cascading => "enum",
+                FieldType.CascadingReference => "ref",
                 FieldType.Radio => "choice",
                 _ => "string"
             };

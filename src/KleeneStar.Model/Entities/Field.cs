@@ -150,6 +150,11 @@ namespace KleeneStar.Model.Entities
         public string OptionParents { get; set; }
 
         /// <summary>
+        /// Gets or sets the ordered JSON configuration of the cascading reference levels.
+        /// </summary>
+        public string ReferenceLevels { get; set; }
+
+        /// <summary>
         /// Gets or sets the unique identifier of the workflow assigned to this field.
         /// Applies only to fields of type <see cref="FieldType.Workflow"/>.
         /// </summary>

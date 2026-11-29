@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 [DbContext(typeof(KleeneStarDbContext))]
-[Migration("20261129110747_InitialCreate")]
-partial class _20261129110747_InitialCreate
+[Migration("20261129165047_InitialCreate")]
+partial class _20261129165047_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1726,6 +1726,10 @@ partial class _20261129110747_InitialCreate
                     .HasMaxLength(256)
                     .HasColumnType("TEXT")
                     .HasColumnName("Placeholder");
+
+                b.Property<string>("ReferenceLevels")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("ReferenceLevels");
 
                 b.Property<string>("RegexPattern")
                     .HasColumnType("TEXT")

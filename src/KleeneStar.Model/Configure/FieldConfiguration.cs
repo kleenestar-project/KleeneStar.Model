@@ -117,6 +117,9 @@ namespace KleeneStar.Model.Configure
             builder.Property(x => x.OptionParents)
                 .HasColumnName("OptionParents");
 
+            builder.Property(x => x.ReferenceLevels)
+                .HasColumnName("ReferenceLevels");
+
             builder.Property(x => x.Options)
                 .HasColumnName("Options")
                 .HasConversion
