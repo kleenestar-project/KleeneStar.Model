@@ -1,4 +1,4 @@
-﻿using KleeneStar.Model.Entities;
+using KleeneStar.Model.Entities;
 using Microsoft.EntityFrameworkCore;
 using WebExpress.WebIndex.Queries;
 
@@ -30,6 +30,11 @@ namespace KleeneStar.Model
         /// Gets or sets the collection of fields.
         /// </summary>
         public DbSet<Field> Fields { get; set; }
+
+        /// <summary>
+        /// Gets or sets the class-specific field presentation overrides.
+        /// </summary>
+        public DbSet<FieldOverride> FieldOverrides { get; set; }
 
         /// <summary>
         /// Gets or sets the collection of security levels.
@@ -459,6 +464,41 @@ namespace KleeneStar.Model
         public DbSet<FieldCatalogBinding> FieldCatalogBindings { get; set; }
 
         /// <summary>
+        /// Gets or sets the schedules of appointments (kept by the calendar plugin).
+        /// </summary>
+        public DbSet<Appointment> Appointments { get; set; }
+
+        /// <summary>
+        /// Gets or sets the participants of appointments.
+        /// </summary>
+        public DbSet<AppointmentParticipant> AppointmentParticipants { get; set; }
+
+        /// <summary>
+        /// Gets or sets the resource bookings of appointments.
+        /// </summary>
+        public DbSet<AppointmentResource> AppointmentResources { get; set; }
+
+        /// <summary>
+        /// Gets or sets the further layers of workspace calendars.
+        /// </summary>
+        public DbSet<AppointmentCalendarSource> AppointmentCalendarSources { get; set; }
+
+        /// <summary>
+        /// Gets or sets the settings of polls (kept by the poll plugin).
+        /// </summary>
+        public DbSet<Poll> Polls { get; set; }
+
+        /// <summary>
+        /// Gets or sets the options of polls.
+        /// </summary>
+        public DbSet<PollOption> PollOptions { get; set; }
+
+        /// <summary>
+        /// Gets or sets the votes of polls.
+        /// </summary>
+        public DbSet<PollVote> PollVotes { get; set; }
+
+        /// <summary>
         /// Initializes a new instance of the class using the specified options.
         /// </summary>
         /// <param name="options">
@@ -480,7 +520,10 @@ namespace KleeneStar.Model
         /// <param name="optionsBuilder">The builder of the context options.</param>
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.AddInterceptors(Interceptors.StringComparisonQueryInterceptor.Instance, Interceptors.EntityVersionInterceptor.Instance);
+            optionsBuilder.AddInterceptors(
+                Interceptors.StringComparisonQueryInterceptor.Instance,
+                Interceptors.SelectionCardinalityInterceptor.Instance,
+                Interceptors.EntityVersionInterceptor.Instance);
         }
 
         /// <summary>

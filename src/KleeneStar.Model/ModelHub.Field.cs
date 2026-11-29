@@ -1,4 +1,4 @@
-﻿using KleeneStar.Model.Entities;
+using KleeneStar.Model.Entities;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -116,6 +116,7 @@ namespace KleeneStar.Model
 
             using var db = CreateDbContext();
 
+            db.FieldOverrides.RemoveRange(db.FieldOverrides.Where(x => x.FieldId == fieldEntry.Id));
             db.RemoveEntity(fieldEntry);
 
             // persist changes

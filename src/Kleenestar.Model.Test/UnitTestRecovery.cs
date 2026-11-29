@@ -65,6 +65,81 @@ namespace KleeneStar.Model.Test
         }
 
         /// <summary>
+        /// Persists explicit inherited field settings on the migrated schema without changing the base field.
+        /// </summary>
+        [Fact]
+        public void InheritedFieldSettingsPreserveExplicitValues()
+        {
+            // arrange
+            using var db = ModelHub.CreateDbContext();
+            db.Database.Migrate();
+            var workspace = new Workspace { Key = "INHERIT", Name = "Inheritance" };
+            var parent = new Class { WorkspaceId = workspace.Id, Name = "Base" };
+            var child = new Class { WorkspaceId = workspace.Id, Name = "Derived", InheritedId = parent.Id };
+            var field = new Field { ClassId = parent.Id, Name = "Serial" };
+            var settings = new FieldOverride
+            {
+                ClassId = child.Id,
+                FieldId = field.Id,
+                Label = "Device serial",
+                Required = false,
+                HelpText = ""
+            };
+            db.Workspaces.Add(workspace);
+            db.Classes.AddRange(parent, child);
+            db.Fields.Add(field);
+
+            // act
+            db.FieldOverrides.Add(settings);
+            db.SaveChanges();
+            db.ChangeTracker.Clear();
+
+            // validation
+            var local = Assert.Single(db.FieldOverrides);
+            Assert.Equal(child.Id, local.ClassId);
+            Assert.Equal(field.Id, local.FieldId);
+            Assert.Equal("Device serial", local.Label);
+            Assert.False(local.Required);
+            Assert.Equal("", local.HelpText);
+            Assert.Equal("Serial", db.Fields.Single().Name);
+        }
+
+        /// <summary>
+        /// Persists a changed field type and normalizes only the former multiple selection type.
+        /// </summary>
+        /// <param name="submittedType">The field type supplied by the caller.</param>
+        /// <param name="expectedType">The field type expected after the update.</param>
+        /// <param name="expectedCardinality">The expected cardinality after the update.</param>
+        [Theory]
+        [InlineData(FieldType.Reference, FieldType.Reference, FieldCardinality.Single)]
+        [InlineData(FieldType.Selection, FieldType.Selection, FieldCardinality.Single)]
+        [InlineData((FieldType)29, FieldType.Selection, FieldCardinality.Multiple)]
+        public void FieldTypeChangesPersist(FieldType submittedType, FieldType expectedType, FieldCardinality expectedCardinality)
+        {
+            // arrange
+            using var db = ModelHub.CreateDbContext();
+            db.Database.Migrate();
+            var workspace = new Workspace { Key = "TYPE", Name = "Field types" };
+            var owner = new Class { WorkspaceId = workspace.Id, Name = "Device" };
+            var field = new Field { ClassId = owner.Id, Name = "Manufacturer", FieldType = FieldType.Text };
+            db.Workspaces.Add(workspace);
+            db.Classes.Add(owner);
+            db.Fields.Add(field);
+            db.SaveChanges();
+            db.ChangeTracker.Clear();
+
+            // act
+            field.FieldType = submittedType;
+            ModelHub.Update(field);
+
+            // validation
+            var stored = Assert.Single(db.Fields);
+            Assert.Equal(expectedType, stored.FieldType);
+            Assert.Equal(expectedCardinality, stored.Cardinality);
+            Assert.Equal(expectedCardinality == FieldCardinality.Multiple, stored.CardinalityUnlimited);
+        }
+
+        /// <summary>
         /// A backup holds the data as it was, passes the integrity check, and is never written
         /// over an existing one.
         /// </summary>

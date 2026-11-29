@@ -76,6 +76,22 @@ namespace KleeneStar.Model.Forms
     public sealed class FieldRefSnapshot : NodeSnapshot
     {
         /// <summary>
+        /// Gets or sets the local label override, or null to use the field definition.
+        /// </summary>
+        public string LabelOverride { get; set; }
+
+        /// <summary>
+        /// Gets or sets the local required override, or null to use the field definition.
+        /// </summary>
+        public bool? RequiredOverride { get; set; }
+
+        /// <summary>
+        /// Gets or sets the local help override, including an explicitly empty help text.
+        /// </summary>
+        public string HelpOverride { get; set; }
+
+
+        /// <summary>
         /// Gets or sets the unique identifier of the referenced field.
         /// </summary>
         public Guid FieldId { get; set; }
