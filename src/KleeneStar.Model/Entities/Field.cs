@@ -135,7 +135,7 @@ namespace KleeneStar.Model.Entities
         public string RegexPattern { get; set; }
 
         /// <summary>
-        /// Gets or sets the WQL condition for reference targets. A blank condition offers all readable objects.
+        /// Gets or sets the WQL condition for reference targets. A blank condition offers readable objects in the current workspace.
         /// </summary>
         public string Wql { get; set; }
 
