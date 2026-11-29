@@ -15,7 +15,7 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129091926_InitialCreate";
+    public override string LastMigrationId => "20261129110747_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1716,6 +1716,10 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT")
                     .HasColumnName("Name");
 
+                b.Property<string>("OptionParents")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("OptionParents");
+
                 b.Property<string>("Options")
                     .HasColumnType("TEXT")
                     .HasColumnName("Options");
@@ -1756,6 +1760,10 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("WorkflowId")
                     .HasColumnType("TEXT")
                     .HasColumnName("WorkflowId");
+
+                b.Property<string>("Wql")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Wql");
 
                 b.HasKey("RawId");
 

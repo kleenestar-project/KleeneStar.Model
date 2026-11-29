@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20261129091926_InitialCreate : Migration
+public partial class _20261129110747_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -1516,7 +1516,9 @@ public partial class _20261129091926_InitialCreate : Migration
                 CardinalityMax = table.Column<int>(type: "INTEGER", nullable: false),
                 CardinalityUnlimited = table.Column<bool>(type: "INTEGER", nullable: false),
                 RegexPattern = table.Column<string>(type: "TEXT", nullable: true),
+                Wql = table.Column<string>(type: "TEXT", nullable: true),
                 Options = table.Column<string>(type: "TEXT", nullable: true),
+                OptionParents = table.Column<string>(type: "TEXT", nullable: true),
                 WorkflowId = table.Column<Guid>(type: "TEXT", nullable: true),
                 DefaultPriorityId = table.Column<Guid>(type: "TEXT", nullable: true),
                 SelectedPriorityIds = table.Column<string>(type: "TEXT", nullable: true),

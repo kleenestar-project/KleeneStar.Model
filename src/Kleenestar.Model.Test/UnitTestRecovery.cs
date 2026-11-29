@@ -105,6 +105,41 @@ namespace KleeneStar.Model.Test
         }
 
         /// <summary>
+        /// Persists a changed field type and normalizes only the former multiple selection type.
+        /// </summary>
+        /// <param name="submittedType">The field type supplied by the caller.</param>
+        /// <param name="expectedType">The field type expected after the update.</param>
+        /// <param name="expectedCardinality">The expected cardinality after the update.</param>
+        [Theory]
+        [InlineData(FieldType.Reference, FieldType.Reference, FieldCardinality.Single)]
+        [InlineData(FieldType.Selection, FieldType.Selection, FieldCardinality.Single)]
+        [InlineData((FieldType)29, FieldType.Selection, FieldCardinality.Multiple)]
+        public void FieldTypeChangesPersist(FieldType submittedType, FieldType expectedType, FieldCardinality expectedCardinality)
+        {
+            // arrange
+            using var db = ModelHub.CreateDbContext();
+            db.Database.Migrate();
+            var workspace = new Workspace { Key = "TYPE", Name = "Field types" };
+            var owner = new Class { WorkspaceId = workspace.Id, Name = "Device" };
+            var field = new Field { ClassId = owner.Id, Name = "Manufacturer", FieldType = FieldType.Text };
+            db.Workspaces.Add(workspace);
+            db.Classes.Add(owner);
+            db.Fields.Add(field);
+            db.SaveChanges();
+            db.ChangeTracker.Clear();
+
+            // act
+            field.FieldType = submittedType;
+            ModelHub.Update(field);
+
+            // validation
+            var stored = Assert.Single(db.Fields);
+            Assert.Equal(expectedType, stored.FieldType);
+            Assert.Equal(expectedCardinality, stored.Cardinality);
+            Assert.Equal(expectedCardinality == FieldCardinality.Multiple, stored.CardinalityUnlimited);
+        }
+
+        /// <summary>
         /// A backup holds the data as it was, passes the integrity check, and is never written
         /// over an existing one.
         /// </summary>

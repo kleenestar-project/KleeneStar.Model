@@ -520,7 +520,10 @@ namespace KleeneStar.Model
         /// <param name="optionsBuilder">The builder of the context options.</param>
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.AddInterceptors(Interceptors.StringComparisonQueryInterceptor.Instance, Interceptors.EntityVersionInterceptor.Instance);
+            optionsBuilder.AddInterceptors(
+                Interceptors.StringComparisonQueryInterceptor.Instance,
+                Interceptors.SelectionCardinalityInterceptor.Instance,
+                Interceptors.EntityVersionInterceptor.Instance);
         }
 
         /// <summary>

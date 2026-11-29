@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 [DbContext(typeof(KleeneStarDbContext))]
-[Migration("20261129091926_InitialCreate")]
-partial class _20261129091926_InitialCreate
+[Migration("20261129110747_InitialCreate")]
+partial class _20261129110747_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1714,6 +1714,10 @@ partial class _20261129091926_InitialCreate
                     .HasColumnType("TEXT")
                     .HasColumnName("Name");
 
+                b.Property<string>("OptionParents")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("OptionParents");
+
                 b.Property<string>("Options")
                     .HasColumnType("TEXT")
                     .HasColumnName("Options");
@@ -1754,6 +1758,10 @@ partial class _20261129091926_InitialCreate
                 b.Property<Guid?>("WorkflowId")
                     .HasColumnType("TEXT")
                     .HasColumnName("WorkflowId");
+
+                b.Property<string>("Wql")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Wql");
 
                 b.HasKey("RawId");
 

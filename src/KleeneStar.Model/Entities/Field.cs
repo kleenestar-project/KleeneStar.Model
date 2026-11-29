@@ -135,9 +135,19 @@ namespace KleeneStar.Model.Entities
         public string RegexPattern { get; set; }
 
         /// <summary>
+        /// Gets or sets the WQL condition for reference targets. A blank condition offers all readable objects.
+        /// </summary>
+        public string Wql { get; set; }
+
+        /// <summary>
         /// Gets or sets the list of selectable option values for enumerable field types (e.g., Selection).
         /// </summary>
         public List<string> Options { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the optional JSON mapping from cascading option labels to their parent labels.
+        /// </summary>
+        public string OptionParents { get; set; }
 
         /// <summary>
         /// Gets or sets the unique identifier of the workflow assigned to this field.
