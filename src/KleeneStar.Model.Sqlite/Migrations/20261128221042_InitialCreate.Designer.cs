@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 [DbContext(typeof(KleeneStarDbContext))]
-[Migration("20261126042723_InitialCreate")]
-partial class _20261126042723_InitialCreate
+[Migration("20261128221042_InitialCreate")]
+partial class _20261128221042_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -5691,6 +5691,15 @@ partial class _20261126042723_InitialCreate
                 b.Property<Guid>("FieldId")
                     .HasColumnType("TEXT")
                     .HasColumnName("Field");
+
+                b.Property<string>("HelpOverride")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("LabelOverride")
+                    .HasColumnType("TEXT");
+
+                b.Property<bool?>("RequiredOverride")
+                    .HasColumnType("INTEGER");
 
                 b.HasIndex("FieldId");
 
