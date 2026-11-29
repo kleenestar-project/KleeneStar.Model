@@ -1,4 +1,4 @@
-﻿using KleeneStar.Model.Entities;
+using KleeneStar.Model.Entities;
 using Microsoft.EntityFrameworkCore;
 using WebExpress.WebIndex.Queries;
 
@@ -30,6 +30,11 @@ namespace KleeneStar.Model
         /// Gets or sets the collection of fields.
         /// </summary>
         public DbSet<Field> Fields { get; set; }
+
+        /// <summary>
+        /// Gets or sets the class-specific field presentation overrides.
+        /// </summary>
+        public DbSet<FieldOverride> FieldOverrides { get; set; }
 
         /// <summary>
         /// Gets or sets the collection of security levels.

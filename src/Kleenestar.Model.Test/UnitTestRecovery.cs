@@ -65,6 +65,46 @@ namespace KleeneStar.Model.Test
         }
 
         /// <summary>
+        /// Persists explicit inherited field settings on the migrated schema without changing the base field.
+        /// </summary>
+        [Fact]
+        public void InheritedFieldSettingsPreserveExplicitValues()
+        {
+            // arrange
+            using var db = ModelHub.CreateDbContext();
+            db.Database.Migrate();
+            var workspace = new Workspace { Key = "INHERIT", Name = "Inheritance" };
+            var parent = new Class { WorkspaceId = workspace.Id, Name = "Base" };
+            var child = new Class { WorkspaceId = workspace.Id, Name = "Derived", InheritedId = parent.Id };
+            var field = new Field { ClassId = parent.Id, Name = "Serial" };
+            var settings = new FieldOverride
+            {
+                ClassId = child.Id,
+                FieldId = field.Id,
+                Label = "Device serial",
+                Required = false,
+                HelpText = ""
+            };
+            db.Workspaces.Add(workspace);
+            db.Classes.AddRange(parent, child);
+            db.Fields.Add(field);
+
+            // act
+            db.FieldOverrides.Add(settings);
+            db.SaveChanges();
+            db.ChangeTracker.Clear();
+
+            // validation
+            var local = Assert.Single(db.FieldOverrides);
+            Assert.Equal(child.Id, local.ClassId);
+            Assert.Equal(field.Id, local.FieldId);
+            Assert.Equal("Device serial", local.Label);
+            Assert.False(local.Required);
+            Assert.Equal("", local.HelpText);
+            Assert.Equal("Serial", db.Fields.Single().Name);
+        }
+
+        /// <summary>
         /// A backup holds the data as it was, passes the integrity check, and is never written
         /// over an existing one.
         /// </summary>

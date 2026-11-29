@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 [DbContext(typeof(KleeneStarDbContext))]
-[Migration("20261128221042_InitialCreate")]
-partial class _20261128221042_InitialCreate
+[Migration("20261129091926_InitialCreate")]
+partial class _20261129091926_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1795,6 +1795,38 @@ partial class _20261128221042_InitialCreate
                     .IsUnique();
 
                 b.ToTable("FieldCatalogBinding");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.FieldOverride", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("ClassId")
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("FieldId")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("HelpText")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Label")
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<bool?>("Required")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Id");
+
+                b.HasIndex("FieldId");
+
+                b.HasIndex("ClassId", "FieldId")
+                    .IsUnique();
+
+                b.ToTable("FieldOverride");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.Form", b =>
@@ -6076,6 +6108,23 @@ partial class _20261128221042_InitialCreate
                     .HasForeignKey("FieldId")
                     .HasPrincipalKey("Id")
                     .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.FieldOverride", b =>
+            {
+                b.HasOne("KleeneStar.Model.Entities.Class", null)
+                    .WithMany()
+                    .HasForeignKey("ClassId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("KleeneStar.Model.Entities.Field", null)
+                    .WithMany()
+                    .HasForeignKey("FieldId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
             });
 

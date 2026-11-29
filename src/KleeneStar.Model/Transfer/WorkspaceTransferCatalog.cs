@@ -155,6 +155,7 @@ namespace KleeneStar.Model.Transfer
             // class level
             Owned("ClassAllowedChild", "ClassId", "Class"),
             Owned("Field", "ClassId", "Class"),
+            Owned("FieldOverride", "ClassId", "Class"),
             Owned("FieldCatalogBinding", "FieldId", "Field"),
             Owned("Priority", "ClassId", "Class"),
             Owned("SecurityLevel", "ClassId", "Class", new WorkspaceTransferReference("PermittedGroupIds", "Group")),

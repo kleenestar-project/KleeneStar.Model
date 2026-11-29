@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20261128221042_InitialCreate : Migration
+public partial class _20261129091926_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -1867,6 +1867,34 @@ public partial class _20261128221042_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
+            name: "FieldOverride",
+            columns: table => new
+            {
+                Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                ClassId = table.Column<Guid>(type: "TEXT", nullable: false),
+                FieldId = table.Column<Guid>(type: "TEXT", nullable: false),
+                Label = table.Column<string>(type: "TEXT", maxLength: 64, nullable: true),
+                Required = table.Column<bool>(type: "INTEGER", nullable: true),
+                HelpText = table.Column<string>(type: "TEXT", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_FieldOverride", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_FieldOverride_Class_ClassId",
+                    column: x => x.ClassId,
+                    principalTable: "Class",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_FieldOverride_Field_FieldId",
+                    column: x => x.FieldId,
+                    principalTable: "Field",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Restrict);
+            });
+
+        migrationBuilder.CreateTable(
             name: "FormTab",
             columns: table => new
             {
@@ -3254,6 +3282,17 @@ public partial class _20261128221042_InitialCreate : Migration
             unique: true);
 
         migrationBuilder.CreateIndex(
+            name: "IX_FieldOverride_ClassId_FieldId",
+            table: "FieldOverride",
+            columns: new[] { "ClassId", "FieldId" },
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_FieldOverride_FieldId",
+            table: "FieldOverride",
+            column: "FieldId");
+
+        migrationBuilder.CreateIndex(
             name: "IX_Form_Class_Name",
             table: "Form",
             columns: new[] { "Class", "Name" },
@@ -3995,6 +4034,9 @@ public partial class _20261128221042_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "FieldCatalogBinding");
+
+        migrationBuilder.DropTable(
+            name: "FieldOverride");
 
         migrationBuilder.DropTable(
             name: "FormElement");

@@ -15,7 +15,7 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128221042_InitialCreate";
+    public override string LastMigrationId => "20261129091926_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1797,6 +1797,38 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("FieldCatalogBinding");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.FieldOverride", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("ClassId")
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("FieldId")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("HelpText")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Label")
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<bool?>("Required")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Id");
+
+                b.HasIndex("FieldId");
+
+                b.HasIndex("ClassId", "FieldId")
+                    .IsUnique();
+
+                b.ToTable("FieldOverride");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.Form", b =>
@@ -6078,6 +6110,23 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("FieldId")
                     .HasPrincipalKey("Id")
                     .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.FieldOverride", b =>
+            {
+                b.HasOne("KleeneStar.Model.Entities.Class", null)
+                    .WithMany()
+                    .HasForeignKey("ClassId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("KleeneStar.Model.Entities.Field", null)
+                    .WithMany()
+                    .HasForeignKey("FieldId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
             });
 

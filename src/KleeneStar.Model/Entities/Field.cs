@@ -1,4 +1,4 @@
-﻿using KleeneStar.Model.Converters;
+using KleeneStar.Model.Converters;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -36,6 +36,22 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the name of the field.
         /// </summary>
         public string Name { get; set; }
+
+        /// <summary>
+        /// Gets or sets the effective display label without changing the canonical field name.
+        /// </summary>
+        [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+        [IndexIgnore]
+        public string DisplayName { get; set; }
+
+        /// <summary>
+        /// Creates an independent projection for class-specific presentation values.
+        /// </summary>
+        /// <returns>A shallow copy whose scalar properties can be changed safely.</returns>
+        public Field CopyForPresentation()
+        {
+            return (Field)MemberwiseClone();
+        }
 
         /// <summary>
         /// Gets or sets the description of the field.
