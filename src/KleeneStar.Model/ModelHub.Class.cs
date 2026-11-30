@@ -93,7 +93,7 @@ namespace KleeneStar.Model
             {
                 Id = Guid.NewGuid(),
                 Name = "Create",
-                Description = "Standard form for the class.",
+                Description = "Defines the fields and layout used when creating an object of this class.",
                 FormType = FormType.Create,
                 State = FormState.Active,
                 Icon = ImageIcon.FromString("/kleenestar/assets/icons/form/create.svg"),
@@ -106,7 +106,7 @@ namespace KleeneStar.Model
             {
                 Id = Guid.NewGuid(),
                 Name = "Edit",
-                Description = "Standard form for the class.",
+                Description = "Defines the fields and layout used when editing an existing object of this class.",
                 FormType = FormType.Edit,
                 State = FormState.Active,
                 Icon = ImageIcon.FromString("/kleenestar/assets/icons/form/edit.svg"),
@@ -119,7 +119,7 @@ namespace KleeneStar.Model
             {
                 Id = Guid.NewGuid(),
                 Name = "View",
-                Description = "Standard form for the class.",
+                Description = "Defines the read-only layout used when viewing an object of this class.",
                 FormType = FormType.View,
                 State = FormState.Active,
                 Icon = ImageIcon.FromString("/kleenestar/assets/icons/form/view.svg"),

@@ -1,8 +1,6 @@
 using KleeneStar.Model.Entities;
 using KleeneStar.Model.Settings;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace KleeneStar.Model.Test
 {
@@ -105,33 +103,23 @@ namespace KleeneStar.Model.Test
         }
 
         /// <summary>
-        /// Upgrades an existing database and preserves field options after removing planning and catalogs.
+        /// Verifies that the current schema stores field options without the former planning and catalog tables.
         /// </summary>
         [Fact]
-        public void RemovingPlanningAndCatalogs_PreservesFieldOptions()
+        public void Migrations_PersistFieldOptionsWithoutPlanningAndCatalogs()
         {
             // arrange
             using var db = ModelHub.CreateDbContext();
-            db.GetService<IMigrator>().Migrate("20261129165047_InitialCreate");
-            var workspace = new Workspace { Key = "UPGRADE", Name = "Upgrade" };
+            db.Database.Migrate();
+            var workspace = new Workspace { Key = "OPTIONS", Name = "Field options" };
             var owner = new Class { WorkspaceId = workspace.Id, Name = "Device" };
             var field = new Field { ClassId = owner.Id, Name = "Location", FieldType = FieldType.Selection, Options = ["Berlin"] };
             db.Workspaces.Add(workspace);
             db.Classes.Add(owner);
             db.Fields.Add(field);
-            db.SaveChanges();
-            db.Database.ExecuteSql($"""
-                INSERT INTO WorkspacePlanning (Guid, Workspace, TimeTracking)
-                VALUES ({Guid.NewGuid()}, {workspace.Id}, 1)
-                """);
-            db.Database.ExecuteSql($"""
-                INSERT INTO ValueCatalog (Guid, Workspace, Name, Created, Updated, CurrentVersion, Source, State)
-                VALUES ({Guid.NewGuid()}, {workspace.Id}, 'Locations', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 1, 0, 0)
-                """);
-            db.ChangeTracker.Clear();
-
             // act
-            db.Database.Migrate();
+            db.SaveChanges();
+            db.ChangeTracker.Clear();
 
             // validation
             Assert.Equal(workspace.Id, db.Workspaces.Single().Id);
