@@ -67,6 +67,44 @@ namespace KleeneStar.Model.Test
         }
 
         /// <summary>
+        /// Persists allowed children on creation and supports replacing or clearing the selection.
+        /// </summary>
+        [Fact]
+        public void AllowedChildSelectionsPersist()
+        {
+            // arrange
+            using var db = ModelHub.CreateDbContext();
+            db.Database.Migrate();
+            var workspace = new Workspace { Key = "CHILDREN", Name = "Children" };
+            var first = new Class { WorkspaceId = workspace.Id, Name = "First" };
+            var second = new Class { WorkspaceId = workspace.Id, Name = "Second" };
+            db.Workspaces.Add(workspace);
+            db.Classes.AddRange(first, second);
+            db.SaveChanges();
+            var parent = new Class { WorkspaceId = workspace.Id, Name = "Parent", AllowedChildren = [first] };
+
+            // act
+            ModelHub.Add(parent);
+            var initial = db.Classes.AsNoTracking().Include(x => x.AllowedChildren).Single(x => x.Id == parent.Id);
+            var initialIds = initial.AllowedChildIds;
+            initial.AllowedChildren = [second];
+            ModelHub.Update(initial, updateAllowedChildren: true);
+            var replaced = db.Classes.AsNoTracking().Include(x => x.AllowedChildren).Single(x => x.Id == parent.Id);
+            var replacedIds = replaced.AllowedChildIds;
+            replaced.AllowedChildren = [];
+            ModelHub.Update(replaced);
+            var preserved = db.Classes.AsNoTracking().Include(x => x.AllowedChildren).Single(x => x.Id == parent.Id);
+            ModelHub.Update(replaced, updateAllowedChildren: true);
+            var cleared = db.Classes.AsNoTracking().Include(x => x.AllowedChildren).Single(x => x.Id == parent.Id);
+
+            // validation
+            Assert.Equal(first.Id, Assert.Single(initialIds));
+            Assert.Equal(second.Id, Assert.Single(replacedIds));
+            Assert.Equal(second.Id, Assert.Single(preserved.AllowedChildIds));
+            Assert.Empty(cleared.AllowedChildIds);
+        }
+
+        /// <summary>
         /// Upgrades an existing database and preserves field options after removing planning and catalogs.
         /// </summary>
         [Fact]

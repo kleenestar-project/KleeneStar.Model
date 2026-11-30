@@ -86,7 +86,7 @@ namespace KleeneStar.Model
                 return;
             }
 
-            db.AddEntity(classEntry);
+            db.AddEntity(classEntry, [nameof(Class.AllowedChildren)]);
 
             // automatically create a standard form for the new class
             db.AddEntity(new Form
@@ -140,11 +140,21 @@ namespace KleeneStar.Model
         /// </param>
         public static void Update(Class classEntry)
         {
+            Update(classEntry, false);
+        }
+
+        /// <summary>
+        /// Updates a class and optionally replaces its allowed child relationships.
+        /// </summary>
+        /// <param name="classEntry">The class to update.</param>
+        /// <param name="updateAllowedChildren">Whether to replace the allowed child relationships.</param>
+        public static void Update(Class classEntry, bool updateAllowedChildren)
+        {
             ArgumentNullException.ThrowIfNull(classEntry);
 
             using var db = CreateDbContext();
 
-            db.UpdateEntity(classEntry);
+            db.UpdateEntity(classEntry, updateAllowedChildren ? [nameof(Class.AllowedChildren)] : []);
 
             // persist changes
             db.SaveChanges();
