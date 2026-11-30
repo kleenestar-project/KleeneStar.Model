@@ -130,11 +130,9 @@ namespace KleeneStar.Model.Transfer
             // workspace level
             Owned("WorkspaceCategory", "WorkspaceId", "Workspace"),
             Owned("WorkspaceTenant", "WorkspaceId", "Workspace"),
-            Owned("WorkspacePlanning", "WorkspaceId", "Workspace"),
             Owned("Class", "WorkspaceId", "Workspace"),
             Owned("ObjectView", "WorkspaceId", "Workspace"),
             Owned("Sprint", "WorkspaceId", "Workspace"),
-            Owned("Milestone", "WorkspaceId", "Workspace"),
             Owned("ApprovalPolicy", "WorkspaceId", "Workspace", new WorkspaceTransferReference("CreatedById", "Identity")),
             Owned("TemplateHierarchy", "WorkspaceId", "Workspace"),
             Owned("AutomationRule", "WorkspaceId", "Workspace", new WorkspaceTransferReference("RunAsId", "Identity"), new WorkspaceTransferReference("CreatedById", "Identity")),
@@ -142,21 +140,11 @@ namespace KleeneStar.Model.Transfer
             Owned("AppointmentCalendarSource", "WorkspaceId", "Workspace", new WorkspaceTransferReference("CreatedById", "Identity")),
             Owned("KanbanBoard", "WorkspaceId", "Workspace"),
             Owned("KindDashboard", "WorkspaceId", "Workspace"),
-            new WorkspaceTransferTable
-            {
-                Name = "ValueCatalog",
-                Role = WorkspaceTransferRole.Content,
-                // a catalog of the workspace, or an installation-wide one a field of it is bound to
-                Owners = [new("WorkspaceId", "Workspace", "Id"), new("Id", "FieldCatalogBinding", "CatalogId")],
-                References = [new("CreatedById", "Identity")]
-            },
-            Owned("ValueCatalogVersion", "CatalogId", "ValueCatalog", new WorkspaceTransferReference("CreatedById", "Identity")),
 
             // class level
             Owned("ClassAllowedChild", "ClassId", "Class"),
             Owned("Field", "ClassId", "Class"),
             Owned("FieldOverride", "ClassId", "Class"),
-            Owned("FieldCatalogBinding", "FieldId", "Field"),
             Owned("Priority", "ClassId", "Class"),
             Owned("SecurityLevel", "ClassId", "Class", new WorkspaceTransferReference("PermittedGroupIds", "Group")),
             Owned("Status", "ClassId", "Class"),
@@ -206,7 +194,6 @@ namespace KleeneStar.Model.Transfer
             Owned("CommentReaction", "CommentId", "Comment"),
             Owned("ObjectDraft", "ObjectId", "Object"),
             Owned("ObjectKeyAlias", "ObjectId", "Object"),
-            Owned("ObjectPlanning", "ObjectId", "Object"),
             // an empty target means an external relation: a relation whose target is not there is
             // left out rather than turned into one
             new WorkspaceTransferTable
@@ -219,7 +206,6 @@ namespace KleeneStar.Model.Transfer
             },
             Owned("ObjectShare", "ObjectId", "Object"),
             Owned("ObjectTag", "ObjectId", "Object"),
-            Owned("Worklog", "ObjectId", "Object", new WorkspaceTransferReference("IdentityId", "Identity")),
             Owned("Approval", "ObjectId", "Object", new WorkspaceTransferReference("RequestedById", "Identity")),
             Owned("ApprovalDecision", "ApprovalId", "Approval", new WorkspaceTransferReference("IdentityId", "Identity")),
             Owned("Poll", "ObjectId", "Object", new WorkspaceTransferReference("ClosedById", "Identity")),
@@ -251,7 +237,6 @@ namespace KleeneStar.Model.Transfer
             Excluded("WorkspaceBookmark", "per-user bookmark"),
             Excluded("ObjectVisit", "per-user visit"),
             Excluded("ObjectWatcher", "per-user subscription"),
-            Excluded("IdentityCapacity", "planning figure of an account"),
             Excluded("IdentityGroupMembership", "membership of an account"),
             Excluded("GroupPolicy", "policy of a group"),
             Excluded("AuditEvent", "the audit log is append-only and belongs to the installation"),

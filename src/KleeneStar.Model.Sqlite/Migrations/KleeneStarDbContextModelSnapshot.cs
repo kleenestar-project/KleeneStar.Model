@@ -15,7 +15,7 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129165047_InitialCreate";
+    public override string LastMigrationId => "20261130154657_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1777,40 +1777,6 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Field");
             });
 
-        modelBuilder.Entity("KleeneStar.Model.Entities.FieldCatalogBinding", b =>
-            {
-                b.Property<int>("RawId")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("Id");
-
-                b.Property<Guid>("CatalogId")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Catalog");
-
-                b.Property<Guid>("FieldId")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Field");
-
-                b.Property<Guid>("Id")
-                    .HasMaxLength(36)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Guid");
-
-                b.Property<int?>("PinnedVersion")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("PinnedVersion");
-
-                b.HasKey("RawId");
-
-                b.HasIndex("CatalogId");
-
-                b.HasIndex("FieldId")
-                    .IsUnique();
-
-                b.ToTable("FieldCatalogBinding");
-            });
-
         modelBuilder.Entity("KleeneStar.Model.Entities.FieldOverride", b =>
             {
                 b.Property<Guid>("Id")
@@ -2243,34 +2209,6 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Identity");
-            });
-
-        modelBuilder.Entity("KleeneStar.Model.Entities.IdentityCapacity", b =>
-            {
-                b.Property<int>("RawId")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("Id");
-
-                b.Property<Guid>("Id")
-                    .HasMaxLength(36)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Guid");
-
-                b.Property<Guid>("IdentityId")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Identity");
-
-                b.Property<int>("WeeklyMinutes")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("WeeklyMinutes");
-
-                b.HasKey("RawId");
-
-                b.HasIndex("IdentityId")
-                    .IsUnique();
-
-                b.ToTable("IdentityCapacity");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.IdentityGroupMembership", b =>
@@ -2779,60 +2717,6 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Maintenance");
             });
 
-        modelBuilder.Entity("KleeneStar.Model.Entities.Milestone", b =>
-            {
-                b.Property<int>("RawId")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("Id");
-
-                b.Property<DateTime>("Created")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Created");
-
-                b.Property<string>("Description")
-                    .HasMaxLength(2048)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Description");
-
-                b.Property<DateTime?>("Due")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Due");
-
-                b.Property<Guid>("Id")
-                    .HasMaxLength(36)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Guid");
-
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasMaxLength(128)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Name");
-
-                b.Property<int>("State")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("State");
-
-                b.Property<DateTime>("Updated")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Updated");
-
-                b.Property<Guid>("WorkspaceId")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Workspace");
-
-                b.HasKey("RawId");
-
-                b.HasIndex("Id")
-                    .IsUnique();
-
-                b.HasIndex("WorkspaceId", "Name")
-                    .IsUnique();
-
-                b.ToTable("Milestone");
-            });
-
         modelBuilder.Entity("KleeneStar.Model.Entities.NavigatorLink", b =>
             {
                 b.Property<int>("RawId")
@@ -3323,48 +3207,6 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("WorkspaceId", "Path");
 
                 b.ToTable("ObjectPath");
-            });
-
-        modelBuilder.Entity("KleeneStar.Model.Entities.ObjectPlanning", b =>
-            {
-                b.Property<int>("RawId")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("Id");
-
-                b.Property<Guid>("Id")
-                    .HasMaxLength(36)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Guid");
-
-                b.Property<Guid?>("MilestoneId")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Milestone");
-
-                b.Property<Guid>("ObjectId")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Object");
-
-                b.Property<int?>("OriginalEstimateMinutes")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("OriginalEstimate");
-
-                b.Property<int?>("RemainingEstimateMinutes")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("RemainingEstimate");
-
-                b.Property<DateTime>("Updated")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Updated");
-
-                b.HasKey("RawId");
-
-                b.HasIndex("MilestoneId");
-
-                b.HasIndex("ObjectId")
-                    .IsUnique();
-
-                b.ToTable("ObjectPlanning");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.ObjectRelation", b =>
@@ -5095,149 +4937,6 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Value");
             });
 
-        modelBuilder.Entity("KleeneStar.Model.Entities.ValueCatalog", b =>
-            {
-                b.Property<int>("RawId")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("Id");
-
-                b.Property<DateTime>("Created")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Created");
-
-                b.Property<Guid?>("CreatedById")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("CreatedBy");
-
-                b.Property<int>("CurrentVersion")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("CurrentVersion");
-
-                b.Property<string>("Description")
-                    .HasMaxLength(1024)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Description");
-
-                b.Property<Guid>("Id")
-                    .HasMaxLength(36)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Guid");
-
-                b.Property<string>("LastError")
-                    .HasMaxLength(1024)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("LastError");
-
-                b.Property<DateTime?>("LastRefresh")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("LastRefresh");
-
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasMaxLength(128)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Name");
-
-                b.Property<string>("Query")
-                    .HasMaxLength(2048)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Query");
-
-                b.Property<int?>("RefreshMinutes")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("RefreshMinutes");
-
-                b.Property<int>("Source")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("Source");
-
-                b.Property<int>("State")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("State");
-
-                b.Property<DateTime>("Updated")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Updated");
-
-                b.Property<string>("Url")
-                    .HasMaxLength(1024)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Url");
-
-                b.Property<string>("ValueAttribute")
-                    .HasMaxLength(32)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("ValueAttribute");
-
-                b.Property<Guid?>("WorkspaceId")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Workspace");
-
-                b.HasKey("RawId");
-
-                b.HasIndex("Id")
-                    .IsUnique();
-
-                b.HasIndex("WorkspaceId", "Name");
-
-                b.ToTable("ValueCatalog");
-            });
-
-        modelBuilder.Entity("KleeneStar.Model.Entities.ValueCatalogVersion", b =>
-            {
-                b.Property<int>("RawId")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("Id");
-
-                b.Property<int>("Added")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("Added");
-
-                b.Property<Guid>("CatalogId")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Catalog");
-
-                b.Property<string>("Comment")
-                    .HasMaxLength(256)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Comment");
-
-                b.Property<DateTime>("Created")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Created");
-
-                b.Property<Guid?>("CreatedById")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("CreatedBy");
-
-                b.Property<Guid>("Id")
-                    .HasMaxLength(36)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Guid");
-
-                b.Property<int>("Number")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("Number");
-
-                b.Property<int>("Removed")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("Removed");
-
-                b.Property<string>("Values")
-                    .IsRequired()
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Values");
-
-                b.HasKey("RawId");
-
-                b.HasIndex("CatalogId", "Number")
-                    .IsUnique();
-
-                b.ToTable("ValueCatalogVersion");
-            });
-
         modelBuilder.Entity("KleeneStar.Model.Entities.Webhook", b =>
             {
                 b.Property<int>("RawId")
@@ -5447,59 +5146,6 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("WorkflowStatus");
             });
 
-        modelBuilder.Entity("KleeneStar.Model.Entities.Worklog", b =>
-            {
-                b.Property<int>("RawId")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("Id");
-
-                b.Property<string>("Comment")
-                    .HasMaxLength(2048)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Comment");
-
-                b.Property<DateTime>("Created")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Created");
-
-                b.Property<Guid>("Id")
-                    .HasMaxLength(36)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Guid");
-
-                b.Property<Guid>("IdentityId")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Identity");
-
-                b.Property<int>("Minutes")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("Minutes");
-
-                b.Property<Guid>("ObjectId")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Object");
-
-                b.Property<DateTime>("Started")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Started");
-
-                b.Property<DateTime>("Updated")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Updated");
-
-                b.HasKey("RawId");
-
-                b.HasIndex("Id")
-                    .IsUnique();
-
-                b.HasIndex("ObjectId");
-
-                b.HasIndex("IdentityId", "Started");
-
-                b.ToTable("Worklog");
-            });
-
         modelBuilder.Entity("KleeneStar.Model.Entities.Workspace", b =>
             {
                 b.Property<int>("RawId")
@@ -5617,34 +5263,6 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("WorkspaceBookmark");
-            });
-
-        modelBuilder.Entity("KleeneStar.Model.Entities.WorkspacePlanning", b =>
-            {
-                b.Property<int>("RawId")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("Id");
-
-                b.Property<Guid>("Id")
-                    .HasMaxLength(36)
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Guid");
-
-                b.Property<bool>("TimeTracking")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("TimeTracking");
-
-                b.Property<Guid>("WorkspaceId")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Workspace");
-
-                b.HasKey("RawId");
-
-                b.HasIndex("WorkspaceId")
-                    .IsUnique();
-
-                b.ToTable("WorkspacePlanning");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.WqlHistory", b =>
@@ -6108,23 +5726,6 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Class");
             });
 
-        modelBuilder.Entity("KleeneStar.Model.Entities.FieldCatalogBinding", b =>
-            {
-                b.HasOne("KleeneStar.Model.Entities.ValueCatalog", null)
-                    .WithMany()
-                    .HasForeignKey("CatalogId")
-                    .HasPrincipalKey("Id")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.HasOne("KleeneStar.Model.Entities.Field", null)
-                    .WithMany()
-                    .HasForeignKey("FieldId")
-                    .HasPrincipalKey("Id")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
-
         modelBuilder.Entity("KleeneStar.Model.Entities.FieldOverride", b =>
             {
                 b.HasOne("KleeneStar.Model.Entities.Class", null)
@@ -6317,16 +5918,6 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Column");
             });
 
-        modelBuilder.Entity("KleeneStar.Model.Entities.Milestone", b =>
-            {
-                b.HasOne("KleeneStar.Model.Entities.Workspace", null)
-                    .WithMany()
-                    .HasForeignKey("WorkspaceId")
-                    .HasPrincipalKey("Id")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
-
         modelBuilder.Entity("KleeneStar.Model.Entities.Object", b =>
             {
                 b.HasOne("KleeneStar.Model.Entities.Identity", "Assignee")
@@ -6438,22 +6029,6 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("KleeneStar.Model.Entities.ObjectPath", b =>
             {
-                b.HasOne("KleeneStar.Model.Entities.Object", null)
-                    .WithMany()
-                    .HasForeignKey("ObjectId")
-                    .HasPrincipalKey("Id")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
-
-        modelBuilder.Entity("KleeneStar.Model.Entities.ObjectPlanning", b =>
-            {
-                b.HasOne("KleeneStar.Model.Entities.Milestone", null)
-                    .WithMany()
-                    .HasForeignKey("MilestoneId")
-                    .HasPrincipalKey("Id")
-                    .OnDelete(DeleteBehavior.SetNull);
-
                 b.HasOne("KleeneStar.Model.Entities.Object", null)
                     .WithMany()
                     .HasForeignKey("ObjectId")
@@ -6938,25 +6513,6 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Object");
             });
 
-        modelBuilder.Entity("KleeneStar.Model.Entities.ValueCatalog", b =>
-            {
-                b.HasOne("KleeneStar.Model.Entities.Workspace", null)
-                    .WithMany()
-                    .HasForeignKey("WorkspaceId")
-                    .HasPrincipalKey("Id")
-                    .OnDelete(DeleteBehavior.Cascade);
-            });
-
-        modelBuilder.Entity("KleeneStar.Model.Entities.ValueCatalogVersion", b =>
-            {
-                b.HasOne("KleeneStar.Model.Entities.ValueCatalog", null)
-                    .WithMany()
-                    .HasForeignKey("CatalogId")
-                    .HasPrincipalKey("Id")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
-
         modelBuilder.Entity("KleeneStar.Model.Entities.Webhook", b =>
             {
                 b.HasOne("KleeneStar.Model.Entities.Workspace", null)
@@ -7012,16 +6568,6 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Workflow");
             });
 
-        modelBuilder.Entity("KleeneStar.Model.Entities.Worklog", b =>
-            {
-                b.HasOne("KleeneStar.Model.Entities.Object", null)
-                    .WithMany()
-                    .HasForeignKey("ObjectId")
-                    .HasPrincipalKey("Id")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
-
         modelBuilder.Entity("KleeneStar.Model.Entities.Workspace", b =>
             {
                 b.HasOne("KleeneStar.Model.Entities.Workspace", "Inherited")
@@ -7052,16 +6598,6 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Owner");
 
                 b.Navigation("Workspace");
-            });
-
-        modelBuilder.Entity("KleeneStar.Model.Entities.WorkspacePlanning", b =>
-            {
-                b.HasOne("KleeneStar.Model.Entities.Workspace", null)
-                    .WithMany()
-                    .HasForeignKey("WorkspaceId")
-                    .HasPrincipalKey("Id")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.WqlHistory", b =>

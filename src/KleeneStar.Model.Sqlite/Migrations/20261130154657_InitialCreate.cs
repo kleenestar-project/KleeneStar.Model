@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20261129165047_InitialCreate : Migration
+public partial class _20261130154657_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -143,21 +143,6 @@ public partial class _20261129165047_InitialCreate : Migration
             {
                 table.PrimaryKey("PK_Group", x => x.Id);
                 table.UniqueConstraint("AK_Group_Guid", x => x.Guid);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "IdentityCapacity",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Identity = table.Column<Guid>(type: "TEXT", nullable: false),
-                WeeklyMinutes = table.Column<int>(type: "INTEGER", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_IdentityCapacity", x => x.Id);
             });
 
         migrationBuilder.CreateTable(
@@ -851,33 +836,6 @@ public partial class _20261129165047_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
-            name: "Milestone",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Workspace = table.Column<Guid>(type: "TEXT", nullable: false),
-                Name = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
-                Description = table.Column<string>(type: "TEXT", maxLength: 2048, nullable: true),
-                Due = table.Column<DateTime>(type: "TEXT", nullable: true),
-                State = table.Column<int>(type: "INTEGER", nullable: false),
-                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
-                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_Milestone", x => x.Id);
-                table.UniqueConstraint("AK_Milestone_Guid", x => x.Guid);
-                table.ForeignKey(
-                    name: "FK_Milestone_Workspace_Workspace",
-                    column: x => x.Workspace,
-                    principalTable: "Workspace",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
             name: "ObjectView",
             columns: table => new
             {
@@ -937,41 +895,6 @@ public partial class _20261129165047_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
-            name: "ValueCatalog",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Workspace = table.Column<Guid>(type: "TEXT", nullable: true),
-                Name = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
-                Description = table.Column<string>(type: "TEXT", maxLength: 1024, nullable: true),
-                Source = table.Column<int>(type: "INTEGER", nullable: false),
-                Query = table.Column<string>(type: "TEXT", maxLength: 2048, nullable: true),
-                ValueAttribute = table.Column<string>(type: "TEXT", maxLength: 32, nullable: true),
-                Url = table.Column<string>(type: "TEXT", maxLength: 1024, nullable: true),
-                RefreshMinutes = table.Column<int>(type: "INTEGER", nullable: true),
-                State = table.Column<int>(type: "INTEGER", nullable: false),
-                CurrentVersion = table.Column<int>(type: "INTEGER", nullable: false),
-                LastRefresh = table.Column<DateTime>(type: "TEXT", nullable: true),
-                LastError = table.Column<string>(type: "TEXT", maxLength: 1024, nullable: true),
-                CreatedBy = table.Column<Guid>(type: "TEXT", nullable: true),
-                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
-                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_ValueCatalog", x => x.Id);
-                table.UniqueConstraint("AK_ValueCatalog_Guid", x => x.Guid);
-                table.ForeignKey(
-                    name: "FK_ValueCatalog_Workspace_Workspace",
-                    column: x => x.Workspace,
-                    principalTable: "Workspace",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
             name: "Webhook",
             columns: table => new
             {
@@ -1022,27 +945,6 @@ public partial class _20261129165047_InitialCreate : Migration
                     column: x => x.WorkspaceId,
                     principalTable: "Workspace",
                     principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "WorkspacePlanning",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Workspace = table.Column<Guid>(type: "TEXT", nullable: false),
-                TimeTracking = table.Column<bool>(type: "INTEGER", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_WorkspacePlanning", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_WorkspacePlanning_Workspace_Workspace",
-                    column: x => x.Workspace,
-                    principalTable: "Workspace",
-                    principalColumn: "Guid",
                     onDelete: ReferentialAction.Cascade);
             });
 
@@ -1723,33 +1625,6 @@ public partial class _20261129165047_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
-            name: "ValueCatalogVersion",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Catalog = table.Column<Guid>(type: "TEXT", nullable: false),
-                Number = table.Column<int>(type: "INTEGER", nullable: false),
-                Values = table.Column<string>(type: "TEXT", nullable: false),
-                Added = table.Column<int>(type: "INTEGER", nullable: false),
-                Removed = table.Column<int>(type: "INTEGER", nullable: false),
-                Comment = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
-                CreatedBy = table.Column<Guid>(type: "TEXT", nullable: true),
-                Created = table.Column<DateTime>(type: "TEXT", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_ValueCatalogVersion", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_ValueCatalogVersion_ValueCatalog_Catalog",
-                    column: x => x.Catalog,
-                    principalTable: "ValueCatalog",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
             name: "BusinessHourSlot",
             columns: table => new
             {
@@ -1839,34 +1714,6 @@ public partial class _20261129165047_InitialCreate : Migration
                     principalTable: "Identity",
                     principalColumn: "Guid",
                     onDelete: ReferentialAction.SetNull);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "FieldCatalogBinding",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Field = table.Column<Guid>(type: "TEXT", nullable: false),
-                Catalog = table.Column<Guid>(type: "TEXT", nullable: false),
-                PinnedVersion = table.Column<int>(type: "INTEGER", nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_FieldCatalogBinding", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_FieldCatalogBinding_Field_Field",
-                    column: x => x.Field,
-                    principalTable: "Field",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.Cascade);
-                table.ForeignKey(
-                    name: "FK_FieldCatalogBinding_ValueCatalog_Catalog",
-                    column: x => x.Catalog,
-                    principalTable: "ValueCatalog",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.Cascade);
             });
 
         migrationBuilder.CreateTable(
@@ -2534,36 +2381,6 @@ public partial class _20261129165047_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
-            name: "ObjectPlanning",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Object = table.Column<Guid>(type: "TEXT", nullable: false),
-                OriginalEstimate = table.Column<int>(type: "INTEGER", nullable: true),
-                RemainingEstimate = table.Column<int>(type: "INTEGER", nullable: true),
-                Milestone = table.Column<Guid>(type: "TEXT", nullable: true),
-                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_ObjectPlanning", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_ObjectPlanning_Milestone_Milestone",
-                    column: x => x.Milestone,
-                    principalTable: "Milestone",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.SetNull);
-                table.ForeignKey(
-                    name: "FK_ObjectPlanning_Object_Object",
-                    column: x => x.Object,
-                    principalTable: "Object",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
             name: "ObjectRelation",
             columns: table => new
             {
@@ -2802,32 +2619,6 @@ public partial class _20261129165047_InitialCreate : Migration
                     onDelete: ReferentialAction.Restrict);
                 table.ForeignKey(
                     name: "FK_Value_Object_Object",
-                    column: x => x.Object,
-                    principalTable: "Object",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "Worklog",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Object = table.Column<Guid>(type: "TEXT", nullable: false),
-                Identity = table.Column<Guid>(type: "TEXT", nullable: false),
-                Started = table.Column<DateTime>(type: "TEXT", nullable: false),
-                Minutes = table.Column<int>(type: "INTEGER", nullable: false),
-                Comment = table.Column<string>(type: "TEXT", maxLength: 2048, nullable: true),
-                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
-                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_Worklog", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_Worklog_Object_Object",
                     column: x => x.Object,
                     principalTable: "Object",
                     principalColumn: "Guid",
@@ -3274,17 +3065,6 @@ public partial class _20261129165047_InitialCreate : Migration
             unique: true);
 
         migrationBuilder.CreateIndex(
-            name: "IX_FieldCatalogBinding_Catalog",
-            table: "FieldCatalogBinding",
-            column: "Catalog");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_FieldCatalogBinding_Field",
-            table: "FieldCatalogBinding",
-            column: "Field",
-            unique: true);
-
-        migrationBuilder.CreateIndex(
             name: "IX_FieldOverride_ClassId_FieldId",
             table: "FieldOverride",
             columns: new[] { "ClassId", "FieldId" },
@@ -3357,12 +3137,6 @@ public partial class _20261129165047_InitialCreate : Migration
             name: "IX_Identity_UserName",
             table: "Identity",
             column: "UserName");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_IdentityCapacity_Identity",
-            table: "IdentityCapacity",
-            column: "Identity",
-            unique: true);
 
         migrationBuilder.CreateIndex(
             name: "IX_IdentityGroupMembership_GroupId",
@@ -3439,18 +3213,6 @@ public partial class _20261129165047_InitialCreate : Migration
             name: "IX_Maintenance_Guid",
             table: "Maintenance",
             column: "Guid",
-            unique: true);
-
-        migrationBuilder.CreateIndex(
-            name: "IX_Milestone_Guid",
-            table: "Milestone",
-            column: "Guid",
-            unique: true);
-
-        migrationBuilder.CreateIndex(
-            name: "IX_Milestone_Workspace_Name",
-            table: "Milestone",
-            columns: new[] { "Workspace", "Name" },
             unique: true);
 
         migrationBuilder.CreateIndex(
@@ -3565,17 +3327,6 @@ public partial class _20261129165047_InitialCreate : Migration
             name: "IX_ObjectPath_Workspace_Path",
             table: "ObjectPath",
             columns: new[] { "Workspace", "Path" });
-
-        migrationBuilder.CreateIndex(
-            name: "IX_ObjectPlanning_Milestone",
-            table: "ObjectPlanning",
-            column: "Milestone");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_ObjectPlanning_Object",
-            table: "ObjectPlanning",
-            column: "Object",
-            unique: true);
 
         migrationBuilder.CreateIndex(
             name: "IX_ObjectRelation_CreatedBy",
@@ -3874,23 +3625,6 @@ public partial class _20261129165047_InitialCreate : Migration
             unique: true);
 
         migrationBuilder.CreateIndex(
-            name: "IX_ValueCatalog_Guid",
-            table: "ValueCatalog",
-            column: "Guid",
-            unique: true);
-
-        migrationBuilder.CreateIndex(
-            name: "IX_ValueCatalog_Workspace_Name",
-            table: "ValueCatalog",
-            columns: new[] { "Workspace", "Name" });
-
-        migrationBuilder.CreateIndex(
-            name: "IX_ValueCatalogVersion_Catalog_Number",
-            table: "ValueCatalogVersion",
-            columns: new[] { "Catalog", "Number" },
-            unique: true);
-
-        migrationBuilder.CreateIndex(
             name: "IX_Webhook_Workspace_Name",
             table: "Webhook",
             columns: new[] { "Workspace", "Name" },
@@ -3911,22 +3645,6 @@ public partial class _20261129165047_InitialCreate : Migration
             name: "IX_WorkflowStatus_Status",
             table: "WorkflowStatus",
             column: "Status");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_Worklog_Guid",
-            table: "Worklog",
-            column: "Guid",
-            unique: true);
-
-        migrationBuilder.CreateIndex(
-            name: "IX_Worklog_Identity_Started",
-            table: "Worklog",
-            columns: new[] { "Identity", "Started" });
-
-        migrationBuilder.CreateIndex(
-            name: "IX_Worklog_Object",
-            table: "Worklog",
-            column: "Object");
 
         migrationBuilder.CreateIndex(
             name: "IX_Workspace_Inherited",
@@ -3960,12 +3678,6 @@ public partial class _20261129165047_InitialCreate : Migration
             name: "IX_WorkspaceCategory_WorkspaceId",
             table: "WorkspaceCategory",
             column: "WorkspaceId");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_WorkspacePlanning_Workspace",
-            table: "WorkspacePlanning",
-            column: "Workspace",
-            unique: true);
 
         migrationBuilder.CreateIndex(
             name: "IX_WorkspaceTenant_WorkspaceId",
@@ -4036,9 +3748,6 @@ public partial class _20261129165047_InitialCreate : Migration
             name: "CustomQuickfilter");
 
         migrationBuilder.DropTable(
-            name: "FieldCatalogBinding");
-
-        migrationBuilder.DropTable(
             name: "FieldOverride");
 
         migrationBuilder.DropTable(
@@ -4049,9 +3758,6 @@ public partial class _20261129165047_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "Holiday");
-
-        migrationBuilder.DropTable(
-            name: "IdentityCapacity");
 
         migrationBuilder.DropTable(
             name: "IdentityGroupMembership");
@@ -4094,9 +3800,6 @@ public partial class _20261129165047_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "ObjectPath");
-
-        migrationBuilder.DropTable(
-            name: "ObjectPlanning");
 
         migrationBuilder.DropTable(
             name: "ObjectRelation");
@@ -4165,9 +3868,6 @@ public partial class _20261129165047_InitialCreate : Migration
             name: "Value");
 
         migrationBuilder.DropTable(
-            name: "ValueCatalogVersion");
-
-        migrationBuilder.DropTable(
             name: "Webhook");
 
         migrationBuilder.DropTable(
@@ -4177,16 +3877,10 @@ public partial class _20261129165047_InitialCreate : Migration
             name: "WorkflowStatus");
 
         migrationBuilder.DropTable(
-            name: "Worklog");
-
-        migrationBuilder.DropTable(
             name: "WorkspaceBookmark");
 
         migrationBuilder.DropTable(
             name: "WorkspaceCategory");
-
-        migrationBuilder.DropTable(
-            name: "WorkspacePlanning");
 
         migrationBuilder.DropTable(
             name: "WorkspaceTenant");
@@ -4219,9 +3913,6 @@ public partial class _20261129165047_InitialCreate : Migration
             name: "ObjectOperation");
 
         migrationBuilder.DropTable(
-            name: "Milestone");
-
-        migrationBuilder.DropTable(
             name: "Group");
 
         migrationBuilder.DropTable(
@@ -4235,9 +3926,6 @@ public partial class _20261129165047_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "Field");
-
-        migrationBuilder.DropTable(
-            name: "ValueCatalog");
 
         migrationBuilder.DropTable(
             name: "DashboardColumn");

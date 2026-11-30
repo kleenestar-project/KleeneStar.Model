@@ -424,46 +424,6 @@ namespace KleeneStar.Model
         public DbSet<ApprovalDecision> ApprovalDecisions { get; set; }
 
         /// <summary>
-        /// Gets or sets the time logged on objects.
-        /// </summary>
-        public DbSet<Worklog> Worklogs { get; set; }
-
-        /// <summary>
-        /// Gets or sets the planning figures of objects.
-        /// </summary>
-        public DbSet<ObjectPlanning> ObjectPlannings { get; set; }
-
-        /// <summary>
-        /// Gets or sets the milestones.
-        /// </summary>
-        public DbSet<Milestone> Milestones { get; set; }
-
-        /// <summary>
-        /// Gets or sets the planning settings of the workspaces.
-        /// </summary>
-        public DbSet<WorkspacePlanning> WorkspacePlannings { get; set; }
-
-        /// <summary>
-        /// Gets or sets the weekly capacities of people.
-        /// </summary>
-        public DbSet<IdentityCapacity> IdentityCapacities { get; set; }
-
-        /// <summary>
-        /// Gets or sets the central value catalogs.
-        /// </summary>
-        public DbSet<ValueCatalog> ValueCatalogs { get; set; }
-
-        /// <summary>
-        /// Gets or sets the versions of the value catalogs.
-        /// </summary>
-        public DbSet<ValueCatalogVersion> ValueCatalogVersions { get; set; }
-
-        /// <summary>
-        /// Gets or sets the fields that draw their options from a catalog.
-        /// </summary>
-        public DbSet<FieldCatalogBinding> FieldCatalogBindings { get; set; }
-
-        /// <summary>
         /// Gets or sets the schedules of appointments (kept by the calendar plugin).
         /// </summary>
         public DbSet<Appointment> Appointments { get; set; }

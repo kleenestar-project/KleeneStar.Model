@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore;
 namespace KleeneStar.Model.Test
 {
     /// <summary>
-    /// Holds the tables of automation, integration, approval, planning and catalogs to their
+    /// Holds the tables of automation, integrations and approvals to their
     /// integrity on a real SQLite database - the in-memory provider of the other tests enforces
     /// neither foreign keys nor unique indexes: what belongs to an object goes with it, what
     /// belongs to a workspace goes with it, a record that must outlive its source does, and the
-    /// indexes that keep a decision, a delivery or a version single refuse a second one.
+    /// indexes that keep a decision or a delivery single refuse a second one.
     /// </summary>
     public class UnitTestProcessIntegrity : IDisposable
     {
@@ -54,7 +54,7 @@ namespace KleeneStar.Model.Test
         }
 
         /// <summary>
-        /// The approvals, decisions, worklogs and planning figures of an object go with it.
+        /// The approvals and decisions of an object go with it.
         /// </summary>
         [Fact]
         public void ObjectDeletion_TakesItsRecordsAlong()
@@ -65,8 +65,6 @@ namespace KleeneStar.Model.Test
             {
                 db.Approvals.Add(new Approval { Id = approvalId, ObjectId = _objectId, PolicyId = Guid.NewGuid(), Steps = "[]", Requested = DateTime.UtcNow, StepStarted = DateTime.UtcNow, Version = Guid.NewGuid() });
                 db.ApprovalDecisions.Add(new ApprovalDecision { Id = Guid.NewGuid(), ApprovalId = approvalId, IdentityId = Guid.NewGuid(), Decided = DateTime.UtcNow });
-                db.Worklogs.Add(new Worklog { Id = Guid.NewGuid(), ObjectId = _objectId, IdentityId = Guid.NewGuid(), Minutes = 30, Started = DateTime.UtcNow, Created = DateTime.UtcNow, Updated = DateTime.UtcNow });
-                db.ObjectPlannings.Add(new ObjectPlanning { Id = Guid.NewGuid(), ObjectId = _objectId, OriginalEstimateMinutes = 60, Updated = DateTime.UtcNow });
                 db.SaveChanges();
             }
 
@@ -80,28 +78,20 @@ namespace KleeneStar.Model.Test
 
             Assert.Empty(check.Approvals);
             Assert.Empty(check.ApprovalDecisions);
-            Assert.Empty(check.Worklogs);
-            Assert.Empty(check.ObjectPlannings);
         }
 
         /// <summary>
-        /// The configuration of a workspace - rules, webhooks, policies, milestones, catalogs with
-        /// their versions - goes with it.
+        /// The rules, webhooks and approval policies of a workspace go with it.
         /// </summary>
         [Fact]
         public void WorkspaceDeletion_TakesItsConfigurationAlong()
         {
-            var catalogId = Guid.NewGuid();
 
             using (var db = Context())
             {
                 db.AutomationRules.Add(new AutomationRule { Id = Guid.NewGuid(), WorkspaceId = _workspaceId, Name = "r", Trigger = "object.created", Actions = "escalate", Created = DateTime.UtcNow, Updated = DateTime.UtcNow });
                 db.Webhooks.Add(new Webhook { Id = Guid.NewGuid(), WorkspaceId = _workspaceId, Name = "hook", Created = DateTime.UtcNow, Updated = DateTime.UtcNow });
                 db.ApprovalPolicies.Add(new ApprovalPolicy { Id = Guid.NewGuid(), WorkspaceId = _workspaceId, ClassId = _classId, Name = "p", Steps = "A: any x", Created = DateTime.UtcNow, Updated = DateTime.UtcNow });
-                db.Milestones.Add(new Milestone { Id = Guid.NewGuid(), WorkspaceId = _workspaceId, Name = "m", Created = DateTime.UtcNow, Updated = DateTime.UtcNow });
-                db.ValueCatalogs.Add(new ValueCatalog { Id = catalogId, WorkspaceId = _workspaceId, Name = "c", Created = DateTime.UtcNow, Updated = DateTime.UtcNow });
-                db.ValueCatalogVersions.Add(new ValueCatalogVersion { Id = Guid.NewGuid(), CatalogId = catalogId, Number = 1, Values = "[]", Created = DateTime.UtcNow });
-                db.WorkspacePlannings.Add(new WorkspacePlanning { Id = Guid.NewGuid(), WorkspaceId = _workspaceId, TimeTracking = true });
                 db.SaveChanges();
             }
 
@@ -116,26 +106,18 @@ namespace KleeneStar.Model.Test
             Assert.Empty(check.AutomationRules);
             Assert.Empty(check.Webhooks);
             Assert.Empty(check.ApprovalPolicies);
-            Assert.Empty(check.Milestones);
-            Assert.Empty(check.ValueCatalogs);
-            Assert.Empty(check.ValueCatalogVersions);
-            Assert.Empty(check.WorkspacePlannings);
         }
 
         /// <summary>
-        /// An object outlives its milestone, and an approval outlives its policy - it is the
-        /// record of what was decided.
+        /// An approval outlives its policy and preserves the decision.
         /// </summary>
         [Fact]
-        public void Records_OutliveTheirSources()
+        public void Approval_OutlivesItsPolicy()
         {
-            var milestoneId = Guid.NewGuid();
             var policyId = Guid.NewGuid();
 
             using (var db = Context())
             {
-                db.Milestones.Add(new Milestone { Id = milestoneId, WorkspaceId = _workspaceId, Name = "m", Created = DateTime.UtcNow, Updated = DateTime.UtcNow });
-                db.ObjectPlannings.Add(new ObjectPlanning { Id = Guid.NewGuid(), ObjectId = _objectId, MilestoneId = milestoneId, Updated = DateTime.UtcNow });
                 db.ApprovalPolicies.Add(new ApprovalPolicy { Id = policyId, WorkspaceId = _workspaceId, ClassId = _classId, Name = "p", Steps = "A: any x", Created = DateTime.UtcNow, Updated = DateTime.UtcNow });
                 db.Approvals.Add(new Approval { Id = Guid.NewGuid(), ObjectId = _objectId, PolicyId = policyId, PolicyName = "p", Steps = "[]", Requested = DateTime.UtcNow, StepStarted = DateTime.UtcNow, Version = Guid.NewGuid() });
                 db.SaveChanges();
@@ -143,20 +125,18 @@ namespace KleeneStar.Model.Test
 
             using (var db = Context())
             {
-                db.Milestones.Remove(db.Milestones.Single(x => x.Id == milestoneId));
                 db.ApprovalPolicies.Remove(db.ApprovalPolicies.Single(x => x.Id == policyId));
                 db.SaveChanges();
             }
 
             using var check = Context();
 
-            Assert.Null(Assert.Single(check.ObjectPlannings).MilestoneId);
             Assert.Equal("p", Assert.Single(check.Approvals).PolicyName);
         }
 
         /// <summary>
         /// The indexes that keep things single refuse a second one: a decision per approver and
-        /// step, a job per rule and occurrence, a version number per catalog, a webhook name per
+        /// step, a job per rule and occurrence, and a webhook name per
         /// workspace.
         /// </summary>
         [Fact]
@@ -164,13 +144,11 @@ namespace KleeneStar.Model.Test
         {
             var approvalId = Guid.NewGuid();
             var approverId = Guid.NewGuid();
-            var catalogId = Guid.NewGuid();
             var ruleId = Guid.NewGuid();
 
             using (var db = Context())
             {
                 db.Approvals.Add(new Approval { Id = approvalId, ObjectId = _objectId, PolicyId = Guid.NewGuid(), Steps = "[]", Requested = DateTime.UtcNow, StepStarted = DateTime.UtcNow, Version = Guid.NewGuid() });
-                db.ValueCatalogs.Add(new ValueCatalog { Id = catalogId, WorkspaceId = _workspaceId, Name = "c", Created = DateTime.UtcNow, Updated = DateTime.UtcNow });
                 db.AutomationRules.Add(new AutomationRule { Id = ruleId, WorkspaceId = _workspaceId, Name = "r", Trigger = "object.created", Actions = "escalate", Created = DateTime.UtcNow, Updated = DateTime.UtcNow });
                 db.SaveChanges();
             }
@@ -190,7 +168,6 @@ namespace KleeneStar.Model.Test
             }
 
             Refused(db => db.ApprovalDecisions.Add(new ApprovalDecision { Id = Guid.NewGuid(), ApprovalId = approvalId, Step = 0, IdentityId = approverId, Decided = DateTime.UtcNow }));
-            Refused(db => db.ValueCatalogVersions.Add(new ValueCatalogVersion { Id = Guid.NewGuid(), CatalogId = catalogId, Number = 1, Values = "[]", Created = DateTime.UtcNow }));
             Refused(db => db.AutomationJobs.Add(new AutomationJob { Id = Guid.NewGuid(), RuleId = ruleId, ObjectId = _objectId, Trigger = "object.created", Deduplication = "same", Version = Guid.NewGuid(), Created = DateTime.UtcNow, Updated = DateTime.UtcNow, NextAttempt = DateTime.UtcNow }));
             Refused(db => db.Webhooks.Add(new Webhook { Id = Guid.NewGuid(), WorkspaceId = _workspaceId, Name = "same", Created = DateTime.UtcNow, Updated = DateTime.UtcNow }));
         }
