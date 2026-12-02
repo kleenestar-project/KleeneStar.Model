@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20261130154657_InitialCreate : Migration
+public partial class _20261202223201_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -1081,6 +1081,34 @@ public partial class _20261130154657_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
+            name: "HierarchyPath",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 256, nullable: false),
+                ViewKey = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
+                ContextKey = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                Levels = table.Column<string>(type: "TEXT", nullable: false),
+                Owner = table.Column<Guid>(type: "TEXT", nullable: false),
+                SharedWith = table.Column<string>(type: "TEXT", nullable: true),
+                Ordinal = table.Column<int>(type: "INTEGER", nullable: false),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_HierarchyPath", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_HierarchyPath_Identity_Owner",
+                    column: x => x.Owner,
+                    principalTable: "Identity",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Restrict);
+            });
+
+        migrationBuilder.CreateTable(
             name: "IdentityGroupMembership",
             columns: table => new
             {
@@ -1129,6 +1157,36 @@ public partial class _20261130154657_InitialCreate : Migration
                     name: "FK_IdentitySession_Identity_Owner",
                     column: x => x.Owner,
                     principalTable: "Identity",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "InsightBookmark",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Owner = table.Column<Guid>(type: "TEXT", nullable: false),
+                Insight = table.Column<Guid>(type: "TEXT", nullable: false),
+                Favorite = table.Column<bool>(type: "INTEGER", nullable: false),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_InsightBookmark", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_InsightBookmark_Identity_Owner",
+                    column: x => x.Owner,
+                    principalTable: "Identity",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_InsightBookmark_Insight_Insight",
+                    column: x => x.Insight,
+                    principalTable: "Insight",
                     principalColumn: "Guid",
                     onDelete: ReferentialAction.Cascade);
             });
@@ -3113,6 +3171,22 @@ public partial class _20261130154657_InitialCreate : Migration
             column: "GroupId");
 
         migrationBuilder.CreateIndex(
+            name: "IX_HierarchyPath_Guid",
+            table: "HierarchyPath",
+            column: "Guid",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_HierarchyPath_Owner",
+            table: "HierarchyPath",
+            column: "Owner");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_HierarchyPath_ViewKey_ContextKey",
+            table: "HierarchyPath",
+            columns: new[] { "ViewKey", "ContextKey" });
+
+        migrationBuilder.CreateIndex(
             name: "IX_Holiday_Calendar_Date",
             table: "Holiday",
             columns: new[] { "Calendar", "Date" });
@@ -3158,6 +3232,17 @@ public partial class _20261130154657_InitialCreate : Migration
             name: "IX_Insight_Name",
             table: "Insight",
             column: "Name",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_InsightBookmark_Insight",
+            table: "InsightBookmark",
+            column: "Insight");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_InsightBookmark_Owner_Insight",
+            table: "InsightBookmark",
+            columns: new[] { "Owner", "Insight" },
             unique: true);
 
         migrationBuilder.CreateIndex(
@@ -3757,6 +3842,9 @@ public partial class _20261130154657_InitialCreate : Migration
             name: "GroupPolicy");
 
         migrationBuilder.DropTable(
+            name: "HierarchyPath");
+
+        migrationBuilder.DropTable(
             name: "Holiday");
 
         migrationBuilder.DropTable(
@@ -3764,6 +3852,9 @@ public partial class _20261130154657_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "IdentitySession");
+
+        migrationBuilder.DropTable(
+            name: "InsightBookmark");
 
         migrationBuilder.DropTable(
             name: "InsightCategory");

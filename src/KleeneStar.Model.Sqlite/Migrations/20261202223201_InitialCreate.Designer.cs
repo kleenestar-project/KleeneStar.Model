@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 [DbContext(typeof(KleeneStarDbContext))]
-[Migration("20261130154657_InitialCreate")]
-partial class _20261130154657_InitialCreate
+[Migration("20261202223201_InitialCreate")]
+partial class _20261202223201_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -2009,6 +2009,72 @@ partial class _20261130154657_InitialCreate
                 b.ToTable("GroupPolicy");
             });
 
+        modelBuilder.Entity("KleeneStar.Model.Entities.HierarchyPath", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<string>("ContextKey")
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("ContextKey");
+
+                b.Property<DateTime>("Created")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Created");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<string>("Levels")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Levels");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Name");
+
+                b.Property<int>("Ordinal")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Ordinal");
+
+                b.Property<Guid>("OwnerId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Owner");
+
+                b.Property<string>("SharedWith")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("SharedWith");
+
+                b.Property<DateTime>("Updated")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Updated");
+
+                b.Property<string>("ViewKey")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("ViewKey");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("Id")
+                    .IsUnique();
+
+                b.HasIndex("OwnerId");
+
+                b.HasIndex("ViewKey", "ContextKey");
+
+                b.ToTable("HierarchyPath");
+            });
+
         modelBuilder.Entity("KleeneStar.Model.Entities.Holiday", b =>
             {
                 b.Property<int>("RawId")
@@ -2352,6 +2418,48 @@ partial class _20261130154657_InitialCreate
                     .IsUnique();
 
                 b.ToTable("Insight");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.InsightBookmark", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<DateTime>("Created")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Created");
+
+                b.Property<bool>("Favorite")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Favorite");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<Guid>("InsightId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Insight");
+
+                b.Property<Guid>("OwnerId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Owner");
+
+                b.Property<DateTime>("Updated")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Updated");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("InsightId");
+
+                b.HasIndex("OwnerId", "InsightId")
+                    .IsUnique();
+
+                b.ToTable("InsightBookmark");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.InsightView", b =>
@@ -5794,6 +5902,18 @@ partial class _20261130154657_InitialCreate
                 b.Navigation("Group");
             });
 
+        modelBuilder.Entity("KleeneStar.Model.Entities.HierarchyPath", b =>
+            {
+                b.HasOne("KleeneStar.Model.Entities.Identity", "Owner")
+                    .WithMany()
+                    .HasForeignKey("OwnerId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Owner");
+            });
+
         modelBuilder.Entity("KleeneStar.Model.Entities.Holiday", b =>
             {
                 b.HasOne("KleeneStar.Model.Entities.Calendar", "Calendar")
@@ -5852,6 +5972,27 @@ partial class _20261130154657_InitialCreate
                     .HasPrincipalKey("Id")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
+                b.Navigation("Owner");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.InsightBookmark", b =>
+            {
+                b.HasOne("KleeneStar.Model.Entities.Insight", "Insight")
+                    .WithMany()
+                    .HasForeignKey("InsightId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("KleeneStar.Model.Entities.Identity", "Owner")
+                    .WithMany()
+                    .HasForeignKey("OwnerId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Insight");
 
                 b.Navigation("Owner");
             });

@@ -251,6 +251,11 @@ namespace KleeneStar.Model
         public DbSet<CustomQuickfilter> CustomQuickfilters { get; set; }
 
         /// <summary>
+        /// Gets or sets the hierarchy paths the users defined themselves.
+        /// </summary>
+        public DbSet<HierarchyPath> HierarchyPaths { get; set; }
+
+        /// <summary>
         /// Gets or sets the group-to-policy grants the permission dialogs administer.
         /// </summary>
         public DbSet<PermissionAssignment> PermissionAssignments { get; set; }
@@ -360,6 +365,11 @@ namespace KleeneStar.Model
         /// Gets or sets the per-identity workspace bookmarks (favorites and recent visits).
         /// </summary>
         public DbSet<WorkspaceBookmark> WorkspaceBookmarks { get; set; }
+
+        /// <summary>
+        /// Gets or sets the per-identity insight bookmarks (the stars of the insights menu).
+        /// </summary>
+        public DbSet<InsightBookmark> InsightBookmarks { get; set; }
 
         /// <summary>
         /// Gets or sets the per-identity object visits (recently opened objects).

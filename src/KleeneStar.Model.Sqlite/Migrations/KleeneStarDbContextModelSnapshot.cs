@@ -15,7 +15,7 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261130154657_InitialCreate";
+    public override string LastMigrationId => "20261202223201_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2011,6 +2011,72 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("GroupPolicy");
             });
 
+        modelBuilder.Entity("KleeneStar.Model.Entities.HierarchyPath", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<string>("ContextKey")
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("ContextKey");
+
+                b.Property<DateTime>("Created")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Created");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<string>("Levels")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Levels");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Name");
+
+                b.Property<int>("Ordinal")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Ordinal");
+
+                b.Property<Guid>("OwnerId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Owner");
+
+                b.Property<string>("SharedWith")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("SharedWith");
+
+                b.Property<DateTime>("Updated")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Updated");
+
+                b.Property<string>("ViewKey")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("ViewKey");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("Id")
+                    .IsUnique();
+
+                b.HasIndex("OwnerId");
+
+                b.HasIndex("ViewKey", "ContextKey");
+
+                b.ToTable("HierarchyPath");
+            });
+
         modelBuilder.Entity("KleeneStar.Model.Entities.Holiday", b =>
             {
                 b.Property<int>("RawId")
@@ -2354,6 +2420,48 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Insight");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.InsightBookmark", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<DateTime>("Created")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Created");
+
+                b.Property<bool>("Favorite")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Favorite");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<Guid>("InsightId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Insight");
+
+                b.Property<Guid>("OwnerId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Owner");
+
+                b.Property<DateTime>("Updated")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Updated");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("InsightId");
+
+                b.HasIndex("OwnerId", "InsightId")
+                    .IsUnique();
+
+                b.ToTable("InsightBookmark");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.InsightView", b =>
@@ -5796,6 +5904,18 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Group");
             });
 
+        modelBuilder.Entity("KleeneStar.Model.Entities.HierarchyPath", b =>
+            {
+                b.HasOne("KleeneStar.Model.Entities.Identity", "Owner")
+                    .WithMany()
+                    .HasForeignKey("OwnerId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Owner");
+            });
+
         modelBuilder.Entity("KleeneStar.Model.Entities.Holiday", b =>
             {
                 b.HasOne("KleeneStar.Model.Entities.Calendar", "Calendar")
@@ -5854,6 +5974,27 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .HasPrincipalKey("Id")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
+                b.Navigation("Owner");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.InsightBookmark", b =>
+            {
+                b.HasOne("KleeneStar.Model.Entities.Insight", "Insight")
+                    .WithMany()
+                    .HasForeignKey("InsightId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("KleeneStar.Model.Entities.Identity", "Owner")
+                    .WithMany()
+                    .HasForeignKey("OwnerId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Insight");
 
                 b.Navigation("Owner");
             });
