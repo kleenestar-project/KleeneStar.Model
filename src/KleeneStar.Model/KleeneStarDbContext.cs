@@ -1,4 +1,4 @@
-﻿using KleeneStar.Model.Entities;
+using KleeneStar.Model.Entities;
 using Microsoft.EntityFrameworkCore;
 using WebExpress.WebIndex.Queries;
 
@@ -30,6 +30,11 @@ namespace KleeneStar.Model
         /// Gets or sets the collection of fields.
         /// </summary>
         public DbSet<Field> Fields { get; set; }
+
+        /// <summary>
+        /// Gets or sets the class-specific field presentation overrides.
+        /// </summary>
+        public DbSet<FieldOverride> FieldOverrides { get; set; }
 
         /// <summary>
         /// Gets or sets the collection of security levels.
@@ -246,6 +251,11 @@ namespace KleeneStar.Model
         public DbSet<CustomQuickfilter> CustomQuickfilters { get; set; }
 
         /// <summary>
+        /// Gets or sets the hierarchy paths the users defined themselves.
+        /// </summary>
+        public DbSet<HierarchyPath> HierarchyPaths { get; set; }
+
+        /// <summary>
         /// Gets or sets the group-to-policy grants the permission dialogs administer.
         /// </summary>
         public DbSet<PermissionAssignment> PermissionAssignments { get; set; }
@@ -357,6 +367,11 @@ namespace KleeneStar.Model
         public DbSet<WorkspaceBookmark> WorkspaceBookmarks { get; set; }
 
         /// <summary>
+        /// Gets or sets the per-identity insight bookmarks (the stars of the insights menu).
+        /// </summary>
+        public DbSet<InsightBookmark> InsightBookmarks { get; set; }
+
+        /// <summary>
         /// Gets or sets the per-identity object visits (recently opened objects).
         /// </summary>
         public DbSet<ObjectVisit> ObjectVisits { get; set; }
@@ -419,44 +434,39 @@ namespace KleeneStar.Model
         public DbSet<ApprovalDecision> ApprovalDecisions { get; set; }
 
         /// <summary>
-        /// Gets or sets the time logged on objects.
+        /// Gets or sets the schedules of appointments (kept by the calendar plugin).
         /// </summary>
-        public DbSet<Worklog> Worklogs { get; set; }
+        public DbSet<Appointment> Appointments { get; set; }
 
         /// <summary>
-        /// Gets or sets the planning figures of objects.
+        /// Gets or sets the participants of appointments.
         /// </summary>
-        public DbSet<ObjectPlanning> ObjectPlannings { get; set; }
+        public DbSet<AppointmentParticipant> AppointmentParticipants { get; set; }
 
         /// <summary>
-        /// Gets or sets the milestones.
+        /// Gets or sets the resource bookings of appointments.
         /// </summary>
-        public DbSet<Milestone> Milestones { get; set; }
+        public DbSet<AppointmentResource> AppointmentResources { get; set; }
 
         /// <summary>
-        /// Gets or sets the planning settings of the workspaces.
+        /// Gets or sets the further layers of workspace calendars.
         /// </summary>
-        public DbSet<WorkspacePlanning> WorkspacePlannings { get; set; }
+        public DbSet<AppointmentCalendarSource> AppointmentCalendarSources { get; set; }
 
         /// <summary>
-        /// Gets or sets the weekly capacities of people.
+        /// Gets or sets the settings of polls (kept by the poll plugin).
         /// </summary>
-        public DbSet<IdentityCapacity> IdentityCapacities { get; set; }
+        public DbSet<Poll> Polls { get; set; }
 
         /// <summary>
-        /// Gets or sets the central value catalogs.
+        /// Gets or sets the options of polls.
         /// </summary>
-        public DbSet<ValueCatalog> ValueCatalogs { get; set; }
+        public DbSet<PollOption> PollOptions { get; set; }
 
         /// <summary>
-        /// Gets or sets the versions of the value catalogs.
+        /// Gets or sets the votes of polls.
         /// </summary>
-        public DbSet<ValueCatalogVersion> ValueCatalogVersions { get; set; }
-
-        /// <summary>
-        /// Gets or sets the fields that draw their options from a catalog.
-        /// </summary>
-        public DbSet<FieldCatalogBinding> FieldCatalogBindings { get; set; }
+        public DbSet<PollVote> PollVotes { get; set; }
 
         /// <summary>
         /// Initializes a new instance of the class using the specified options.
@@ -480,7 +490,10 @@ namespace KleeneStar.Model
         /// <param name="optionsBuilder">The builder of the context options.</param>
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.AddInterceptors(Interceptors.StringComparisonQueryInterceptor.Instance, Interceptors.EntityVersionInterceptor.Instance);
+            optionsBuilder.AddInterceptors(
+                Interceptors.StringComparisonQueryInterceptor.Instance,
+                Interceptors.SelectionCardinalityInterceptor.Instance,
+                Interceptors.EntityVersionInterceptor.Instance);
         }
 
         /// <summary>

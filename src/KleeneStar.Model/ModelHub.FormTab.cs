@@ -107,7 +107,10 @@ namespace KleeneStar.Model
                     FieldRefSnapshot f => new FormFieldRefElement
                     {
                         Id = Guid.NewGuid(),
-                        FieldId = f.FieldId
+                        FieldId = f.FieldId,
+                        LabelOverride = f.LabelOverride,
+                        RequiredOverride = f.RequiredOverride,
+                        HelpOverride = f.HelpOverride
                     },
                     _ => throw new InvalidOperationException(
                         $"Unknown node snapshot type '{node?.GetType().Name ?? "null"}'.")

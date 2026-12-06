@@ -1,4 +1,4 @@
-﻿using KleeneStar.Model.Converters;
+using KleeneStar.Model.Converters;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -36,6 +36,22 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the name of the field.
         /// </summary>
         public string Name { get; set; }
+
+        /// <summary>
+        /// Gets or sets the effective display label without changing the canonical field name.
+        /// </summary>
+        [System.ComponentModel.DataAnnotations.Schema.NotMapped]
+        [IndexIgnore]
+        public string DisplayName { get; set; }
+
+        /// <summary>
+        /// Creates an independent projection for class-specific presentation values.
+        /// </summary>
+        /// <returns>A shallow copy whose scalar properties can be changed safely.</returns>
+        public Field CopyForPresentation()
+        {
+            return (Field)MemberwiseClone();
+        }
 
         /// <summary>
         /// Gets or sets the description of the field.
@@ -119,9 +135,24 @@ namespace KleeneStar.Model.Entities
         public string RegexPattern { get; set; }
 
         /// <summary>
+        /// Gets or sets the WQL condition for reference targets. A blank condition offers readable objects in the current workspace.
+        /// </summary>
+        public string Wql { get; set; }
+
+        /// <summary>
         /// Gets or sets the list of selectable option values for enumerable field types (e.g., Selection).
         /// </summary>
         public List<string> Options { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the optional JSON mapping from cascading option labels to their parent labels.
+        /// </summary>
+        public string OptionParents { get; set; }
+
+        /// <summary>
+        /// Gets or sets the ordered JSON configuration of the cascading reference levels.
+        /// </summary>
+        public string ReferenceLevels { get; set; }
 
         /// <summary>
         /// Gets or sets the unique identifier of the workflow assigned to this field.

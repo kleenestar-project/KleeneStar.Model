@@ -2,6 +2,8 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
 using System.Text.Json.Serialization;
 using WebExpress.WebApp.WebAttribute;
 using WebExpress.WebApp.WebRestApi.WebExpress.WebApp.WebRestApi;
@@ -62,6 +64,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets a value indicating whether the class is abstract.
         /// </summary>
+        [RestConverter<RestValueConverterBool>]
         public bool IsAbstract { get; set; }
 
         /// <summary>
@@ -86,6 +89,7 @@ namespace KleeneStar.Model.Entities
         /// copying a field by hand. The flag offers the class as a blueprint; it changes nothing
         /// about the class itself.
         /// </remarks>
+        [RestConverter<RestValueConverterBool>]
         public bool IsBlueprint { get; set; }
 
         /// <summary>
@@ -109,6 +113,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets a value indicating whether the class is sealed.
         /// </summary>
+        [RestConverter<RestValueConverterBool>]
         public bool Sealed { get; set; }
 
         /// <summary>
@@ -133,6 +138,7 @@ namespace KleeneStar.Model.Entities
         /// portal as a request type. Portal-visible classes appear in the portal's
         /// request-type catalog; their objects surface as portal issues.
         /// </summary>
+        [RestConverter<RestValueConverterBool>]
         public bool PortalVisible { get; set; }
 
         /// <summary>
@@ -170,6 +176,14 @@ namespace KleeneStar.Model.Entities
         /// </summary>
         [JsonIgnore]
         public List<Class> AllowedChildren { get; set; } = [];
+
+        /// <summary>
+        /// Gets the identifiers selected for the allowed child classes.
+        /// </summary>
+        [NotMapped]
+        [IndexIgnore]
+        [RestConverter<GuidListConverter>]
+        public List<Guid> AllowedChildIds => AllowedChildren.Select(x => x.Id).ToList();
 
         /// <summary>
         /// Gets or sets the unique identifier of the workspace associated with this class.
