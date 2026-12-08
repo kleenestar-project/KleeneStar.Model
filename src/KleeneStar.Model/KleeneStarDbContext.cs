@@ -117,6 +117,12 @@ namespace KleeneStar.Model
         public DbSet<Sprint> Sprints { get; set; }
 
         /// <summary>
+        /// Gets or sets the collection of Scrum planning rows (the sprint and rank of an
+        /// object).
+        /// </summary>
+        public DbSet<ObjectPlanning> ObjectPlannings { get; set; }
+
+        /// <summary>
         /// Gets or sets the collection of field values associated with objects.
         /// </summary>
         public DbSet<Value> Values { get; set; }

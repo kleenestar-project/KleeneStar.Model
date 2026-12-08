@@ -130,21 +130,6 @@ namespace KleeneStar.Model.Configure
                 .HasPrincipalKey(i => i.Id)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.Property(x => x.SprintId)
-                .HasColumnName("Sprint");
-
-            builder.HasOne(x => x.Sprint)
-                .WithMany()
-                .HasForeignKey(x => x.SprintId)
-                .HasPrincipalKey(s => s.Id)
-                .OnDelete(DeleteBehavior.SetNull);
-
-            builder.Property(x => x.SprintRank)
-                .HasColumnName("SprintRank");
-
-            builder.Property(x => x.StoryPoints)
-                .HasColumnName("StoryPoints");
-
             builder.Property(x => x.UpdaterId)
                 .HasColumnName("Updater");
 

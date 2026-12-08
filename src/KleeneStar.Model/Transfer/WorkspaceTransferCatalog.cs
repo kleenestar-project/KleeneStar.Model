@@ -194,6 +194,7 @@ namespace KleeneStar.Model.Transfer
             Owned("CommentReaction", "CommentId", "Comment"),
             Owned("ObjectDraft", "ObjectId", "Object"),
             Owned("ObjectKeyAlias", "ObjectId", "Object"),
+            Owned("ObjectPlanning", "ObjectId", "Object"),
             // an empty target means an external relation: a relation whose target is not there is
             // left out rather than turned into one
             new WorkspaceTransferTable

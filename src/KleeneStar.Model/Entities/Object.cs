@@ -156,30 +156,6 @@ namespace KleeneStar.Model.Entities
         public Identity Assignee { get; set; }
 
         /// <summary>
-        /// Gets or sets the unique identifier of the sprint the object is committed to,
-        /// or <c>null</c> when the object sits in the product backlog of its workspace.
-        /// </summary>
-        public Guid? SprintId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the sprint the object is committed to.
-        /// </summary>
-        public Sprint Sprint { get; set; }
-
-        /// <summary>
-        /// Gets or sets the 1-based ordering rank of the object within its sprint, or —
-        /// when <see cref="SprintId"/> is <c>null</c> — within the product backlog of its
-        /// workspace. Zero means the object has not been ranked yet.
-        /// </summary>
-        public int SprintRank { get; set; }
-
-        /// <summary>
-        /// Gets or sets the story-point estimate of the object, or <c>null</c> when the
-        /// object has not been estimated.
-        /// </summary>
-        public int? StoryPoints { get; set; }
-
-        /// <summary>
         /// Gets or sets the unique identifier of the identity that last updated the
         /// object, or <c>null</c> when the updater is unknown.
         /// </summary>
