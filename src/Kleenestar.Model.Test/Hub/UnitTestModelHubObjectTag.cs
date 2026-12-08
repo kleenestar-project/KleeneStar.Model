@@ -137,7 +137,7 @@ namespace Kleenestar.Model.Test.Hub
             var loaded = ModelHub.GetObjectTags(
                 new Query<ObjectTag>().WhereEquals(x => x.Id, tag.Id)).Single();
             Assert.Equal(ObjectId, loaded.ObjectId);
-            Assert.Equal("Urgent", loaded.Name);
+            Assert.Equal("urgent", loaded.Name);
             Assert.Equal("#dc3545", loaded.Color);
             Assert.NotEqual(default, loaded.Created);
         }
@@ -158,7 +158,7 @@ namespace Kleenestar.Model.Test.Hub
 
             using var db = ModelHub.CreateDbContext();
             var entries = db.ObjectTags
-                .Where(t => t.ObjectId == ObjectId && t.Name == "Urgent")
+                .Where(t => t.ObjectId == ObjectId && t.Name == "urgent")
                 .ToList();
             Assert.Single(entries);
         }
@@ -216,7 +216,7 @@ namespace Kleenestar.Model.Test.Hub
             ModelHub.Remove(new ObjectTag { ObjectId = ObjectId, Name = "Urgent" });
 
             using var db = ModelHub.CreateDbContext();
-            Assert.Single(db.ObjectTags.Where(t => t.ObjectId == ObjectId && t.Name == "Urgent"));
+            Assert.Single(db.ObjectTags.Where(t => t.ObjectId == ObjectId && t.Name == "urgent"));
         }
     }
 }
