@@ -9,7 +9,7 @@ namespace KleeneStar.Model
 {
     /// <summary>
     /// Provides utility methods for working with <see cref="Sprint"/> entries and the
-    /// sprint assignment columns of <see cref="Entities.Object"/>.
+    /// <see cref="ObjectPlanning"/> rows that place objects in sprints and the backlog.
     /// </summary>
     internal static partial class ModelHub
     {
@@ -120,22 +120,18 @@ namespace KleeneStar.Model
 
             // move committed objects back to the backlog before the sprint disappears,
             // so their ranks restart cleanly behind the existing backlog items
-            var backlogTail = db.Objects
-                .Where(x => x.WorkspaceId == dbEntry.WorkspaceId && x.SprintId == null)
-                .Select(x => (int?)x.SprintRank)
+            var workspaceId = dbEntry.WorkspaceId;
+            var backlogTail = db.ObjectPlannings
+                .Where(p => p.SprintId == null && db.Objects.Any(o => o.Id == p.ObjectId && o.WorkspaceId == workspaceId))
+                .Select(p => (int?)p.Rank)
                 .Max() ?? 0;
 
-            var committed = db.Objects
-                .Where(x => x.SprintId == dbEntry.Id)
-                .OrderBy(x => x.SprintRank)
-                .ThenBy(x => x.RawId)
-                .ToList();
+            var committed = PlanningGroup(db, dbEntry.WorkspaceId, dbEntry.Id);
 
-            foreach (var objectEntry in committed)
+            foreach (var (_, planning) in committed)
             {
-                objectEntry.SprintId = null;
-                objectEntry.SprintRank = ++backlogTail;
-                objectEntry.Updated = DateTime.UtcNow;
+                planning.SprintId = null;
+                planning.Rank = ++backlogTail;
             }
 
             db.Remove(dbEntry);
@@ -143,10 +139,45 @@ namespace KleeneStar.Model
         }
 
         /// <summary>
+        /// Returns the planning rows of the objects of the given workspace, keyed by object id.
+        /// An object without a row sits in the backlog, unranked.
+        /// </summary>
+        /// <param name="workspaceId">The owning workspace id.</param>
+        /// <returns>The planning rows, materialized and not tracked.</returns>
+        public static IReadOnlyDictionary<Guid, ObjectPlanning> GetPlanning(Guid workspaceId)
+        {
+            using var db = CreateDbContext();
+
+            return db.ObjectPlannings
+                .AsNoTracking()
+                .Where(p => db.Objects.Any(o => o.Id == p.ObjectId && o.WorkspaceId == workspaceId))
+                .ToDictionary(x => x.ObjectId);
+        }
+
+        /// <summary>
+        /// Returns the planning row of the given object, or <see langword="null"/> when the
+        /// object has none (it sits in the backlog, unranked).
+        /// </summary>
+        /// <param name="objectId">The object id.</param>
+        /// <returns>The planning row, not tracked, or <see langword="null"/>.</returns>
+        public static ObjectPlanning GetObjectPlanning(Guid objectId)
+        {
+            using var db = CreateDbContext();
+
+            return db.ObjectPlannings
+                .AsNoTracking()
+                .FirstOrDefault(x => x.ObjectId == objectId);
+        }
+
+        /// <summary>
         /// Returns the objects of the given workspace that belong to the given sprint —
         /// or, when <paramref name="sprintId"/> is <see langword="null"/>, the product
         /// backlog of the workspace — ordered by rank.
         /// </summary>
+        /// <remarks>
+        /// The backlog holds the objects of the issue kind without a sprint and every object
+        /// planned into the backlog explicitly (<see cref="PlanningGroup"/>).
+        /// </remarks>
         /// <param name="workspaceId">The owning workspace id.</param>
         /// <param name="sprintId">The sprint id, or <see langword="null"/> for the backlog.</param>
         /// <returns>The matching objects, materialized and ordered by rank.</returns>
@@ -154,11 +185,15 @@ namespace KleeneStar.Model
         {
             using var db = CreateDbContext();
 
-            return [.. db.Objects
+            var members = PlanningGroup(db, workspaceId, sprintId)
+                .Select(x => x.ObjectId)
+                .ToList();
+            var objects = db.Objects
                 .AsNoTracking()
-                .Where(x => x.WorkspaceId == workspaceId && x.SprintId == sprintId)
-                .OrderBy(x => x.SprintRank)
-                .ThenBy(x => x.RawId)];
+                .Where(x => members.Contains(x.Id))
+                .ToDictionary(x => x.Id);
+
+            return [.. members.Where(objects.ContainsKey).Select(x => objects[x])];
         }
 
         /// <summary>
@@ -182,65 +217,94 @@ namespace KleeneStar.Model
                 return;
             }
 
-            var sourceSprintId = objectEntry.SprintId;
+            var planning = db.ObjectPlannings.FirstOrDefault(x => x.ObjectId == objectId);
+
+            if (planning is null)
+            {
+                planning = new ObjectPlanning { ObjectId = objectId };
+                db.ObjectPlannings.Add(planning);
+            }
+
+            var sourceSprintId = planning.SprintId;
 
             // re-rank the group the object leaves
             if (sourceSprintId != sprintId)
             {
-                var source = db.Objects
-                    .Where(x => x.WorkspaceId == objectEntry.WorkspaceId && x.SprintId == sourceSprintId && x.Id != objectId)
-                    .OrderBy(x => x.SprintRank)
-                    .ThenBy(x => x.RawId)
-                    .ToList();
+                var source = PlanningGroup(db, objectEntry.WorkspaceId, sourceSprintId, objectId);
 
                 for (var i = 0; i < source.Count; i++)
                 {
-                    source[i].SprintRank = i + 1;
+                    source[i].Planning.Rank = i + 1;
                 }
             }
 
             // insert into the target group at the requested position (append by default)
-            var target = db.Objects
-                .Where(x => x.WorkspaceId == objectEntry.WorkspaceId && x.SprintId == sprintId && x.Id != objectId)
-                .OrderBy(x => x.SprintRank)
-                .ThenBy(x => x.RawId)
+            var target = PlanningGroup(db, objectEntry.WorkspaceId, sprintId, objectId)
+                .Select(x => x.Planning)
                 .ToList();
 
             var index = Math.Clamp(rank ?? target.Count + 1, 1, target.Count + 1) - 1;
-            target.Insert(index, objectEntry);
+            target.Insert(index, planning);
 
             for (var i = 0; i < target.Count; i++)
             {
-                target[i].SprintRank = i + 1;
+                target[i].Rank = i + 1;
             }
 
-            objectEntry.SprintId = sprintId;
+            planning.SprintId = sprintId;
             objectEntry.Updated = DateTime.UtcNow;
 
             db.SaveChanges();
         }
 
         /// <summary>
-        /// Sets the story-point estimate of the object identified by
-        /// <paramref name="objectId"/>.
+        /// Returns the members of a planning group of a workspace - a sprint, or the backlog -
+        /// in rank order, each with its planning row, tracked by the supplied context.
         /// </summary>
-        /// <param name="objectId">The object to update.</param>
-        /// <param name="points">The estimate, or <see langword="null"/> to clear it.</param>
-        public static void SetObjectStoryPoints(Guid objectId, int? points)
+        /// <remarks>
+        /// A sprint holds the objects planned into it. The backlog holds the objects planned
+        /// into the backlog and the objects of the issue kind that were never planned: those
+        /// are the backlog's unranked members, and a re-rank gives them a row (added to the
+        /// context), so the ranks the views show and the ranks stored agree. Objects of other
+        /// kinds join the backlog only once they are planned, which keeps the table
+        /// to the objects Scrum works with.
+        /// </remarks>
+        /// <param name="db">The context; rows it adds are saved by the caller.</param>
+        /// <param name="workspaceId">The owning workspace id.</param>
+        /// <param name="sprintId">The sprint, or <see langword="null"/> for the backlog.</param>
+        /// <param name="exceptObjectId">An object left out of the group, if any.</param>
+        /// <returns>The members in rank order, unranked ones first, then by creation.</returns>
+        private static List<(Guid ObjectId, ObjectPlanning Planning)> PlanningGroup(KleeneStarDbContext db, Guid workspaceId, Guid? sprintId, Guid? exceptObjectId = null)
         {
-            using var db = CreateDbContext();
+            var rows = (from o in db.Objects
+                        where o.WorkspaceId == workspaceId && o.Id != exceptObjectId
+                        join p in db.ObjectPlannings on o.Id equals p.ObjectId into plannings
+                        from p in plannings.DefaultIfEmpty()
+                        where p != null
+                            ? p.SprintId == sprintId
+                            : sprintId == null && o.Kind == ObjectKind.Issue
+                        select new { o.Id, o.RawId, Planning = p })
+                .ToList();
 
-            var objectEntry = db.Objects.FirstOrDefault(x => x.Id == objectId);
+            var result = new List<(Guid ObjectId, ObjectPlanning Planning, int RawId)>(rows.Count);
 
-            if (objectEntry is null)
+            foreach (var row in rows)
             {
-                return;
+                var planning = row.Planning;
+
+                if (planning is null)
+                {
+                    planning = new ObjectPlanning { ObjectId = row.Id };
+                    db.ObjectPlannings.Add(planning);
+                }
+
+                result.Add((row.Id, planning, row.RawId));
             }
 
-            objectEntry.StoryPoints = points;
-            objectEntry.Updated = DateTime.UtcNow;
-
-            db.SaveChanges();
+            return [.. result
+                .OrderBy(x => x.Planning.Rank)
+                .ThenBy(x => x.RawId)
+                .Select(x => (x.ObjectId, x.Planning))];
         }
     }
 }

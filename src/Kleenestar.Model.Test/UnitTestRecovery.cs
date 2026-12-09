@@ -103,7 +103,8 @@ namespace KleeneStar.Model.Test
         }
 
         /// <summary>
-        /// Verifies that the current schema stores field options without the former planning and catalog tables.
+        /// Verifies that the current schema stores field options without the former planning and catalog
+        /// tables. The name ObjectPlanning is taken again by the Scrum planning of objects.
         /// </summary>
         [Fact]
         public void Migrations_PersistFieldOptionsWithoutPlanningAndCatalogs()
@@ -126,7 +127,7 @@ namespace KleeneStar.Model.Test
             Assert.Equal("Berlin", Assert.Single(db.Fields.Single().Options));
             Assert.Empty(db.Database.SqlQueryRaw<string>("""
                 SELECT name AS Value FROM sqlite_master WHERE type = 'table' AND name IN
-                ('FieldCatalogBinding', 'IdentityCapacity', 'ObjectPlanning', 'ValueCatalogVersion',
+                ('FieldCatalogBinding', 'IdentityCapacity', 'ValueCatalogVersion',
                  'Worklog', 'WorkspacePlanning', 'Milestone', 'ValueCatalog')
                 """).ToList());
         }

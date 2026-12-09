@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20261202223201_InitialCreate : Migration
+public partial class _20261208183943_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -1847,9 +1847,6 @@ public partial class _20261202223201_InitialCreate : Migration
                 Parent = table.Column<Guid>(type: "TEXT", nullable: true),
                 Creator = table.Column<Guid>(type: "TEXT", nullable: true),
                 Assignee = table.Column<Guid>(type: "TEXT", nullable: true),
-                Sprint = table.Column<Guid>(type: "TEXT", nullable: true),
-                SprintRank = table.Column<int>(type: "INTEGER", nullable: false),
-                StoryPoints = table.Column<int>(type: "INTEGER", nullable: true),
                 Updater = table.Column<Guid>(type: "TEXT", nullable: true)
             },
             constraints: table =>
@@ -1890,12 +1887,6 @@ public partial class _20261202223201_InitialCreate : Migration
                     name: "FK_Object_SecurityLevel_SecurityLevel",
                     column: x => x.SecurityLevel,
                     principalTable: "SecurityLevel",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.SetNull);
-                table.ForeignKey(
-                    name: "FK_Object_Sprint_Sprint",
-                    column: x => x.Sprint,
-                    principalTable: "Sprint",
                     principalColumn: "Guid",
                     onDelete: ReferentialAction.SetNull);
                 table.ForeignKey(
@@ -2436,6 +2427,34 @@ public partial class _20261202223201_InitialCreate : Migration
                     principalTable: "Object",
                     principalColumn: "Guid",
                     onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "ObjectPlanning",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Object = table.Column<Guid>(type: "TEXT", nullable: false),
+                Sprint = table.Column<Guid>(type: "TEXT", nullable: true),
+                Rank = table.Column<int>(type: "INTEGER", nullable: false, defaultValue: 0)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_ObjectPlanning", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_ObjectPlanning_Object_Object",
+                    column: x => x.Object,
+                    principalTable: "Object",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_ObjectPlanning_Sprint_Sprint",
+                    column: x => x.Sprint,
+                    principalTable: "Sprint",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.SetNull);
             });
 
         migrationBuilder.CreateTable(
@@ -3338,11 +3357,6 @@ public partial class _20261202223201_InitialCreate : Migration
             column: "SecurityLevel");
 
         migrationBuilder.CreateIndex(
-            name: "IX_Object_Sprint",
-            table: "Object",
-            column: "Sprint");
-
-        migrationBuilder.CreateIndex(
             name: "IX_Object_Updater",
             table: "Object",
             column: "Updater");
@@ -3412,6 +3426,17 @@ public partial class _20261202223201_InitialCreate : Migration
             name: "IX_ObjectPath_Workspace_Path",
             table: "ObjectPath",
             columns: new[] { "Workspace", "Path" });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ObjectPlanning_Object",
+            table: "ObjectPlanning",
+            column: "Object",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ObjectPlanning_Sprint",
+            table: "ObjectPlanning",
+            column: "Sprint");
 
         migrationBuilder.CreateIndex(
             name: "IX_ObjectRelation_CreatedBy",
@@ -3893,6 +3918,9 @@ public partial class _20261202223201_InitialCreate : Migration
             name: "ObjectPath");
 
         migrationBuilder.DropTable(
+            name: "ObjectPlanning");
+
+        migrationBuilder.DropTable(
             name: "ObjectRelation");
 
         migrationBuilder.DropTable(
@@ -4004,6 +4032,9 @@ public partial class _20261202223201_InitialCreate : Migration
             name: "ObjectOperation");
 
         migrationBuilder.DropTable(
+            name: "Sprint");
+
+        migrationBuilder.DropTable(
             name: "Group");
 
         migrationBuilder.DropTable(
@@ -4056,9 +4087,6 @@ public partial class _20261202223201_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "SecurityLevel");
-
-        migrationBuilder.DropTable(
-            name: "Sprint");
 
         migrationBuilder.DropTable(
             name: "Tenant");

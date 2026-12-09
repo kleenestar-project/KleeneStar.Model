@@ -15,7 +15,7 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261202223201_InitialCreate";
+    public override string LastMigrationId => "20261208223150_LowercaseTagNames";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2939,21 +2939,9 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT")
                     .HasColumnName("SecurityLevel");
 
-                b.Property<Guid?>("SprintId")
-                    .HasColumnType("TEXT")
-                    .HasColumnName("Sprint");
-
-                b.Property<int>("SprintRank")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("SprintRank");
-
                 b.Property<int>("State")
                     .HasColumnType("INTEGER")
                     .HasColumnName("State");
-
-                b.Property<int?>("StoryPoints")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("StoryPoints");
 
                 b.Property<string>("Summary")
                     .IsRequired()
@@ -2987,8 +2975,6 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ParentId");
 
                 b.HasIndex("SecurityLevelId");
-
-                b.HasIndex("SprintId");
 
                 b.HasIndex("UpdaterId");
 
@@ -3315,6 +3301,42 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("WorkspaceId", "Path");
 
                 b.ToTable("ObjectPath");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.ObjectPlanning", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<Guid>("ObjectId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Object");
+
+                b.Property<int>("Rank")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(0)
+                    .HasColumnName("Rank");
+
+                b.Property<Guid?>("SprintId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Sprint");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("ObjectId")
+                    .IsUnique();
+
+                b.HasIndex("SprintId");
+
+                b.ToTable("ObjectPlanning");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.ObjectRelation", b =>
@@ -6092,12 +6114,6 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .HasPrincipalKey("Id")
                     .OnDelete(DeleteBehavior.SetNull);
 
-                b.HasOne("KleeneStar.Model.Entities.Sprint", "Sprint")
-                    .WithMany()
-                    .HasForeignKey("SprintId")
-                    .HasPrincipalKey("Id")
-                    .OnDelete(DeleteBehavior.SetNull);
-
                 b.HasOne("KleeneStar.Model.Entities.Identity", "Updater")
                     .WithMany()
                     .HasForeignKey("UpdaterId")
@@ -6120,8 +6136,6 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Parent");
 
                 b.Navigation("SecurityLevel");
-
-                b.Navigation("Sprint");
 
                 b.Navigation("Updater");
 
@@ -6176,6 +6190,26 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .HasPrincipalKey("Id")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.ObjectPlanning", b =>
+            {
+                b.HasOne("KleeneStar.Model.Entities.Object", "Object")
+                    .WithMany()
+                    .HasForeignKey("ObjectId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("KleeneStar.Model.Entities.Sprint", "Sprint")
+                    .WithMany()
+                    .HasForeignKey("SprintId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.Navigation("Object");
+
+                b.Navigation("Sprint");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.ObjectRelation", b =>
