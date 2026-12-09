@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20261208183943_InitialCreate : Migration
+public partial class _20261209210547_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -1803,6 +1803,37 @@ public partial class _20261208183943_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
+            name: "FormDraft",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Form = table.Column<Guid>(type: "TEXT", nullable: false),
+                Content = table.Column<string>(type: "TEXT", nullable: false),
+                Revision = table.Column<int>(type: "INTEGER", nullable: false),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updater = table.Column<Guid>(type: "TEXT", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_FormDraft", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_FormDraft_Form_Form",
+                    column: x => x.Form,
+                    principalTable: "Form",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_FormDraft_Identity_Updater",
+                    column: x => x.Updater,
+                    principalTable: "Identity",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.SetNull);
+            });
+
+        migrationBuilder.CreateTable(
             name: "FormTab",
             columns: table => new
             {
@@ -2007,6 +2038,37 @@ public partial class _20261208183943_InitialCreate : Migration
                     onDelete: ReferentialAction.Restrict);
                 table.ForeignKey(
                     name: "FK_Transition_Workflow_Workflow",
+                    column: x => x.Workflow,
+                    principalTable: "Workflow",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "WorkflowDraft",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Workflow = table.Column<Guid>(type: "TEXT", nullable: false),
+                Content = table.Column<string>(type: "TEXT", nullable: false),
+                Revision = table.Column<int>(type: "INTEGER", nullable: false),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updater = table.Column<Guid>(type: "TEXT", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_WorkflowDraft", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_WorkflowDraft_Identity_Updater",
+                    column: x => x.Updater,
+                    principalTable: "Identity",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.SetNull);
+                table.ForeignKey(
+                    name: "FK_WorkflowDraft_Workflow_Workflow",
                     column: x => x.Workflow,
                     principalTable: "Workflow",
                     principalColumn: "Guid",
@@ -3159,6 +3221,17 @@ public partial class _20261208183943_InitialCreate : Migration
             unique: true);
 
         migrationBuilder.CreateIndex(
+            name: "IX_FormDraft_Form",
+            table: "FormDraft",
+            column: "Form",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_FormDraft_Updater",
+            table: "FormDraft",
+            column: "Updater");
+
+        migrationBuilder.CreateIndex(
             name: "IX_FormElement_Field",
             table: "FormElement",
             column: "Field");
@@ -3752,6 +3825,17 @@ public partial class _20261208183943_InitialCreate : Migration
             unique: true);
 
         migrationBuilder.CreateIndex(
+            name: "IX_WorkflowDraft_Updater",
+            table: "WorkflowDraft",
+            column: "Updater");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_WorkflowDraft_Workflow",
+            table: "WorkflowDraft",
+            column: "Workflow",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
             name: "IX_WorkflowStatus_Status",
             table: "WorkflowStatus",
             column: "Status");
@@ -3859,6 +3943,9 @@ public partial class _20261208183943_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "FieldOverride");
+
+        migrationBuilder.DropTable(
+            name: "FormDraft");
 
         migrationBuilder.DropTable(
             name: "FormElement");
@@ -3991,6 +4078,9 @@ public partial class _20261208183943_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "Widget");
+
+        migrationBuilder.DropTable(
+            name: "WorkflowDraft");
 
         migrationBuilder.DropTable(
             name: "WorkflowStatus");

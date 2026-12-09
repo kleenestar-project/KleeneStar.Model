@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 [DbContext(typeof(KleeneStarDbContext))]
-[Migration("20261208183943_InitialCreate")]
-partial class _20261208183943_InitialCreate
+[Migration("20261209210547_InitialCreate")]
+partial class _20261209210547_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1871,6 +1871,54 @@ partial class _20261208183943_InitialCreate
                     .IsUnique();
 
                 b.ToTable("Form");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.FormDraft", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<string>("Content")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Content");
+
+                b.Property<DateTime>("Created")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Created");
+
+                b.Property<Guid>("FormId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Form");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<int>("Revision")
+                    .IsConcurrencyToken()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Revision");
+
+                b.Property<DateTime>("Updated")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Updated");
+
+                b.Property<Guid?>("UpdaterId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Updater");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("FormId")
+                    .IsUnique();
+
+                b.HasIndex("UpdaterId");
+
+                b.ToTable("FormDraft");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.FormElement", b =>
@@ -5241,6 +5289,54 @@ partial class _20261208183943_InitialCreate
                 b.ToTable("Workflow");
             });
 
+        modelBuilder.Entity("KleeneStar.Model.Entities.WorkflowDraft", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<string>("Content")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Content");
+
+                b.Property<DateTime>("Created")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Created");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<int>("Revision")
+                    .IsConcurrencyToken()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Revision");
+
+                b.Property<DateTime>("Updated")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Updated");
+
+                b.Property<Guid?>("UpdaterId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Updater");
+
+                b.Property<Guid>("WorkflowId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Workflow");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("UpdaterId");
+
+                b.HasIndex("WorkflowId")
+                    .IsUnique();
+
+                b.ToTable("WorkflowDraft");
+            });
+
         modelBuilder.Entity("KleeneStar.Model.Entities.WorkflowStatus", b =>
             {
                 b.Property<Guid>("WorkflowId")
@@ -5881,6 +5977,26 @@ partial class _20261208183943_InitialCreate
                     .IsRequired();
 
                 b.Navigation("Class");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.FormDraft", b =>
+            {
+                b.HasOne("KleeneStar.Model.Entities.Form", "Form")
+                    .WithMany()
+                    .HasForeignKey("FormId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("KleeneStar.Model.Entities.Identity", "Updater")
+                    .WithMany()
+                    .HasForeignKey("UpdaterId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.Navigation("Form");
+
+                b.Navigation("Updater");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.FormElement", b =>
@@ -6718,6 +6834,26 @@ partial class _20261208183943_InitialCreate
                     .IsRequired();
 
                 b.Navigation("Class");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.WorkflowDraft", b =>
+            {
+                b.HasOne("KleeneStar.Model.Entities.Identity", "Updater")
+                    .WithMany()
+                    .HasForeignKey("UpdaterId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("KleeneStar.Model.Entities.Workflow", "Workflow")
+                    .WithMany()
+                    .HasForeignKey("WorkflowId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Updater");
+
+                b.Navigation("Workflow");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.WorkflowStatus", b =>

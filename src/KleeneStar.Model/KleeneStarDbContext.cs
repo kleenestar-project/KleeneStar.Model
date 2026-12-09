@@ -77,6 +77,16 @@ namespace KleeneStar.Model
         public DbSet<FormElement> FormElements { get; set; }
 
         /// <summary>
+        /// Gets or sets the unpublished drafts of form structures.
+        /// </summary>
+        public DbSet<FormDraft> FormDrafts { get; set; }
+
+        /// <summary>
+        /// Gets or sets the unpublished drafts of workflows.
+        /// </summary>
+        public DbSet<WorkflowDraft> WorkflowDrafts { get; set; }
+
+        /// <summary>
         /// Gets or sets the collection of priorities.
         /// </summary>
         public DbSet<Priority> Priorities { get; set; }
