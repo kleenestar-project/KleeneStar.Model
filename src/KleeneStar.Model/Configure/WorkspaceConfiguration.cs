@@ -94,6 +94,9 @@ namespace KleeneStar.Model.Configure
             builder.Property(x => x.Sealed)
                 .HasColumnName("Sealed");
 
+            builder.Property(x => x.Abstract)
+                .HasColumnName("Abstract");
+
             builder.Property(x => x.AccessModifier)
                 .HasColumnName("AccessModifier");
 

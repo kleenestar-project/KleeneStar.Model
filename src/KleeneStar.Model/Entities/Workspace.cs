@@ -108,6 +108,17 @@ namespace KleeneStar.Model.Entities
         public bool Sealed { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the workspace is abstract: a base that
+        /// workspaces of the same kind inherit their classes from, holding no objects of its own.
+        /// </summary>
+        /// <remarks>
+        /// Only the documents the workspace sets itself up with (its home page and the opening
+        /// post of its template) are written into it. An abstract workspace cannot be sealed,
+        /// because a base nobody may inherit from has no purpose.
+        /// </remarks>
+        public bool Abstract { get; set; }
+
+        /// <summary>
         /// Gets or sets the access modifier controlling the visibility and accessibility of this workspace.
         /// </summary>
         [RestConverter<WorkspaceAccessModifierConverter>]
