@@ -168,7 +168,25 @@ namespace KleeneStar.Model.Entities
         /// names the account and, as its actor, the administrator who issued it; the secret the
         /// link carries is not recorded.
         /// </summary>
-        PasswordResetIssued
+        PasswordResetIssued,
+
+        /// <summary>
+        /// A signed-in user confirmed a privileged action (a setting page, for instance) by
+        /// proving again who they are. The event names the account and the action; the proof
+        /// reaches the log in no form.
+        /// </summary>
+        Elevated,
+
+        /// <summary>
+        /// The confirmation of a privileged action was refused: a wrong proof, or a stale or
+        /// foreign challenge.
+        /// </summary>
+        ElevationFailed,
+
+        /// <summary>
+        /// A signed-in user gave up every confirmation of their sign-in.
+        /// </summary>
+        ElevationDropped
     }
 
     /// <summary>
@@ -212,6 +230,9 @@ namespace KleeneStar.Model.Entities
                 AuditAction.Invoked => "invoked",
                 AuditAction.PasswordChanged => "passwordchanged",
                 AuditAction.PasswordResetIssued => "passwordresetissued",
+                AuditAction.Elevated => "elevated",
+                AuditAction.ElevationFailed => "elevationfailed",
+                AuditAction.ElevationDropped => "elevationdropped",
                 _ => "updated"
             };
         }
