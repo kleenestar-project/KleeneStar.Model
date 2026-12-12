@@ -11,14 +11,14 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 [DbContext(typeof(KleeneStarDbContext))]
-[Migration("20261211150102_InitialCreate")]
-partial class _20261211150102_InitialCreate
+[Migration("20261212172705_InitialCreate")]
+partial class _20261212172705_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
-        modelBuilder.HasAnnotation("ProductVersion", "11.0.0");
+        modelBuilder.HasAnnotation("ProductVersion", "11.0.1");
 
         modelBuilder.Entity("ClassAllowedChild", b =>
             {
@@ -2242,6 +2242,12 @@ partial class _20261211150102_InitialCreate
                     .HasMaxLength(128)
                     .HasColumnType("TEXT")
                     .HasColumnName("Name");
+
+                b.Property<bool>("PasswordChangeRequired")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(false)
+                    .HasColumnName("PasswordChangeRequired");
 
                 b.Property<DateTime?>("PasswordChanged")
                     .HasColumnType("TEXT")

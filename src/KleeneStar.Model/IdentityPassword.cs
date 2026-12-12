@@ -32,6 +32,13 @@ namespace KleeneStar.Model
         public const string SeedPlaceholderPrefix = "$seed$";
 
         /// <summary>
+        /// The longest password accepted. Hashing work grows with the length, so an unbounded
+        /// password is a way to make the server busy; a sign-in with a longer one is refused
+        /// before any hash is computed.
+        /// </summary>
+        public const int MaximumLength = 256;
+
+        /// <summary>
         /// Hashes a password for the supplied account.
         /// </summary>
         /// <param name="identity">The account. May be null; the scheme does not read it.</param>

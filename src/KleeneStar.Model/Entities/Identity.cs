@@ -214,6 +214,20 @@ namespace KleeneStar.Model.Entities
         public DateTime? PasswordChanged { get; set; }
 
         /// <summary>
+        /// Gets or sets whether the owner has to set a password of their own before the
+        /// account can do anything else.
+        /// </summary>
+        /// <remarks>
+        /// Set on the administrator account of a fresh database when its password is one somebody
+        /// else knows (the random one printed on the console, or the one an installer put into
+        /// the settings). The pages of the core application lead such an account to the
+        /// password form of its profile until the owner changed the password there or through a
+        /// reset link; either clears it. Written with the credentials, never by an ordinary
+        /// update.
+        /// </remarks>
+        public bool PasswordChangeRequired { get; set; }
+
+        /// <summary>
         /// Gets or sets the key of the authentication source that owns the account's
         /// credentials, or <see langword="null"/> for an internal account whose password this
         /// installation keeps.

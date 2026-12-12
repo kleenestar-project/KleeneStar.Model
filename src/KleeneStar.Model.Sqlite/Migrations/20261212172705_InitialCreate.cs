@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20261211150102_InitialCreate : Migration
+public partial class _20261212172705_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -697,6 +697,7 @@ public partial class _20261211150102_InitialCreate : Migration
                 Tenant = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: true),
                 PasswordHash = table.Column<string>(type: "TEXT", maxLength: 512, nullable: true),
                 PasswordChanged = table.Column<DateTime>(type: "TEXT", nullable: true),
+                PasswordChangeRequired = table.Column<bool>(type: "INTEGER", nullable: false, defaultValue: false),
                 AuthenticationSource = table.Column<string>(type: "TEXT", maxLength: 64, nullable: true),
                 ExternalSubject = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true)
             },

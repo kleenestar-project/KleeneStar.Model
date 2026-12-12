@@ -67,6 +67,11 @@ namespace KleeneStar.Model.Configure
             builder.Property(x => x.PasswordChanged)
                 .HasColumnName("PasswordChanged");
 
+            builder.Property(x => x.PasswordChangeRequired)
+                .HasColumnName("PasswordChangeRequired")
+                .HasDefaultValue(false)
+                .IsRequired();
+
             // null is the internal source, see IdentitySource
             builder.Property(x => x.AuthenticationSource)
                 .HasColumnName("AuthenticationSource")

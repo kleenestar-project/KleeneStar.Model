@@ -15,12 +15,12 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261211150102_InitialCreate";
+    public override string LastMigrationId => "20261212172705_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
-        modelBuilder.HasAnnotation("ProductVersion", "11.0.0");
+        modelBuilder.HasAnnotation("ProductVersion", "11.0.1");
 
         modelBuilder.Entity("ClassAllowedChild", b =>
             {
@@ -2244,6 +2244,12 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(128)
                     .HasColumnType("TEXT")
                     .HasColumnName("Name");
+
+                b.Property<bool>("PasswordChangeRequired")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(false)
+                    .HasColumnName("PasswordChangeRequired");
 
                 b.Property<DateTime?>("PasswordChanged")
                     .HasColumnType("TEXT")

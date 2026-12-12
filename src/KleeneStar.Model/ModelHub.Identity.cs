@@ -86,6 +86,7 @@ namespace KleeneStar.Model
         [
             nameof(Identity.PasswordHash),
             nameof(Identity.PasswordChanged),
+            nameof(Identity.PasswordChangeRequired),
             nameof(Identity.ExternalSubject)
         ];
 

@@ -23,8 +23,13 @@ namespace KleeneStar.Model
         /// <param name="identityId">The identity.</param>
         /// <param name="hash">The hash, or <see langword="null"/> to remove the password.</param>
         /// <param name="changed">The point in time the password was set.</param>
+        /// <param name="changeRequired">
+        /// Whether the owner has to change the password before doing anything else
+        /// (<see cref="Identity.PasswordChangeRequired"/>), or <see langword="null"/> to keep the
+        /// stored mark (a fresh hash of the same password).
+        /// </param>
         /// <returns><see langword="true"/> when the identity exists.</returns>
-        public static bool SetPasswordHash(Guid identityId, string hash, DateTime? changed)
+        public static bool SetPasswordHash(Guid identityId, string hash, DateTime? changed, bool? changeRequired = null)
         {
             using var db = CreateDbContext();
 
@@ -37,6 +42,11 @@ namespace KleeneStar.Model
 
             identity.PasswordHash = hash;
             identity.PasswordChanged = changed;
+
+            if (changeRequired.HasValue)
+            {
+                identity.PasswordChangeRequired = changeRequired.Value;
+            }
 
             db.SaveChanges();
 
@@ -117,9 +127,13 @@ namespace KleeneStar.Model
         /// </remarks>
         /// <param name="resetId">The link.</param>
         /// <param name="hash">The hash of the new password.</param>
+        /// <param name="keepChangeRequired">
+        /// Whether a required change (<see cref="Entities.Identity.PasswordChangeRequired"/>) stays
+        /// marked, because the password set is the one the account already had.
+        /// </param>
         /// <returns>The identity whose password was set, or <see langword="null"/> when the
         /// link was no longer open.</returns>
-        public static Guid? CompletePasswordReset(Guid resetId, string hash)
+        public static Guid? CompletePasswordReset(Guid resetId, string hash, bool keepChangeRequired = false)
         {
             using var db = CreateDbContext();
 
@@ -141,6 +155,13 @@ namespace KleeneStar.Model
             reset.Used = now;
             identity.PasswordHash = hash;
             identity.PasswordChanged = now;
+
+            // the owner chose this password, so nobody else knows it - unless it is the one that
+            // had to be changed, which somebody else may still know
+            if (!keepChangeRequired)
+            {
+                identity.PasswordChangeRequired = false;
+            }
 
             db.SaveChanges();
 
