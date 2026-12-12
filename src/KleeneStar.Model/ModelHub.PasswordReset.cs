@@ -54,6 +54,107 @@ namespace KleeneStar.Model
         }
 
         /// <summary>
+        /// Replaces the password hash of an identity, provided it is still the hash the caller
+        /// checked a password against.
+        /// </summary>
+        /// <remarks>
+        /// Checking a password and storing a new one are two steps, and a write that does not
+        /// look back loses whatever happened between them: two changes confirmed with the same
+        /// password would both succeed and only the later one hold, and a fresh hash of an old
+        /// password written by a sign-in would undo a change made meanwhile. Comparing the
+        /// stored hash in the same statement as the write closes that gap.
+        ///
+        /// On a relational store it is one <c>UPDATE … WHERE</c>, atomic in the database and so
+        /// across processes. The bulk statement passes the <c>SaveChanges</c> interceptors, so the
+        /// version of <see cref="Identity"/> is advanced here. The in-memory store of the tests
+        /// has no bulk update; it compares and writes under a lock of this process instead.
+        /// </remarks>
+        /// <param name="identityId">The identity.</param>
+        /// <param name="expectedHash">The hash the password was checked against.</param>
+        /// <param name="hash">The new hash.</param>
+        /// <param name="changed">The point in time the password was set.</param>
+        /// <param name="changeRequired">
+        /// Whether the owner has to change the password before doing anything else, or
+        /// <see langword="null"/> to keep the stored mark.
+        /// </param>
+        /// <returns>
+        /// <see langword="true"/> when the hash was replaced; <see langword="false"/> when the
+        /// identity is gone or its hash is no longer the expected one.
+        /// </returns>
+        public static bool ReplacePasswordHash(Guid identityId, string expectedHash, string hash, DateTime? changed, bool? changeRequired = null)
+        {
+            using var db = CreateDbContext();
+
+            if (db.Database.IsRelational())
+            {
+                var rows = db.Identities
+                    .Where(x => x.Id == identityId && x.PasswordHash == expectedHash)
+                    .ExecuteUpdate(s =>
+                    {
+                        s.SetProperty(x => x.PasswordHash, hash);
+                        s.SetProperty(x => x.PasswordChanged, changed);
+
+                        if (changeRequired is { } required)
+                        {
+                            s.SetProperty(x => x.PasswordChangeRequired, required);
+                        }
+                    });
+
+                if (rows > 0)
+                {
+                    EntityVersions.Advance([typeof(Identity)]);
+                }
+
+                return rows == 1;
+            }
+
+            lock (InMemoryCredentialLock)
+            {
+                var identity = db.Identities.FirstOrDefault(x => x.Id == identityId);
+
+                if (identity is null || !string.Equals(identity.PasswordHash, expectedHash, StringComparison.Ordinal))
+                {
+                    return false;
+                }
+
+                identity.PasswordHash = hash;
+                identity.PasswordChanged = changed;
+
+                if (changeRequired.HasValue)
+                {
+                    identity.PasswordChangeRequired = changeRequired.Value;
+                }
+
+                db.SaveChanges();
+
+                return true;
+            }
+        }
+
+        /// <summary>
+        /// Reads the password hash an identity carries now, past any copy of the identity a
+        /// request has already read.
+        /// </summary>
+        /// <param name="identityId">The identity.</param>
+        /// <returns>The stored hash, or <see langword="null"/> when there is none or no identity.</returns>
+        public static string GetPasswordHash(Guid identityId)
+        {
+            using var db = CreateDbContext();
+
+            return db.Identities
+                .AsNoTracking()
+                .Where(x => x.Id == identityId)
+                .Select(x => x.PasswordHash)
+                .FirstOrDefault();
+        }
+
+        /// <summary>
+        /// Serializes <see cref="ReplacePasswordHash"/> on a store without bulk updates, where
+        /// the comparison and the write are two statements.
+        /// </summary>
+        private static readonly System.Threading.Lock InMemoryCredentialLock = new();
+
+        /// <summary>
         /// Binds an external account to the subject its source knows it by.
         /// </summary>
         /// <param name="identityId">The identity.</param>

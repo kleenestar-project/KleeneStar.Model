@@ -61,7 +61,20 @@ namespace KleeneStar.Model
         /// asks the caller to store a fresh hash of the password it just verified.</returns>
         public static PasswordVerificationResult Verify(Identity identity, string password)
         {
-            var hash = identity?.PasswordHash;
+            return Verify(identity, identity?.PasswordHash, password);
+        }
+
+        /// <summary>
+        /// Verifies a password against a hash read apart from the account, such as the one
+        /// stored now when the account in hand may carry an older one. The account is not
+        /// changed, so a copy shared through a read cache stays as it was read.
+        /// </summary>
+        /// <param name="identity">The account. May be null; the scheme does not read it.</param>
+        /// <param name="hash">The hash to verify against. May be null, which matches nothing.</param>
+        /// <param name="password">The offered password.</param>
+        /// <returns>The outcome, as <see cref="Verify(Identity, string)"/> answers it.</returns>
+        public static PasswordVerificationResult Verify(Identity identity, string hash, string password)
+        {
             var usable = IsUsable(hash);
 
             try
