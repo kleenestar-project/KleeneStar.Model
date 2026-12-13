@@ -103,15 +103,24 @@ namespace KleeneStar.Model
         }
 
         /// <summary>
-        /// Marks the notification with the given id as seen.
+        /// Retrieves the owner's notification and marks it as read on first access.
         /// </summary>
         /// <param name="notificationId">The id of the notification.</param>
         /// <param name="ownerId">
         /// The identity the notification must belong to; a row owned by somebody else is left
         /// untouched.
         /// </param>
-        public static void MarkUserNotificationRead(Guid notificationId, Guid ownerId)
+        /// <param name="changed">Indicates whether this call marked the notification as read.</param>
+        /// <returns>The notification or <see langword="null"/> if the owner has no such entry.</returns>
+        public static UserNotification OpenUserNotification(Guid notificationId, Guid ownerId, out bool changed)
         {
+            changed = false;
+
+            if (ownerId == Guid.Empty)
+            {
+                return null;
+            }
+
             using var db = CreateDbContext();
 
             var existing = db.UserNotifications
@@ -119,11 +128,13 @@ namespace KleeneStar.Model
 
             if (existing is null || existing.Read)
             {
-                return;
+                return existing;
             }
 
             existing.Read = true;
-            db.SaveChanges();
+            changed = db.SaveChanges() > 0;
+
+            return existing;
         }
 
         /// <summary>
@@ -163,8 +174,14 @@ namespace KleeneStar.Model
         /// The identity the notification must belong to; a row owned by somebody else is left
         /// untouched.
         /// </param>
-        public static void RemoveUserNotification(Guid notificationId, Guid ownerId)
+        /// <returns>True if the notification belonged to the owner and was removed.</returns>
+        public static bool RemoveUserNotification(Guid notificationId, Guid ownerId)
         {
+            if (ownerId == Guid.Empty)
+            {
+                return false;
+            }
+
             using var db = CreateDbContext();
 
             var existing = db.UserNotifications
@@ -172,11 +189,12 @@ namespace KleeneStar.Model
 
             if (existing is null)
             {
-                return;
+                return false;
             }
 
             db.UserNotifications.Remove(existing);
-            db.SaveChanges();
+
+            return db.SaveChanges() > 0;
         }
 
         /// <summary>
