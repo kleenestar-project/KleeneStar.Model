@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 [DbContext(typeof(KleeneStarDbContext))]
-[Migration("20261212172705_InitialCreate")]
-partial class _20261212172705_InitialCreate
+[Migration("20261213101904_InitialCreate")]
+partial class _20261213101904_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -5428,6 +5428,10 @@ partial class _20261212172705_InitialCreate
                     .HasColumnType("TEXT")
                     .HasColumnName("Name");
 
+                b.Property<Guid?>("OwnerId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Owner");
+
                 b.Property<bool>("Sealed")
                     .HasColumnType("INTEGER")
                     .HasColumnName("Sealed");
@@ -5448,6 +5452,9 @@ partial class _20261212172705_InitialCreate
                     .IsUnique();
 
                 b.HasIndex("Name")
+                    .IsUnique();
+
+                b.HasIndex("OwnerId")
                     .IsUnique();
 
                 b.ToTable("Workspace");
@@ -6895,7 +6902,15 @@ partial class _20261212172705_InitialCreate
                     .HasPrincipalKey("Id")
                     .OnDelete(DeleteBehavior.Restrict);
 
+                b.HasOne("KleeneStar.Model.Entities.Identity", "Owner")
+                    .WithMany()
+                    .HasForeignKey("OwnerId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.Navigation("Inherited");
+
+                b.Navigation("Owner");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.WorkspaceBookmark", b =>

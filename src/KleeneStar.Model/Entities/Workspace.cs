@@ -119,6 +119,33 @@ namespace KleeneStar.Model.Entities
         public bool Abstract { get; set; }
 
         /// <summary>
+        /// Gets or sets the identifier of the account this workspace is the personal workspace
+        /// of, or <c>null</c> for a shared workspace.
+        /// </summary>
+        /// <remarks>
+        /// An account has at most one personal workspace. Its owner administers it without a
+        /// grant (<c>PermissionManager</c>), and a removed account leaves it behind as an
+        /// ordinary workspace. The value is set when the personal workspace is created and is
+        /// never taken from a payload: the workspace endpoint detaches it, so nobody can claim
+        /// a workspace or hand one to somebody else.
+        /// </remarks>
+        public Guid? OwnerId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the account this workspace is the personal workspace of.
+        /// </summary>
+        [JsonIgnore]
+        [IndexIgnore]
+        public Identity Owner { get; set; }
+
+        /// <summary>
+        /// Gets a value indicating whether this is the personal workspace of an account.
+        /// </summary>
+        [NotMapped]
+        [IndexIgnore]
+        public bool Personal => OwnerId.HasValue;
+
+        /// <summary>
         /// Gets or sets the access modifier controlling the visibility and accessibility of this workspace.
         /// </summary>
         [RestConverter<WorkspaceAccessModifierConverter>]

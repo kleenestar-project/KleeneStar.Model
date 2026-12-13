@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20261212172705_InitialCreate : Migration
+public partial class _20261213101904_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -356,38 +356,6 @@ public partial class _20261212172705_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
-            name: "Workspace",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Key = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
-                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
-                State = table.Column<int>(type: "INTEGER", nullable: false),
-                Description = table.Column<string>(type: "TEXT", nullable: true),
-                Icon = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
-                Inherited = table.Column<Guid>(type: "TEXT", nullable: true),
-                HomeId = table.Column<Guid>(type: "TEXT", nullable: true),
-                Sealed = table.Column<bool>(type: "INTEGER", nullable: false),
-                Abstract = table.Column<bool>(type: "INTEGER", nullable: false),
-                AccessModifier = table.Column<int>(type: "INTEGER", nullable: false),
-                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
-                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_Workspace", x => x.Id);
-                table.UniqueConstraint("AK_Workspace_Guid", x => x.Guid);
-                table.ForeignKey(
-                    name: "FK_Workspace_Workspace_Inherited",
-                    column: x => x.Inherited,
-                    principalTable: "Workspace",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.Restrict);
-            });
-
-        migrationBuilder.CreateTable(
             name: "AuditDelta",
             columns: table => new
             {
@@ -717,261 +685,6 @@ public partial class _20261212172705_InitialCreate : Migration
                     principalTable: "Tenant",
                     principalColumn: "Guid",
                     onDelete: ReferentialAction.Restrict);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "AppointmentCalendarSource",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Workspace = table.Column<Guid>(type: "TEXT", nullable: false),
-                Name = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
-                Kind = table.Column<string>(type: "TEXT", maxLength: 16, nullable: false),
-                SourceWorkspace = table.Column<Guid>(type: "TEXT", nullable: true),
-                Query = table.Column<string>(type: "TEXT", nullable: true),
-                Color = table.Column<string>(type: "TEXT", maxLength: 32, nullable: true),
-                Enabled = table.Column<bool>(type: "INTEGER", nullable: false),
-                Order = table.Column<int>(type: "INTEGER", nullable: false),
-                CreatedBy = table.Column<Guid>(type: "TEXT", nullable: true),
-                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
-                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AppointmentCalendarSource", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_AppointmentCalendarSource_Workspace_Workspace",
-                    column: x => x.Workspace,
-                    principalTable: "Workspace",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "AutomationRule",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Name = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
-                Description = table.Column<string>(type: "TEXT", nullable: true),
-                State = table.Column<int>(type: "INTEGER", nullable: false),
-                Workspace = table.Column<Guid>(type: "TEXT", nullable: false),
-                Class = table.Column<Guid>(type: "TEXT", nullable: true),
-                Trigger = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
-                TriggerParameter = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
-                Condition = table.Column<string>(type: "TEXT", nullable: true),
-                Actions = table.Column<string>(type: "TEXT", nullable: true),
-                RunAs = table.Column<Guid>(type: "TEXT", nullable: true),
-                CreatedBy = table.Column<Guid>(type: "TEXT", nullable: true),
-                NextRun = table.Column<DateTime>(type: "TEXT", nullable: true),
-                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
-                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AutomationRule", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_AutomationRule_Workspace_Workspace",
-                    column: x => x.Workspace,
-                    principalTable: "Workspace",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "Class",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
-                Description = table.Column<string>(type: "TEXT", nullable: true),
-                State = table.Column<int>(type: "INTEGER", nullable: false),
-                Icon = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
-                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
-                Updated = table.Column<DateTime>(type: "TEXT", nullable: false),
-                IsAbstract = table.Column<bool>(type: "INTEGER", nullable: false),
-                Inherited = table.Column<Guid>(type: "TEXT", nullable: true),
-                IsBlueprint = table.Column<bool>(type: "INTEGER", nullable: false, defaultValue: false),
-                Blueprint = table.Column<Guid>(type: "TEXT", nullable: true),
-                Sealed = table.Column<bool>(type: "INTEGER", nullable: false),
-                Parent = table.Column<Guid>(type: "TEXT", nullable: true),
-                AccessModifier = table.Column<int>(type: "INTEGER", nullable: false),
-                PortalVisible = table.Column<bool>(type: "INTEGER", nullable: false, defaultValue: false),
-                Kind = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false, defaultValue: "issue"),
-                Renderer = table.Column<string>(type: "TEXT", maxLength: 64, nullable: true),
-                Workspace = table.Column<Guid>(type: "TEXT", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_Class", x => x.Id);
-                table.UniqueConstraint("AK_Class_Guid", x => x.Guid);
-                table.ForeignKey(
-                    name: "FK_Class_Class_Blueprint",
-                    column: x => x.Blueprint,
-                    principalTable: "Class",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.SetNull);
-                table.ForeignKey(
-                    name: "FK_Class_Class_Inherited",
-                    column: x => x.Inherited,
-                    principalTable: "Class",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.Restrict);
-                table.ForeignKey(
-                    name: "FK_Class_Class_Parent",
-                    column: x => x.Parent,
-                    principalTable: "Class",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.Restrict);
-                table.ForeignKey(
-                    name: "FK_Class_Workspace_Workspace",
-                    column: x => x.Workspace,
-                    principalTable: "Workspace",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "ObjectView",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
-                Description = table.Column<string>(type: "TEXT", nullable: true),
-                Kind = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false, defaultValue: "issue"),
-                ViewType = table.Column<int>(type: "INTEGER", nullable: false),
-                Configuration = table.Column<string>(type: "TEXT", nullable: true),
-                Color = table.Column<string>(type: "TEXT", maxLength: 7, nullable: true),
-                Order = table.Column<int>(type: "INTEGER", nullable: false),
-                State = table.Column<int>(type: "INTEGER", nullable: false),
-                Workspace = table.Column<Guid>(type: "TEXT", nullable: false),
-                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
-                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_ObjectView", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_ObjectView_Workspace_Workspace",
-                    column: x => x.Workspace,
-                    principalTable: "Workspace",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "Sprint",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
-                Goal = table.Column<string>(type: "TEXT", nullable: true),
-                State = table.Column<int>(type: "INTEGER", nullable: false),
-                Start = table.Column<DateTime>(type: "TEXT", nullable: true),
-                End = table.Column<DateTime>(type: "TEXT", nullable: true),
-                Capacity = table.Column<int>(type: "INTEGER", nullable: false),
-                Workspace = table.Column<Guid>(type: "TEXT", nullable: false),
-                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
-                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_Sprint", x => x.Id);
-                table.UniqueConstraint("AK_Sprint_Guid", x => x.Guid);
-                table.ForeignKey(
-                    name: "FK_Sprint_Workspace_Workspace",
-                    column: x => x.Workspace,
-                    principalTable: "Workspace",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "Webhook",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Workspace = table.Column<Guid>(type: "TEXT", nullable: false),
-                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
-                Direction = table.Column<int>(type: "INTEGER", nullable: false),
-                Url = table.Column<string>(type: "TEXT", maxLength: 1024, nullable: true),
-                Integration = table.Column<string>(type: "TEXT", maxLength: 64, nullable: true),
-                Secret = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
-                State = table.Column<int>(type: "INTEGER", nullable: false),
-                LastDelivery = table.Column<DateTime>(type: "TEXT", nullable: true),
-                LastResult = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
-                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
-                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_Webhook", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_Webhook_Workspace_Workspace",
-                    column: x => x.Workspace,
-                    principalTable: "Workspace",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "WorkspaceCategory",
-            columns: table => new
-            {
-                CategoryId = table.Column<int>(type: "INTEGER", nullable: false),
-                WorkspaceId = table.Column<int>(type: "INTEGER", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_WorkspaceCategory", x => new { x.CategoryId, x.WorkspaceId });
-                table.ForeignKey(
-                    name: "FK_WorkspaceCategory_Category_CategoryId",
-                    column: x => x.CategoryId,
-                    principalTable: "Category",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
-                table.ForeignKey(
-                    name: "FK_WorkspaceCategory_Workspace_WorkspaceId",
-                    column: x => x.WorkspaceId,
-                    principalTable: "Workspace",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "WorkspaceTenant",
-            columns: table => new
-            {
-                TenantId = table.Column<int>(type: "INTEGER", nullable: false),
-                WorkspaceId = table.Column<int>(type: "INTEGER", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_WorkspaceTenant", x => new { x.TenantId, x.WorkspaceId });
-                table.ForeignKey(
-                    name: "FK_WorkspaceTenant_Tenant_TenantId",
-                    column: x => x.TenantId,
-                    principalTable: "Tenant",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
-                table.ForeignKey(
-                    name: "FK_WorkspaceTenant_Workspace_WorkspaceId",
-                    column: x => x.WorkspaceId,
-                    principalTable: "Workspace",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
             });
 
         migrationBuilder.CreateTable(
@@ -1307,6 +1020,278 @@ public partial class _20261212172705_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
+            name: "Workspace",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Key = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                State = table.Column<int>(type: "INTEGER", nullable: false),
+                Description = table.Column<string>(type: "TEXT", nullable: true),
+                Icon = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                Inherited = table.Column<Guid>(type: "TEXT", nullable: true),
+                HomeId = table.Column<Guid>(type: "TEXT", nullable: true),
+                Sealed = table.Column<bool>(type: "INTEGER", nullable: false),
+                Abstract = table.Column<bool>(type: "INTEGER", nullable: false),
+                Owner = table.Column<Guid>(type: "TEXT", nullable: true),
+                AccessModifier = table.Column<int>(type: "INTEGER", nullable: false),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_Workspace", x => x.Id);
+                table.UniqueConstraint("AK_Workspace_Guid", x => x.Guid);
+                table.ForeignKey(
+                    name: "FK_Workspace_Identity_Owner",
+                    column: x => x.Owner,
+                    principalTable: "Identity",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.SetNull);
+                table.ForeignKey(
+                    name: "FK_Workspace_Workspace_Inherited",
+                    column: x => x.Inherited,
+                    principalTable: "Workspace",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Restrict);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "WqlHistory",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Owner = table.Column<Guid>(type: "TEXT", nullable: false),
+                Subject = table.Column<string>(type: "TEXT", maxLength: 256, nullable: false),
+                Query = table.Column<string>(type: "TEXT", maxLength: 2048, nullable: false),
+                UseCount = table.Column<int>(type: "INTEGER", nullable: false, defaultValue: 1),
+                LastUsed = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_WqlHistory", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_WqlHistory_Identity_Owner",
+                    column: x => x.Owner,
+                    principalTable: "Identity",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "AppointmentCalendarSource",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Workspace = table.Column<Guid>(type: "TEXT", nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
+                Kind = table.Column<string>(type: "TEXT", maxLength: 16, nullable: false),
+                SourceWorkspace = table.Column<Guid>(type: "TEXT", nullable: true),
+                Query = table.Column<string>(type: "TEXT", nullable: true),
+                Color = table.Column<string>(type: "TEXT", maxLength: 32, nullable: true),
+                Enabled = table.Column<bool>(type: "INTEGER", nullable: false),
+                Order = table.Column<int>(type: "INTEGER", nullable: false),
+                CreatedBy = table.Column<Guid>(type: "TEXT", nullable: true),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_AppointmentCalendarSource", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_AppointmentCalendarSource_Workspace_Workspace",
+                    column: x => x.Workspace,
+                    principalTable: "Workspace",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "AutomationRule",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
+                Description = table.Column<string>(type: "TEXT", nullable: true),
+                State = table.Column<int>(type: "INTEGER", nullable: false),
+                Workspace = table.Column<Guid>(type: "TEXT", nullable: false),
+                Class = table.Column<Guid>(type: "TEXT", nullable: true),
+                Trigger = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                TriggerParameter = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                Condition = table.Column<string>(type: "TEXT", nullable: true),
+                Actions = table.Column<string>(type: "TEXT", nullable: true),
+                RunAs = table.Column<Guid>(type: "TEXT", nullable: true),
+                CreatedBy = table.Column<Guid>(type: "TEXT", nullable: true),
+                NextRun = table.Column<DateTime>(type: "TEXT", nullable: true),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_AutomationRule", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_AutomationRule_Workspace_Workspace",
+                    column: x => x.Workspace,
+                    principalTable: "Workspace",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "Class",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Description = table.Column<string>(type: "TEXT", nullable: true),
+                State = table.Column<int>(type: "INTEGER", nullable: false),
+                Icon = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false),
+                IsAbstract = table.Column<bool>(type: "INTEGER", nullable: false),
+                Inherited = table.Column<Guid>(type: "TEXT", nullable: true),
+                IsBlueprint = table.Column<bool>(type: "INTEGER", nullable: false, defaultValue: false),
+                Blueprint = table.Column<Guid>(type: "TEXT", nullable: true),
+                Sealed = table.Column<bool>(type: "INTEGER", nullable: false),
+                Parent = table.Column<Guid>(type: "TEXT", nullable: true),
+                AccessModifier = table.Column<int>(type: "INTEGER", nullable: false),
+                PortalVisible = table.Column<bool>(type: "INTEGER", nullable: false, defaultValue: false),
+                Kind = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false, defaultValue: "issue"),
+                Renderer = table.Column<string>(type: "TEXT", maxLength: 64, nullable: true),
+                Workspace = table.Column<Guid>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_Class", x => x.Id);
+                table.UniqueConstraint("AK_Class_Guid", x => x.Guid);
+                table.ForeignKey(
+                    name: "FK_Class_Class_Blueprint",
+                    column: x => x.Blueprint,
+                    principalTable: "Class",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.SetNull);
+                table.ForeignKey(
+                    name: "FK_Class_Class_Inherited",
+                    column: x => x.Inherited,
+                    principalTable: "Class",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Restrict);
+                table.ForeignKey(
+                    name: "FK_Class_Class_Parent",
+                    column: x => x.Parent,
+                    principalTable: "Class",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Restrict);
+                table.ForeignKey(
+                    name: "FK_Class_Workspace_Workspace",
+                    column: x => x.Workspace,
+                    principalTable: "Workspace",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "ObjectView",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Description = table.Column<string>(type: "TEXT", nullable: true),
+                Kind = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false, defaultValue: "issue"),
+                ViewType = table.Column<int>(type: "INTEGER", nullable: false),
+                Configuration = table.Column<string>(type: "TEXT", nullable: true),
+                Color = table.Column<string>(type: "TEXT", maxLength: 7, nullable: true),
+                Order = table.Column<int>(type: "INTEGER", nullable: false),
+                State = table.Column<int>(type: "INTEGER", nullable: false),
+                Workspace = table.Column<Guid>(type: "TEXT", nullable: false),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_ObjectView", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_ObjectView_Workspace_Workspace",
+                    column: x => x.Workspace,
+                    principalTable: "Workspace",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "Sprint",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Goal = table.Column<string>(type: "TEXT", nullable: true),
+                State = table.Column<int>(type: "INTEGER", nullable: false),
+                Start = table.Column<DateTime>(type: "TEXT", nullable: true),
+                End = table.Column<DateTime>(type: "TEXT", nullable: true),
+                Capacity = table.Column<int>(type: "INTEGER", nullable: false),
+                Workspace = table.Column<Guid>(type: "TEXT", nullable: false),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_Sprint", x => x.Id);
+                table.UniqueConstraint("AK_Sprint_Guid", x => x.Guid);
+                table.ForeignKey(
+                    name: "FK_Sprint_Workspace_Workspace",
+                    column: x => x.Workspace,
+                    principalTable: "Workspace",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "Webhook",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Workspace = table.Column<Guid>(type: "TEXT", nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Direction = table.Column<int>(type: "INTEGER", nullable: false),
+                Url = table.Column<string>(type: "TEXT", maxLength: 1024, nullable: true),
+                Integration = table.Column<string>(type: "TEXT", maxLength: 64, nullable: true),
+                Secret = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                State = table.Column<int>(type: "INTEGER", nullable: false),
+                LastDelivery = table.Column<DateTime>(type: "TEXT", nullable: true),
+                LastResult = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_Webhook", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_Webhook_Workspace_Workspace",
+                    column: x => x.Workspace,
+                    principalTable: "Workspace",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
             name: "WorkspaceBookmark",
             columns: table => new
             {
@@ -1338,28 +1323,50 @@ public partial class _20261212172705_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
-            name: "WqlHistory",
+            name: "WorkspaceCategory",
             columns: table => new
             {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Owner = table.Column<Guid>(type: "TEXT", nullable: false),
-                Subject = table.Column<string>(type: "TEXT", maxLength: 256, nullable: false),
-                Query = table.Column<string>(type: "TEXT", maxLength: 2048, nullable: false),
-                UseCount = table.Column<int>(type: "INTEGER", nullable: false, defaultValue: 1),
-                LastUsed = table.Column<DateTime>(type: "TEXT", nullable: false),
-                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
-                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
+                CategoryId = table.Column<int>(type: "INTEGER", nullable: false),
+                WorkspaceId = table.Column<int>(type: "INTEGER", nullable: false)
             },
             constraints: table =>
             {
-                table.PrimaryKey("PK_WqlHistory", x => x.Id);
+                table.PrimaryKey("PK_WorkspaceCategory", x => new { x.CategoryId, x.WorkspaceId });
                 table.ForeignKey(
-                    name: "FK_WqlHistory_Identity_Owner",
-                    column: x => x.Owner,
-                    principalTable: "Identity",
-                    principalColumn: "Guid",
+                    name: "FK_WorkspaceCategory_Category_CategoryId",
+                    column: x => x.CategoryId,
+                    principalTable: "Category",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_WorkspaceCategory_Workspace_WorkspaceId",
+                    column: x => x.WorkspaceId,
+                    principalTable: "Workspace",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "WorkspaceTenant",
+            columns: table => new
+            {
+                TenantId = table.Column<int>(type: "INTEGER", nullable: false),
+                WorkspaceId = table.Column<int>(type: "INTEGER", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_WorkspaceTenant", x => new { x.TenantId, x.WorkspaceId });
+                table.ForeignKey(
+                    name: "FK_WorkspaceTenant_Tenant_TenantId",
+                    column: x => x.TenantId,
+                    principalTable: "Tenant",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_WorkspaceTenant_Workspace_WorkspaceId",
+                    column: x => x.WorkspaceId,
+                    principalTable: "Workspace",
+                    principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
             });
 
@@ -3860,6 +3867,12 @@ public partial class _20261212172705_InitialCreate : Migration
             unique: true);
 
         migrationBuilder.CreateIndex(
+            name: "IX_Workspace_Owner",
+            table: "Workspace",
+            column: "Owner",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
             name: "IX_WorkspaceBookmark_Owner_Workspace",
             table: "WorkspaceBookmark",
             columns: new[] { "Owner", "Workspace" },
@@ -4175,18 +4188,18 @@ public partial class _20261212172705_InitialCreate : Migration
             name: "StatusCategory");
 
         migrationBuilder.DropTable(
-            name: "Identity");
-
-        migrationBuilder.DropTable(
             name: "SecurityLevel");
-
-        migrationBuilder.DropTable(
-            name: "Tenant");
 
         migrationBuilder.DropTable(
             name: "Class");
 
         migrationBuilder.DropTable(
             name: "Workspace");
+
+        migrationBuilder.DropTable(
+            name: "Identity");
+
+        migrationBuilder.DropTable(
+            name: "Tenant");
     }
 }

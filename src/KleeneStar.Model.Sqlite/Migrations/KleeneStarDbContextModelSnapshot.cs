@@ -15,7 +15,7 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212172705_InitialCreate";
+    public override string LastMigrationId => "20261213101904_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -5430,6 +5430,10 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT")
                     .HasColumnName("Name");
 
+                b.Property<Guid?>("OwnerId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Owner");
+
                 b.Property<bool>("Sealed")
                     .HasColumnType("INTEGER")
                     .HasColumnName("Sealed");
@@ -5450,6 +5454,9 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.HasIndex("Name")
+                    .IsUnique();
+
+                b.HasIndex("OwnerId")
                     .IsUnique();
 
                 b.ToTable("Workspace");
@@ -6897,7 +6904,15 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .HasPrincipalKey("Id")
                     .OnDelete(DeleteBehavior.Restrict);
 
+                b.HasOne("KleeneStar.Model.Entities.Identity", "Owner")
+                    .WithMany()
+                    .HasForeignKey("OwnerId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.Navigation("Inherited");
+
+                b.Navigation("Owner");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.WorkspaceBookmark", b =>

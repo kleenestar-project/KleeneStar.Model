@@ -100,6 +100,20 @@ namespace KleeneStar.Model.Configure
             builder.Property(x => x.AccessModifier)
                 .HasColumnName("AccessModifier");
 
+            // the personal workspace of an account; a removed account leaves an ordinary workspace
+            builder.Property(x => x.OwnerId)
+                .HasColumnName("Owner");
+
+            builder.HasOne(x => x.Owner)
+                .WithMany()
+                .HasForeignKey(x => x.OwnerId)
+                .HasPrincipalKey(x => x.Id)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            // at most one personal workspace per account (null is no owner and never collides)
+            builder.HasIndex(x => x.OwnerId)
+                .IsUnique();
+
             // MANY-TO-MANY: Workspace <-> Tenant
             builder.HasMany(w => w.Tenants)
                 .WithMany(t => t.Workspaces)
