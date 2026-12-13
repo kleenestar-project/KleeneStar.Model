@@ -35,23 +35,30 @@ namespace KleeneStar.Model
 
             using var db = CreateDbContext();
 
+            var query = QueryUserNotifications(db, ownerId, unreadOnly);
+
+            return limit > 0 ? [.. query.Take(limit)] : [.. query];
+        }
+
+        /// <summary>
+        /// Selects the owner's notifications in a stable order for paging and retention.
+        /// </summary>
+        /// <param name="db">The context used to execute the query.</param>
+        /// <param name="ownerId">The identity whose notifications are requested.</param>
+        /// <param name="unreadOnly">Whether to exclude entries that have already been read.</param>
+        /// <returns>The matching entries ordered by creation time and then by insertion order.</returns>
+        public static IQueryable<UserNotification> QueryUserNotifications(KleeneStarDbContext db, Guid ownerId, bool unreadOnly = false)
+        {
             var query = db.UserNotifications
                 .AsNoTracking()
-                .Where(x => x.OwnerId == ownerId);
+                .Where(x => ownerId != Guid.Empty && x.OwnerId == ownerId);
 
             if (unreadOnly)
             {
                 query = query.Where(x => !x.Read);
             }
 
-            query = query.OrderByDescending(x => x.Created);
-
-            if (limit > 0)
-            {
-                query = query.Take(limit);
-            }
-
-            return [.. query];
+            return query.OrderByDescending(x => x.Created).ThenByDescending(x => x.RawId);
         }
 
         /// <summary>
@@ -87,19 +94,8 @@ namespace KleeneStar.Model
             db.UserNotifications.Add(notification);
             db.SaveChanges();
 
-            var surplus = db.UserNotifications
-                .Where(x => x.OwnerId == notification.OwnerId)
-                .OrderByDescending(x => x.Created)
-                .Skip(NotificationRetention)
-                .ToList();
-
-            if (surplus.Count == 0)
-            {
-                return;
-            }
-
-            db.UserNotifications.RemoveRange(surplus);
-            db.SaveChanges();
+            var surplus = QueryUserNotifications(db, notification.OwnerId).Skip(NotificationRetention);
+            DeleteNotifications(db, surplus);
         }
 
         /// <summary>
@@ -123,16 +119,23 @@ namespace KleeneStar.Model
 
             using var db = CreateDbContext();
 
-            var existing = db.UserNotifications
-                .FirstOrDefault(x => x.Id == notificationId && x.OwnerId == ownerId);
+            var owned = db.UserNotifications.Where(x => x.Id == notificationId && x.OwnerId == ownerId);
+            var existing = owned.AsNoTracking().FirstOrDefault();
 
             if (existing is null || existing.Read)
             {
                 return existing;
             }
 
+            // only the first reader changes the stored flag
+            changed = MarkNotificationsRead(db, owned.Where(x => x.RawId == existing.RawId)) > 0;
+            if (!changed)
+            {
+                // another request may have read or removed the entry
+                return owned.AsNoTracking().FirstOrDefault();
+            }
+
             existing.Read = true;
-            changed = db.SaveChanges() > 0;
 
             return existing;
         }
@@ -151,19 +154,36 @@ namespace KleeneStar.Model
 
             using var db = CreateDbContext();
 
-            var unread = db.UserNotifications
-                .Where(x => x.OwnerId == ownerId && !x.Read)
-                .ToList();
+            return MarkNotificationsRead(db, db.UserNotifications.Where(x => x.OwnerId == ownerId));
+        }
 
-            if (unread.Count == 0)
+        /// <summary>
+        /// Marks only entries that are still unread when the database executes the update.
+        /// </summary>
+        /// <param name="db">The context that owns the query.</param>
+        /// <param name="notifications">The entries selected for the current owner.</param>
+        /// <returns>The number of entries marked as read.</returns>
+        private static int MarkNotificationsRead(KleeneStarDbContext db, IQueryable<UserNotification> notifications)
+        {
+            var unread = notifications.Where(x => !x.Read);
+
+            if (db.Database.IsRelational())
             {
-                return 0;
+                var count = unread.ExecuteUpdate(s => s.SetProperty(x => x.Read, true));
+                if (count > 0)
+                {
+                    EntityVersions.Advance([typeof(UserNotification)]);
+                }
+
+                return count;
             }
 
-            unread.ForEach(x => x.Read = true);
-            db.SaveChanges();
+            foreach (var notification in unread)
+            {
+                notification.Read = true;
+            }
 
-            return unread.Count;
+            return db.SaveChanges();
         }
 
         /// <summary>
@@ -184,17 +204,9 @@ namespace KleeneStar.Model
 
             using var db = CreateDbContext();
 
-            var existing = db.UserNotifications
-                .FirstOrDefault(x => x.Id == notificationId && x.OwnerId == ownerId);
+            var owned = db.UserNotifications.Where(x => x.Id == notificationId && x.OwnerId == ownerId);
 
-            if (existing is null)
-            {
-                return false;
-            }
-
-            db.UserNotifications.Remove(existing);
-
-            return db.SaveChanges() > 0;
+            return DeleteNotifications(db, owned) > 0;
         }
 
         /// <summary>
@@ -211,19 +223,31 @@ namespace KleeneStar.Model
 
             using var db = CreateDbContext();
 
-            var all = db.UserNotifications
-                .Where(x => x.OwnerId == ownerId)
-                .ToList();
+            return DeleteNotifications(db, db.UserNotifications.Where(x => x.OwnerId == ownerId));
+        }
 
-            if (all.Count == 0)
+        /// <summary>
+        /// Removes matching entries and counts only rows still present at deletion time.
+        /// </summary>
+        /// <param name="db">The context that owns the query.</param>
+        /// <param name="notifications">The entries selected for the current owner.</param>
+        /// <returns>The number of removed entries.</returns>
+        private static int DeleteNotifications(KleeneStarDbContext db, IQueryable<UserNotification> notifications)
+        {
+            if (db.Database.IsRelational())
             {
-                return 0;
+                var count = notifications.ExecuteDelete();
+                if (count > 0)
+                {
+                    EntityVersions.Advance([typeof(UserNotification)]);
+                }
+
+                return count;
             }
 
-            db.UserNotifications.RemoveRange(all);
-            db.SaveChanges();
+            db.UserNotifications.RemoveRange(notifications.AsTracking().ToList());
 
-            return all.Count;
+            return db.SaveChanges();
         }
     }
 }
