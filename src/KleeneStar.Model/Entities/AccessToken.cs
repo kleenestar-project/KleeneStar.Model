@@ -24,6 +24,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -59,6 +60,7 @@ namespace KleeneStar.Model.Entities
         /// describes. The token is revoked in the framework's token store under this id, and a
         /// request carrying it is matched back to this row by it.
         /// </summary>
+        [WqlIgnore]
         public string TokenId { get; set; }
 
         /// <summary>
@@ -66,6 +68,7 @@ namespace KleeneStar.Model.Entities
         /// </summary>
         [JsonIgnore]
         [AuditRedacted]
+        [WqlIgnore]
         public string TokenHash { get; set; }
 
         /// <summary>

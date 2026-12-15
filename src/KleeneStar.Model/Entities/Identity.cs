@@ -22,6 +22,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -205,6 +206,7 @@ namespace KleeneStar.Model.Entities
         /// </remarks>
         [JsonIgnore]
         [AuditRedacted]
+        [WqlIgnore]
         public string PasswordHash { get; set; }
 
         /// <summary>

@@ -49,6 +49,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -179,12 +180,14 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the hash of the preceding event in the chain, or the empty string for
         /// the first event the log holds.
         /// </summary>
+        [WqlIgnore]
         public string PreviousHash { get; set; }
 
         /// <summary>
         /// Gets or sets the hash over this event's canonical content and
         /// <see cref="PreviousHash"/>, as computed by <c>AuditSeal</c>.
         /// </summary>
+        [WqlIgnore]
         public string Hash { get; set; }
 
         /// <summary>
