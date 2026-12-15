@@ -79,8 +79,10 @@ namespace KleeneStar.Model.Entities
         public string Description { get; set; }
 
         /// <summary>
-        /// Gets or sets the current state of the insight.
+        /// Gets or sets the current state of the insight. It travels over REST as the state's id,
+        /// the key of the state selection's options.
         /// </summary>
+        [RestConverter<InsightStateConverter>]
         public InsightState State { get; set; }
 
         /// <summary>
