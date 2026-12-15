@@ -95,19 +95,14 @@ namespace KleeneStar.Model
         }
 
         /// <summary>
-        /// Removes all categories that are not referenced by any workspace.
+        /// Removes categories that have no remaining workspace or insight references.
         /// </summary>
         public static void RemoveOrphanCategories()
         {
             using var db = CreateDbContext();
 
-            // find categories that are not referenced by any workspace
-            var usedCategoryIds = db.Set<Workspace>()
-                .SelectMany(w => w.Categories.Select(c => c.RawId))
-                .Distinct();
-
-            var orphans = db.Set<Category>()
-                .Where(c => !usedCategoryIds.Contains(c.RawId))
+            var orphans = db.Categories
+                .Where(c => !c.Workspaces.Any() && !c.Insights.Any())
                 .ToList();
 
             if (orphans.Count == 0)

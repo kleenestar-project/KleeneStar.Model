@@ -75,6 +75,18 @@ namespace KleeneStar.Model.Configure
             builder.Property(x => x.State)
                 .HasColumnName("State");
 
+            // the account that created the insight; a removed account leaves it without creator
+            builder.Property(x => x.CreatorId)
+                .HasColumnName("Creator");
+
+            builder.HasOne(x => x.Creator)
+                .WithMany()
+                .HasForeignKey(x => x.CreatorId)
+                .HasPrincipalKey(x => x.Id)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            builder.HasIndex(x => x.CreatorId);
+
             builder.Property(x => x.Created)
                 .HasColumnName("Created")
                 .IsRequired();

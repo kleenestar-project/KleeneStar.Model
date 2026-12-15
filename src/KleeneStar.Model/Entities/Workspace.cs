@@ -150,6 +150,28 @@ namespace KleeneStar.Model.Entities
         public bool Personal => OwnerId.HasValue;
 
         /// <summary>
+        /// Gets or sets the identifier of the account that created the workspace, or null when
+        /// nobody is recorded (created by the system, before the column existed, or by a
+        /// removed account).
+        /// </summary>
+        /// <remarks>
+        /// The creator owns the workspace: like the owner of a personal workspace, they
+        /// administer it and everything in it without a grant (<c>PermissionManager</c>), and
+        /// the permission dialogs show them as a locked row. Unlike <see cref="OwnerId"/> it
+        /// does not make the workspace personal. Set by the workspace endpoint on create and
+        /// clone, never taken from a payload.
+        /// </remarks>
+        [WqlIgnore]
+        public Guid? CreatorId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the account that created the workspace.
+        /// </summary>
+        [JsonIgnore]
+        [IndexIgnore]
+        public Identity Creator { get; set; }
+
+        /// <summary>
         /// Gets or sets the access modifier controlling the visibility and accessibility of this workspace.
         /// </summary>
         [RestConverter<WorkspaceAccessModifierConverter>]

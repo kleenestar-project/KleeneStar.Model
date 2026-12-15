@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 [DbContext(typeof(KleeneStarDbContext))]
-[Migration("20261213135459_InitialCreate")]
-partial class _20261213135459_InitialCreate
+[Migration("20261215221730_InitialCreate")]
+partial class _20261215221730_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -2426,6 +2426,10 @@ partial class _20261213135459_InitialCreate
                     .HasColumnType("TEXT")
                     .HasColumnName("Created");
 
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Creator");
+
                 b.Property<string>("Description")
                     .HasColumnType("TEXT")
                     .HasColumnName("Description");
@@ -2467,6 +2471,8 @@ partial class _20261213135459_InitialCreate
                     .HasColumnName("Updated");
 
                 b.HasKey("RawId");
+
+                b.HasIndex("CreatorId");
 
                 b.HasIndex("Name")
                     .IsUnique();
@@ -5395,6 +5401,10 @@ partial class _20261213135459_InitialCreate
                     .HasColumnType("TEXT")
                     .HasColumnName("Created");
 
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Creator");
+
                 b.Property<string>("Description")
                     .HasColumnType("TEXT")
                     .HasColumnName("Description");
@@ -5445,6 +5455,8 @@ partial class _20261213135459_InitialCreate
                     .HasColumnName("Updated");
 
                 b.HasKey("RawId");
+
+                b.HasIndex("CreatorId");
 
                 b.HasIndex("InheritedId");
 
@@ -6129,6 +6141,17 @@ partial class _20261213135459_InitialCreate
                     .IsRequired();
 
                 b.Navigation("Owner");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.Insight", b =>
+            {
+                b.HasOne("KleeneStar.Model.Entities.Identity", "Creator")
+                    .WithMany()
+                    .HasForeignKey("CreatorId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.Navigation("Creator");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.InsightBookmark", b =>
@@ -6896,6 +6919,12 @@ partial class _20261213135459_InitialCreate
 
         modelBuilder.Entity("KleeneStar.Model.Entities.Workspace", b =>
             {
+                b.HasOne("KleeneStar.Model.Entities.Identity", "Creator")
+                    .WithMany()
+                    .HasForeignKey("CreatorId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.HasOne("KleeneStar.Model.Entities.Workspace", "Inherited")
                     .WithMany()
                     .HasForeignKey("InheritedId")
@@ -6907,6 +6936,8 @@ partial class _20261213135459_InitialCreate
                     .HasForeignKey("OwnerId")
                     .HasPrincipalKey("Id")
                     .OnDelete(DeleteBehavior.SetNull);
+
+                b.Navigation("Creator");
 
                 b.Navigation("Inherited");
 

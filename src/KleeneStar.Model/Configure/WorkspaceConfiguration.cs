@@ -114,6 +114,17 @@ namespace KleeneStar.Model.Configure
             builder.HasIndex(x => x.OwnerId)
                 .IsUnique();
 
+            builder.Property(x => x.CreatorId)
+                .HasColumnName("Creator");
+
+            builder.HasOne(x => x.Creator)
+                .WithMany()
+                .HasForeignKey(x => x.CreatorId)
+                .HasPrincipalKey(x => x.Id)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            builder.HasIndex(x => x.CreatorId);
+
             // MANY-TO-MANY: Workspace <-> Tenant
             builder.HasMany(w => w.Tenants)
                 .WithMany(t => t.Workspaces)

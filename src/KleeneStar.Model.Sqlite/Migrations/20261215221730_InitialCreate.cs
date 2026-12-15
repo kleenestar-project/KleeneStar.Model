@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20261213135459_InitialCreate : Migration
+public partial class _20261215221730_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -143,28 +143,6 @@ public partial class _20261213135459_InitialCreate : Migration
             {
                 table.PrimaryKey("PK_Group", x => x.Id);
                 table.UniqueConstraint("AK_Group_Guid", x => x.Guid);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "Insight",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
-                Type = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false, defaultValue: "dashboard"),
-                Query = table.Column<string>(type: "TEXT", nullable: true),
-                Icon = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
-                Description = table.Column<string>(type: "TEXT", nullable: true),
-                State = table.Column<int>(type: "INTEGER", nullable: false),
-                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
-                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_Insight", x => x.Id);
-                table.UniqueConstraint("AK_Insight_Guid", x => x.Guid);
             });
 
         migrationBuilder.CreateTable(
@@ -453,85 +431,6 @@ public partial class _20261213135459_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
-            name: "DashboardColumn",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                View = table.Column<Guid>(type: "TEXT", nullable: false),
-                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
-                Size = table.Column<string>(type: "TEXT", maxLength: 64, nullable: true),
-                Color = table.Column<string>(type: "TEXT", maxLength: 32, nullable: true),
-                Position = table.Column<int>(type: "INTEGER", nullable: false),
-                Key = table.Column<string>(type: "TEXT", maxLength: 64, nullable: true),
-                Insight = table.Column<Guid>(type: "TEXT", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_DashboardColumn", x => x.Id);
-                table.UniqueConstraint("AK_DashboardColumn_Guid", x => x.Guid);
-                table.ForeignKey(
-                    name: "FK_DashboardColumn_Insight_Insight",
-                    column: x => x.Insight,
-                    principalTable: "Insight",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "InsightCategory",
-            columns: table => new
-            {
-                CategoryId = table.Column<int>(type: "INTEGER", nullable: false),
-                InsightId = table.Column<int>(type: "INTEGER", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_InsightCategory", x => new { x.CategoryId, x.InsightId });
-                table.ForeignKey(
-                    name: "FK_InsightCategory_Category_CategoryId",
-                    column: x => x.CategoryId,
-                    principalTable: "Category",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
-                table.ForeignKey(
-                    name: "FK_InsightCategory_Insight_InsightId",
-                    column: x => x.InsightId,
-                    principalTable: "Insight",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "InsightView",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
-                ViewType = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
-                Configuration = table.Column<string>(type: "TEXT", nullable: true),
-                Color = table.Column<string>(type: "TEXT", maxLength: 7, nullable: true),
-                Order = table.Column<int>(type: "INTEGER", nullable: false),
-                State = table.Column<int>(type: "INTEGER", nullable: false),
-                Insight = table.Column<Guid>(type: "TEXT", nullable: false),
-                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
-                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_InsightView", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_InsightView_Insight_Insight",
-                    column: x => x.Insight,
-                    principalTable: "Insight",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
             name: "KanbanBoardColumn",
             columns: table => new
             {
@@ -685,32 +584,6 @@ public partial class _20261213135459_InitialCreate : Migration
                     principalTable: "Tenant",
                     principalColumn: "Guid",
                     onDelete: ReferentialAction.Restrict);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "Widget",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
-                Type = table.Column<string>(type: "TEXT", maxLength: 64, nullable: true),
-                Color = table.Column<string>(type: "TEXT", maxLength: 32, nullable: true),
-                Params = table.Column<string>(type: "TEXT", nullable: true),
-                Position = table.Column<int>(type: "INTEGER", nullable: false),
-                Wql = table.Column<string>(type: "TEXT", nullable: true),
-                Column = table.Column<Guid>(type: "TEXT", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_Widget", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_Widget_DashboardColumn_Column",
-                    column: x => x.Column,
-                    principalTable: "DashboardColumn",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.Cascade);
             });
 
         migrationBuilder.CreateTable(
@@ -877,33 +750,32 @@ public partial class _20261213135459_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
-            name: "InsightBookmark",
+            name: "Insight",
             columns: table => new
             {
                 Id = table.Column<int>(type: "INTEGER", nullable: false)
                     .Annotation("Sqlite:Autoincrement", true),
                 Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Owner = table.Column<Guid>(type: "TEXT", nullable: false),
-                Insight = table.Column<Guid>(type: "TEXT", nullable: false),
-                Favorite = table.Column<bool>(type: "INTEGER", nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Type = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false, defaultValue: "dashboard"),
+                Query = table.Column<string>(type: "TEXT", nullable: true),
+                Icon = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                Description = table.Column<string>(type: "TEXT", nullable: true),
+                State = table.Column<int>(type: "INTEGER", nullable: false),
+                Creator = table.Column<Guid>(type: "TEXT", nullable: true),
                 Created = table.Column<DateTime>(type: "TEXT", nullable: false),
                 Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
             },
             constraints: table =>
             {
-                table.PrimaryKey("PK_InsightBookmark", x => x.Id);
+                table.PrimaryKey("PK_Insight", x => x.Id);
+                table.UniqueConstraint("AK_Insight_Guid", x => x.Guid);
                 table.ForeignKey(
-                    name: "FK_InsightBookmark_Identity_Owner",
-                    column: x => x.Owner,
+                    name: "FK_Insight_Identity_Creator",
+                    column: x => x.Creator,
                     principalTable: "Identity",
                     principalColumn: "Guid",
-                    onDelete: ReferentialAction.Cascade);
-                table.ForeignKey(
-                    name: "FK_InsightBookmark_Insight_Insight",
-                    column: x => x.Insight,
-                    principalTable: "Insight",
-                    principalColumn: "Guid",
-                    onDelete: ReferentialAction.Cascade);
+                    onDelete: ReferentialAction.SetNull);
             });
 
         migrationBuilder.CreateTable(
@@ -1036,6 +908,7 @@ public partial class _20261213135459_InitialCreate : Migration
                 Sealed = table.Column<bool>(type: "INTEGER", nullable: false),
                 Abstract = table.Column<bool>(type: "INTEGER", nullable: false),
                 Owner = table.Column<Guid>(type: "TEXT", nullable: true),
+                Creator = table.Column<Guid>(type: "TEXT", nullable: true),
                 AccessModifier = table.Column<int>(type: "INTEGER", nullable: false),
                 Created = table.Column<DateTime>(type: "TEXT", nullable: false),
                 Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
@@ -1044,6 +917,12 @@ public partial class _20261213135459_InitialCreate : Migration
             {
                 table.PrimaryKey("PK_Workspace", x => x.Id);
                 table.UniqueConstraint("AK_Workspace_Guid", x => x.Guid);
+                table.ForeignKey(
+                    name: "FK_Workspace_Identity_Creator",
+                    column: x => x.Creator,
+                    principalTable: "Identity",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.SetNull);
                 table.ForeignKey(
                     name: "FK_Workspace_Identity_Owner",
                     column: x => x.Owner,
@@ -1080,6 +959,115 @@ public partial class _20261213135459_InitialCreate : Migration
                     name: "FK_WqlHistory_Identity_Owner",
                     column: x => x.Owner,
                     principalTable: "Identity",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "DashboardColumn",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                View = table.Column<Guid>(type: "TEXT", nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Size = table.Column<string>(type: "TEXT", maxLength: 64, nullable: true),
+                Color = table.Column<string>(type: "TEXT", maxLength: 32, nullable: true),
+                Position = table.Column<int>(type: "INTEGER", nullable: false),
+                Key = table.Column<string>(type: "TEXT", maxLength: 64, nullable: true),
+                Insight = table.Column<Guid>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_DashboardColumn", x => x.Id);
+                table.UniqueConstraint("AK_DashboardColumn_Guid", x => x.Guid);
+                table.ForeignKey(
+                    name: "FK_DashboardColumn_Insight_Insight",
+                    column: x => x.Insight,
+                    principalTable: "Insight",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "InsightBookmark",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Owner = table.Column<Guid>(type: "TEXT", nullable: false),
+                Insight = table.Column<Guid>(type: "TEXT", nullable: false),
+                Favorite = table.Column<bool>(type: "INTEGER", nullable: false),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_InsightBookmark", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_InsightBookmark_Identity_Owner",
+                    column: x => x.Owner,
+                    principalTable: "Identity",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_InsightBookmark_Insight_Insight",
+                    column: x => x.Insight,
+                    principalTable: "Insight",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "InsightCategory",
+            columns: table => new
+            {
+                CategoryId = table.Column<int>(type: "INTEGER", nullable: false),
+                InsightId = table.Column<int>(type: "INTEGER", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_InsightCategory", x => new { x.CategoryId, x.InsightId });
+                table.ForeignKey(
+                    name: "FK_InsightCategory_Category_CategoryId",
+                    column: x => x.CategoryId,
+                    principalTable: "Category",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_InsightCategory_Insight_InsightId",
+                    column: x => x.InsightId,
+                    principalTable: "Insight",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "InsightView",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                ViewType = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Configuration = table.Column<string>(type: "TEXT", nullable: true),
+                Color = table.Column<string>(type: "TEXT", maxLength: 7, nullable: true),
+                Order = table.Column<int>(type: "INTEGER", nullable: false),
+                State = table.Column<int>(type: "INTEGER", nullable: false),
+                Insight = table.Column<Guid>(type: "TEXT", nullable: false),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_InsightView", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_InsightView_Insight_Insight",
+                    column: x => x.Insight,
+                    principalTable: "Insight",
                     principalColumn: "Guid",
                     onDelete: ReferentialAction.Cascade);
             });
@@ -1367,6 +1355,32 @@ public partial class _20261213135459_InitialCreate : Migration
                     column: x => x.WorkspaceId,
                     principalTable: "Workspace",
                     principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "Widget",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Type = table.Column<string>(type: "TEXT", maxLength: 64, nullable: true),
+                Color = table.Column<string>(type: "TEXT", maxLength: 32, nullable: true),
+                Params = table.Column<string>(type: "TEXT", nullable: true),
+                Position = table.Column<int>(type: "INTEGER", nullable: false),
+                Wql = table.Column<string>(type: "TEXT", nullable: true),
+                Column = table.Column<Guid>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_Widget", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_Widget_DashboardColumn_Column",
+                    column: x => x.Column,
+                    principalTable: "DashboardColumn",
+                    principalColumn: "Guid",
                     onDelete: ReferentialAction.Cascade);
             });
 
@@ -3330,6 +3344,11 @@ public partial class _20261213135459_InitialCreate : Migration
             column: "Owner");
 
         migrationBuilder.CreateIndex(
+            name: "IX_Insight_Creator",
+            table: "Insight",
+            column: "Creator");
+
+        migrationBuilder.CreateIndex(
             name: "IX_Insight_Name",
             table: "Insight",
             column: "Name",
@@ -3848,6 +3867,11 @@ public partial class _20261213135459_InitialCreate : Migration
             name: "IX_WorkflowStatus_Status",
             table: "WorkflowStatus",
             column: "Status");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_Workspace_Creator",
+            table: "Workspace",
+            column: "Creator");
 
         migrationBuilder.CreateIndex(
             name: "IX_Workspace_Inherited",

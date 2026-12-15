@@ -15,7 +15,7 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261213135459_InitialCreate";
+    public override string LastMigrationId => "20261215221730_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2428,6 +2428,10 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT")
                     .HasColumnName("Created");
 
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Creator");
+
                 b.Property<string>("Description")
                     .HasColumnType("TEXT")
                     .HasColumnName("Description");
@@ -2469,6 +2473,8 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("Updated");
 
                 b.HasKey("RawId");
+
+                b.HasIndex("CreatorId");
 
                 b.HasIndex("Name")
                     .IsUnique();
@@ -5397,6 +5403,10 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT")
                     .HasColumnName("Created");
 
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Creator");
+
                 b.Property<string>("Description")
                     .HasColumnType("TEXT")
                     .HasColumnName("Description");
@@ -5447,6 +5457,8 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("Updated");
 
                 b.HasKey("RawId");
+
+                b.HasIndex("CreatorId");
 
                 b.HasIndex("InheritedId");
 
@@ -6131,6 +6143,17 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Owner");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.Insight", b =>
+            {
+                b.HasOne("KleeneStar.Model.Entities.Identity", "Creator")
+                    .WithMany()
+                    .HasForeignKey("CreatorId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.Navigation("Creator");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.InsightBookmark", b =>
@@ -6898,6 +6921,12 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("KleeneStar.Model.Entities.Workspace", b =>
             {
+                b.HasOne("KleeneStar.Model.Entities.Identity", "Creator")
+                    .WithMany()
+                    .HasForeignKey("CreatorId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.HasOne("KleeneStar.Model.Entities.Workspace", "Inherited")
                     .WithMany()
                     .HasForeignKey("InheritedId")
@@ -6909,6 +6938,8 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("OwnerId")
                     .HasPrincipalKey("Id")
                     .OnDelete(DeleteBehavior.SetNull);
+
+                b.Navigation("Creator");
 
                 b.Navigation("Inherited");
 
