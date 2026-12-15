@@ -80,6 +80,7 @@ namespace KleeneStar.Model.Entities
         /// The selection submits the empty guid for <i>None</i>; the converter stores null for it.
         /// </remarks>
         [RestConverter<OptionalReferenceConverter>]
+        [WqlIgnore]
         public Guid? InheritedId { get; set; }
 
         /// <summary>
@@ -100,6 +101,7 @@ namespace KleeneStar.Model.Entities
         /// the id is not a foreign key with a cascade, because a home page is a piece of
         /// presentation and deleting a document must not be blocked by it.
         /// </remarks>
+        [WqlIgnore]
         public Guid? HomeId { get; set; }
 
         /// <summary>
@@ -130,6 +132,7 @@ namespace KleeneStar.Model.Entities
         /// never taken from a payload: the workspace endpoint detaches it, so nobody can claim
         /// a workspace or hand one to somebody else.
         /// </remarks>
+        [WqlIgnore]
         public Guid? OwnerId { get; set; }
 
         /// <summary>
@@ -169,6 +172,7 @@ namespace KleeneStar.Model.Entities
         [NotMapped]
         [IndexIgnore]
         [RestConverter<GuidListConverter>]
+        [WqlIgnore]
         public List<Guid> TenantIds => Tenants?.Select(x => x.Id).ToList() ?? [];
 
         /// <summary>

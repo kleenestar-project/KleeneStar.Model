@@ -64,6 +64,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the dashboard column that contains this widget.
         /// </summary>
+        [WqlIgnore]
         public Guid ColumnId { get; set; }
 
         /// <summary>

@@ -31,11 +31,13 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the object to approve.
         /// </summary>
+        [WqlIgnore]
         public Guid ObjectId { get; set; }
 
         /// <summary>
         /// Gets or sets the policy the approval follows; it may be gone since.
         /// </summary>
+        [WqlIgnore]
         public Guid PolicyId { get; set; }
 
         /// <summary>
@@ -67,6 +69,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets who requested the approval; empty for a rule or the workflow.
         /// </summary>
+        [WqlIgnore]
         public Guid RequestedById { get; set; }
 
         /// <summary>
@@ -144,6 +147,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the approval.
         /// </summary>
+        [WqlIgnore]
         public Guid ApprovalId { get; set; }
 
         /// <summary>
@@ -154,6 +158,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets who decided.
         /// </summary>
+        [WqlIgnore]
         public Guid IdentityId { get; set; }
 
         /// <summary>

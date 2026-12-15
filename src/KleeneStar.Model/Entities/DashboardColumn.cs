@@ -28,6 +28,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the owning tab identifier, or an empty identifier for the legacy board.
         /// </summary>
+        [WqlIgnore]
         public Guid ViewId { get; set; }
 
         /// <summary>
@@ -64,6 +65,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the insight whose dashboard contains this column.
         /// </summary>
+        [WqlIgnore]
         public Guid InsightId { get; set; }
 
         /// <summary>

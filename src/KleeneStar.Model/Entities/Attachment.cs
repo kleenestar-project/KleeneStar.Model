@@ -100,6 +100,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the object the attachment belongs to.
         /// </summary>
+        [WqlIgnore]
         public Guid ObjectId { get; set; }
 
         /// <summary>
@@ -112,6 +113,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the unique identifier of the identity that uploaded the file, or
         /// <c>null</c> when the uploader is unknown (e.g. seeded data).
         /// </summary>
+        [WqlIgnore]
         public Guid? UploaderId { get; set; }
 
         /// <summary>

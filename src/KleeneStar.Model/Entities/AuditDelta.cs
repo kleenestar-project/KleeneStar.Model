@@ -47,6 +47,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the event this delta belongs to.
         /// </summary>
+        [WqlIgnore]
         public Guid EventId { get; set; }
 
         /// <summary>
@@ -72,6 +73,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the unique identifier of the class field this delta describes, or
         /// <c>null</c> when it describes a plain property of the record.
         /// </summary>
+        [WqlIgnore]
         public Guid? AttributeId { get; set; }
 
         /// <summary>

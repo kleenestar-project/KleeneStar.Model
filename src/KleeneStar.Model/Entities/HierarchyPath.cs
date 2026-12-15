@@ -71,6 +71,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the identifier of the identity that created the path.
         /// </summary>
+        [WqlIgnore]
         public Guid OwnerId { get; set; }
 
         /// <summary>

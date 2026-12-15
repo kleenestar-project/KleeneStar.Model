@@ -40,6 +40,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the commit this change belongs to.
         /// </summary>
+        [WqlIgnore]
         public Guid CommitId { get; set; }
 
         /// <summary>
@@ -52,6 +53,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the unique identifier of the class field this change modifies, or
         /// <c>null</c> when the change modifies a system property of the object.
         /// </summary>
+        [WqlIgnore]
         public Guid? FieldId { get; set; }
 
         /// <summary>

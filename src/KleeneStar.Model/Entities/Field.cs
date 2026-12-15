@@ -18,6 +18,7 @@ namespace KleeneStar.Model.Entities
         /// defined locally. A copy is kept in step by the blueprint synchronization and is not
         /// changed locally.
         /// </summary>
+        [WqlIgnore]
         public Guid? BlueprintSourceId { get; set; }
 
         /// <summary>
@@ -93,6 +94,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the class associated with this field.
         /// </summary>
+        [WqlIgnore]
         public Guid ClassId { get; set; }
 
         /// <summary>
@@ -159,18 +161,21 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the unique identifier of the workflow assigned to this field.
         /// Applies only to fields of type <see cref="FieldType.Workflow"/>.
         /// </summary>
+        [WqlIgnore]
         public Guid? WorkflowId { get; set; }
 
         /// <summary>
         /// Gets or sets the unique identifier of the default priority assigned to this field.
         /// Applies only to fields of type <see cref="FieldType.Reference"/> with priority semantics.
         /// </summary>
+        [WqlIgnore]
         public Guid? DefaultPriorityId { get; set; }
 
         /// <summary>
         /// Gets or sets the list of unique identifiers of the selected (allowed) priorities for this field.
         /// Applies only to priority-type fields.
         /// </summary>
+        [WqlIgnore]
         public List<Guid> SelectedPriorityIds { get; set; } = [];
 
         /// <summary>

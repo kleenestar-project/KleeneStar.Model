@@ -71,6 +71,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the class this class inherits from.
         /// </summary>
+        [WqlIgnore]
         public Guid? InheritedId { get; set; }
 
         /// <summary>
@@ -103,6 +104,7 @@ namespace KleeneStar.Model.Entities
         /// changes. What it shows and how it works stays its own: views, boards, forms, filters,
         /// templates and additional local fields.
         /// </remarks>
+        [WqlIgnore]
         public Guid? BlueprintId { get; set; }
 
         /// <summary>
@@ -120,6 +122,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the parent class.
         /// </summary>
+        [WqlIgnore]
         public Guid? ParentId { get; set; }
 
         /// <summary>
@@ -184,11 +187,13 @@ namespace KleeneStar.Model.Entities
         [NotMapped]
         [IndexIgnore]
         [RestConverter<GuidListConverter>]
+        [WqlIgnore]
         public List<Guid> AllowedChildIds => AllowedChildren.Select(x => x.Id).ToList();
 
         /// <summary>
         /// Gets or sets the unique identifier of the workspace associated with this class.
         /// </summary>
+        [WqlIgnore]
         public Guid WorkspaceId { get; set; }
 
         /// <summary>

@@ -71,6 +71,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the owning workspace.
         /// </summary>
+        [WqlIgnore]
         public Guid WorkspaceId { get; set; }
 
         /// <summary>

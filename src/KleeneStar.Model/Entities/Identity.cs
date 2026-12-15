@@ -157,6 +157,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the identity that takes over this identity's tickets while it is
         /// absent, or <see langword="null"/> when no deputy has been named.
         /// </summary>
+        [WqlIgnore]
         public Guid? DeputyId { get; set; }
 
         /// <summary>
@@ -173,6 +174,7 @@ namespace KleeneStar.Model.Entities
         /// <see cref="KleeneStar.Portal.WebManager.PortalManager"/> can scope
         /// <c>IssueScope.Organization</c> queries to the identity's tenant.
         /// </summary>
+        [WqlIgnore]
         public Guid? TenantId { get; set; }
 
         /// <summary>

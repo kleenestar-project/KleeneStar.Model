@@ -72,6 +72,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the unique identifier of the source object - the end the relation was
         /// authored from.
         /// </summary>
+        [WqlIgnore]
         public Guid SourceObjectId { get; set; }
 
         /// <summary>
@@ -84,6 +85,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the unique identifier of the target object, or <see langword="null"/>
         /// when the relation points outside the installation.
         /// </summary>
+        [WqlIgnore]
         public Guid? TargetObjectId { get; set; }
 
         /// <summary>
@@ -113,6 +115,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the identity that established the relation.
         /// </summary>
+        [WqlIgnore]
         public Guid? CreatedById { get; set; }
 
         /// <summary>

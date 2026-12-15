@@ -37,6 +37,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the planned object.
         /// </summary>
+        [WqlIgnore]
         public Guid ObjectId { get; set; }
 
         /// <summary>
@@ -49,6 +50,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the unique identifier of the sprint the object is committed to, or
         /// <c>null</c> when the object sits in the product backlog of its workspace.
         /// </summary>
+        [WqlIgnore]
         public Guid? SprintId { get; set; }
 
         /// <summary>

@@ -48,6 +48,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the calendar this holiday belongs to.
         /// </summary>
+        [WqlIgnore]
         public Guid CalendarId { get; set; }
 
         /// <summary>

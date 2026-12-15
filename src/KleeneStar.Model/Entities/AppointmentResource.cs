@@ -32,11 +32,13 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the appointment object.
         /// </summary>
+        [WqlIgnore]
         public Guid ObjectId { get; set; }
 
         /// <summary>
         /// Gets or sets the booked resource (an object of the asset kind).
         /// </summary>
+        [WqlIgnore]
         public Guid ResourceId { get; set; }
 
         /// <summary>

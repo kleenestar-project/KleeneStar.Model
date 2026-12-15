@@ -27,6 +27,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the form that owns this tab.
         /// </summary>
+        [WqlIgnore]
         public Guid FormId { get; set; }
 
         /// <summary>

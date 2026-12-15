@@ -26,6 +26,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the foreign key to the group.
         /// </summary>
+        [WqlIgnore]
         public int GroupId { get; set; }
 
         /// <summary>

@@ -37,6 +37,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the unique identifier of the identity that owns this bookmark.
         /// Bookmarks are personal: each identity only sees its own.
         /// </summary>
+        [WqlIgnore]
         public Guid OwnerId { get; set; }
 
         /// <summary>
@@ -49,6 +50,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the bookmarked workspace.
         /// </summary>
+        [WqlIgnore]
         public Guid WorkspaceId { get; set; }
 
         /// <summary>

@@ -1,5 +1,6 @@
 using System;
 using System.Text.Json.Serialization;
+using WebExpress.WebIndex.WebAttribute;
 
 namespace KleeneStar.Model.Entities
 {
@@ -28,6 +29,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the referenced field.
         /// </summary>
+        [WqlIgnore]
         public Guid FieldId { get; set; }
 
         /// <summary>

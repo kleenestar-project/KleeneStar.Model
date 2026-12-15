@@ -1,4 +1,6 @@
-﻿namespace KleeneStar.Model.Entities
+﻿using WebExpress.WebIndex.WebAttribute;
+
+namespace KleeneStar.Model.Entities
 {
     /// <summary>
     /// Represents the membership of an identity in a group (m:n relation).
@@ -8,6 +10,7 @@
         /// <summary>
         /// Gets or sets the foreign key to the identity.
         /// </summary>
+        [WqlIgnore]
         public int IdentityId { get; set; }
 
         /// <summary>
@@ -18,6 +21,7 @@
         /// <summary>
         /// Gets or sets the foreign key to the group.
         /// </summary>
+        [WqlIgnore]
         public int GroupId { get; set; }
 
         /// <summary>

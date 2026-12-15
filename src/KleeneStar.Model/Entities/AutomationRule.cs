@@ -56,12 +56,14 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the workspace whose objects the rule applies to.
         /// </summary>
+        [WqlIgnore]
         public Guid WorkspaceId { get; set; }
 
         /// <summary>
         /// Gets or sets the class the rule is narrowed to, or <c>null</c> for every class of the
         /// workspace.
         /// </summary>
+        [WqlIgnore]
         public Guid? ClassId { get; set; }
 
         /// <summary>
@@ -88,11 +90,13 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the identity the rule acts as - the author of its comments, the actor of
         /// its transitions - or <c>null</c> to act as its creator.
         /// </summary>
+        [WqlIgnore]
         public Guid? RunAsId { get; set; }
 
         /// <summary>
         /// Gets or sets the identity that created the rule.
         /// </summary>
+        [WqlIgnore]
         public Guid? CreatedById { get; set; }
 
         /// <summary>

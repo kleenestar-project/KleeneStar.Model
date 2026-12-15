@@ -35,6 +35,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the account whose password the link sets.
         /// </summary>
+        [WqlIgnore]
         public Guid IdentityId { get; set; }
 
         /// <summary>
@@ -47,6 +48,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the identity that issued the link, or <see langword="null"/> when the
         /// system issued it.
         /// </summary>
+        [WqlIgnore]
         public Guid? IssuedById { get; set; }
 
         /// <summary>

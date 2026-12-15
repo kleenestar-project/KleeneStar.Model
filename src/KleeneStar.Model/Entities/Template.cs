@@ -66,6 +66,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the class this template is bound to.
         /// </summary>
+        [WqlIgnore]
         public Guid ClassId { get; set; }
 
         /// <summary>

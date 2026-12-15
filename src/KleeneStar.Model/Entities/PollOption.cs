@@ -30,6 +30,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the poll object.
         /// </summary>
+        [WqlIgnore]
         public Guid ObjectId { get; set; }
 
         /// <summary>

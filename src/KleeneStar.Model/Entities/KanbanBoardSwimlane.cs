@@ -57,6 +57,7 @@ namespace KleeneStar.Model.Entities
         /// swimlane was added beyond the set of available classes (every class of the workspace
         /// is already represented on the board) and therefore never receives a card automatically.
         /// </summary>
+        [WqlIgnore]
         public Guid? ClassId { get; set; }
 
         /// <summary>
@@ -71,6 +72,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the board that contains this swimlane.
         /// </summary>
+        [WqlIgnore]
         public Guid BoardId { get; set; }
 
         /// <summary>

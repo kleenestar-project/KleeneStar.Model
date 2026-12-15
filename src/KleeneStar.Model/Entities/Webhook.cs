@@ -43,6 +43,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the workspace the webhook belongs to.
         /// </summary>
+        [WqlIgnore]
         public Guid WorkspaceId { get; set; }
 
         /// <summary>

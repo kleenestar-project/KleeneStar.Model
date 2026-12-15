@@ -47,6 +47,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the policy this level belongs to.
         /// </summary>
+        [WqlIgnore]
         public Guid PolicyId { get; set; }
 
         /// <summary>

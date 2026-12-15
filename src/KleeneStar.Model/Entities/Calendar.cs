@@ -80,6 +80,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the class the calendar is bound to.
         /// </summary>
+        [WqlIgnore]
         public Guid ClassId { get; set; }
 
         /// <summary>

@@ -61,6 +61,7 @@ namespace KleeneStar.Model.Entities
         /// may do everything with it; anybody else sees it only once its permission dialog
         /// shares it (scope <c>savedsearch</c>) - a saved search nobody shared is private.
         /// </summary>
+        [WqlIgnore]
         public Guid OwnerId { get; set; }
 
         /// <summary>

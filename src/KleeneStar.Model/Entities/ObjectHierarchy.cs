@@ -37,11 +37,13 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the object the path describes (unique; deleted with it).
         /// </summary>
+        [WqlIgnore]
         public Guid ObjectId { get; set; }
 
         /// <summary>
         /// Gets or sets the workspace of the object.
         /// </summary>
+        [WqlIgnore]
         public Guid WorkspaceId { get; set; }
 
         /// <summary>
@@ -95,22 +97,26 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the object the operation starts from.
         /// </summary>
+        [WqlIgnore]
         public Guid RootId { get; set; }
 
         /// <summary>
         /// Gets or sets the workspace of the root.
         /// </summary>
+        [WqlIgnore]
         public Guid WorkspaceId { get; set; }
 
         /// <summary>
         /// Gets or sets a run this one refers to (a restore: the archive run it undoes) or an
         /// object it produced (a clone: the new root).
         /// </summary>
+        [WqlIgnore]
         public Guid? ReferenceId { get; set; }
 
         /// <summary>
         /// Gets or sets the workspace a transfer moves into, or <c>null</c> for every other kind.
         /// </summary>
+        [WqlIgnore]
         public Guid? TargetWorkspaceId { get; set; }
 
         /// <summary>
@@ -143,6 +149,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the identity on whose behalf the run acts.
         /// </summary>
+        [WqlIgnore]
         public Guid? IdentityId { get; set; }
 
         /// <summary>
@@ -182,11 +189,13 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the run (deleted with it).
         /// </summary>
+        [WqlIgnore]
         public Guid OperationId { get; set; }
 
         /// <summary>
         /// Gets or sets the object - no foreign key: a delete run outlives what it deleted.
         /// </summary>
+        [WqlIgnore]
         public Guid ObjectId { get; set; }
 
         /// <summary>
@@ -203,6 +212,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the object the item produced (a clone: the copy), so a resumed run maps
         /// the children of an item onto the copy made before the interruption.
         /// </summary>
+        [WqlIgnore]
         public Guid? ResultId { get; set; }
     }
 
@@ -274,6 +284,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the object the key now leads to (deleted with it).
         /// </summary>
+        [WqlIgnore]
         public Guid ObjectId { get; set; }
 
         /// <summary>

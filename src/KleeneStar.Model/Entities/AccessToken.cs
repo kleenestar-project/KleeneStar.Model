@@ -36,6 +36,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the identity that owns this token.
         /// </summary>
+        [WqlIgnore]
         public Guid OwnerId { get; set; }
 
         /// <summary>

@@ -70,6 +70,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the identifier of the identity that created the filter.
         /// </summary>
+        [WqlIgnore]
         public Guid OwnerId { get; set; }
 
         /// <summary>

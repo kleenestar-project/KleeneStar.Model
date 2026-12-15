@@ -17,6 +17,7 @@ namespace KleeneStar.Model.Entities
         /// defined locally. A copy is kept in step by the blueprint synchronization and is not
         /// changed locally.
         /// </summary>
+        [WqlIgnore]
         public Guid? BlueprintSourceId { get; set; }
 
         /// <summary>
@@ -45,6 +46,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the associated category.
         /// </summary>
+        [WqlIgnore]
         public Guid CategoryId { get; set; }
 
         /// <summary>
@@ -76,6 +78,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the class associated with this workflow state.
         /// </summary>
+        [WqlIgnore]
         public Guid ClassId { get; set; }
 
         /// <summary>

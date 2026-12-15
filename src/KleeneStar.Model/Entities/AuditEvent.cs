@@ -106,6 +106,7 @@ namespace KleeneStar.Model.Entities
         /// <c>null</c> when no identity was resolved: a system task, or an authentication
         /// attempt whose credential named nobody.
         /// </summary>
+        [WqlIgnore]
         public Guid? ActorId { get; set; }
 
         /// <summary>
@@ -137,6 +138,7 @@ namespace KleeneStar.Model.Entities
         /// when the event is not about a particular record. The id outlives the record, which
         /// is what lets the trail of a deleted record still be read.
         /// </summary>
+        [WqlIgnore]
         public Guid? TargetId { get; set; }
 
         /// <summary>
@@ -168,12 +170,14 @@ namespace KleeneStar.Model.Entities
         /// belong to the same decision. The correlation id is what lets a reader recover that
         /// decision from its consequences.
         /// </remarks>
+        [WqlIgnore]
         public Guid CorrelationId { get; set; }
 
         /// <summary>
         /// Gets or sets the id of the event that caused this one, or <c>null</c> when it was
         /// caused directly by the activity. Turns a correlated set into a tree.
         /// </summary>
+        [WqlIgnore]
         public Guid? CausationId { get; set; }
 
         /// <summary>

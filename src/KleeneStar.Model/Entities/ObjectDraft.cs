@@ -45,6 +45,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the object the draft belongs to.
         /// </summary>
+        [WqlIgnore]
         public Guid ObjectId { get; set; }
 
         /// <summary>
@@ -81,6 +82,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the unique identifier of the identity that wrote the most recent
         /// change, or <c>null</c> when the writer was not authenticated.
         /// </summary>
+        [WqlIgnore]
         public Guid? UpdaterId { get; set; }
 
         /// <summary>

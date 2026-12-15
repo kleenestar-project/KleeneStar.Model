@@ -33,6 +33,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the object that owns this value.
         /// </summary>
+        [WqlIgnore]
         public Guid ObjectId { get; set; }
 
         /// <summary>
@@ -44,6 +45,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the field this value is bound to.
         /// </summary>
+        [WqlIgnore]
         public Guid FieldId { get; set; }
 
         /// <summary>

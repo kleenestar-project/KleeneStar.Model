@@ -61,6 +61,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the identity that ran the query. A history is personal: each
         /// identity only ever sees its own.
         /// </summary>
+        [WqlIgnore]
         public Guid OwnerId { get; set; }
 
         /// <summary>

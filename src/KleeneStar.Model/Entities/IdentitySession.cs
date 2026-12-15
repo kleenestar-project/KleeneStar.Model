@@ -41,6 +41,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the identity that is signed in.
         /// </summary>
+        [WqlIgnore]
         public Guid OwnerId { get; set; }
 
         /// <summary>
@@ -89,6 +90,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the id of the WebExpress grant the login is.
         /// </summary>
+        [WqlIgnore]
         public string GrantId { get; set; }
 
         /// <summary>

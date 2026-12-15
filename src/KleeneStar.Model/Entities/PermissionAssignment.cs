@@ -36,6 +36,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the identifier of the group the policy is granted to.
         /// </summary>
+        [WqlIgnore]
         public Guid GroupId { get; set; }
 
         /// <summary>
@@ -60,6 +61,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the identifier of the resource within its scope, as it appears in the route
         /// of the page the dialog was opened from.
         /// </summary>
+        [WqlIgnore]
         public string ScopeId { get; set; }
 
         /// <summary>

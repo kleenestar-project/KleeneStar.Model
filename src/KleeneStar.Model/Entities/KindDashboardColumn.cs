@@ -60,6 +60,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the board that contains this column.
         /// </summary>
+        [WqlIgnore]
         public Guid BoardId { get; set; }
 
         /// <summary>

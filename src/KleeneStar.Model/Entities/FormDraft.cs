@@ -41,6 +41,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the form the draft belongs to.
         /// </summary>
+        [WqlIgnore]
         public Guid FormId { get; set; }
 
         /// <summary>
@@ -74,6 +75,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the unique identifier of the identity that wrote the most recent change,
         /// or <c>null</c> when it was written without an acting identity.
         /// </summary>
+        [WqlIgnore]
         public Guid? UpdaterId { get; set; }
 
         /// <summary>

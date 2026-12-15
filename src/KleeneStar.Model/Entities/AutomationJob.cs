@@ -49,11 +49,13 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the rule the job executes.
         /// </summary>
+        [WqlIgnore]
         public Guid RuleId { get; set; }
 
         /// <summary>
         /// Gets or sets the object the job acts on.
         /// </summary>
+        [WqlIgnore]
         public Guid ObjectId { get; set; }
 
         /// <summary>

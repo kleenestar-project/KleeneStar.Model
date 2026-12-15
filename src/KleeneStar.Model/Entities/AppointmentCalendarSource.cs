@@ -49,6 +49,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the workspace whose calendar shows the source.
         /// </summary>
+        [WqlIgnore]
         public Guid WorkspaceId { get; set; }
 
         /// <summary>
@@ -65,6 +66,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the workspace whose appointments are shown, for a workspace source.
         /// </summary>
+        [WqlIgnore]
         public Guid? SourceWorkspaceId { get; set; }
 
         /// <summary>
@@ -90,6 +92,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets who included the source, or <see langword="null"/>.
         /// </summary>
+        [WqlIgnore]
         public Guid? CreatedById { get; set; }
 
         /// <summary>
