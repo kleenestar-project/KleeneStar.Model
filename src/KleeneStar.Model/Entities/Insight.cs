@@ -92,7 +92,7 @@ namespace KleeneStar.Model.Entities
         /// system or by a removed account).
         /// </summary>
         /// <remarks>
-        /// The value is set by the insight endpoint when the insight is created or cloned and is
+        /// The value is set by the insight endpoint when the insight is created or copied and is
         /// never taken from a payload. It grants nothing: it only lists the insight among the
         /// creator's own insights in the sidebar of the insight page.
         /// </remarks>

@@ -159,7 +159,7 @@ namespace KleeneStar.Model.Entities
         /// administer it and everything in it without a grant (<c>PermissionManager</c>), and
         /// the permission dialogs show them as a locked row. Unlike <see cref="OwnerId"/> it
         /// does not make the workspace personal. Set by the workspace endpoint on create and
-        /// clone, never taken from a payload.
+        /// copy, never taken from a payload.
         /// </remarks>
         [WqlIgnore]
         public Guid? CreatorId { get; set; }

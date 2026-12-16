@@ -10,7 +10,7 @@ namespace KleeneStar.Model.Converters
     /// <see cref="InsightState"/> enumeration.
     /// </summary>
     /// <remarks>
-    /// Without it the record reached the state selection of the edit and clone dialogs as the
+    /// Without it the record reached the state selection of the edit and copy dialogs as the
     /// enum's number, which names none of its options (they are keyed by
     /// <see cref="InsightStateExtensions.Id(InsightState)"/>), so the dialog opened with the state
     /// unassigned.
