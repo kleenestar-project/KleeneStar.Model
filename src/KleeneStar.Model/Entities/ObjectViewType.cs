@@ -159,7 +159,7 @@ namespace KleeneStar.Model.Entities
             {
                 ObjectViewType.Table => new IconTable(),
                 ObjectViewType.List => new IconList(),
-                ObjectViewType.Dashboard => new IconDashboard(),
+                ObjectViewType.Dashboard => new IconControlDashboard(),
                 ObjectViewType.Kanban => new IconColumns(),
                 ObjectViewType.ScrumSprint => new IconBolt(),
                 ObjectViewType.ScrumBacklog => new IconListCheck(),
