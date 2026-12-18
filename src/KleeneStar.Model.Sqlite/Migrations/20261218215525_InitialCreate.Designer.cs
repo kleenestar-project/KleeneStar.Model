@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 [DbContext(typeof(KleeneStarDbContext))]
-[Migration("20261218214719_RenameSavedSearchStarredToFavorite")]
-partial class _20261218214719_RenameSavedSearchStarredToFavorite
+[Migration("20261218215525_InitialCreate")]
+partial class _20261218215525_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)

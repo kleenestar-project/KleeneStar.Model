@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20261215221730_InitialCreate : Migration
+public partial class _20261218215525_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -815,7 +815,7 @@ public partial class _20261215221730_InitialCreate : Migration
                 Query = table.Column<string>(type: "TEXT", nullable: true),
                 Columns = table.Column<string>(type: "TEXT", nullable: true),
                 Owner = table.Column<Guid>(type: "TEXT", nullable: false),
-                Starred = table.Column<bool>(type: "INTEGER", nullable: false),
+                Favorite = table.Column<bool>(type: "INTEGER", nullable: false),
                 LastUsed = table.Column<DateTime>(type: "TEXT", nullable: false),
                 State = table.Column<int>(type: "INTEGER", nullable: false),
                 Created = table.Column<DateTime>(type: "TEXT", nullable: false),
