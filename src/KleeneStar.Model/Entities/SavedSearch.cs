@@ -10,9 +10,9 @@ namespace KleeneStar.Model.Entities
 {
     /// <summary>
     /// Represents a saved search — a named, reusable query over the object model that its
-    /// owner can star, run, manage and share with groups through its permission dialog. Saved searches back the global
+    /// owner can mark as favorite, run, manage and share with groups through its permission dialog. Saved searches back the global
     /// "search over all workspaces" experience: the navigation dropdown lists the most
-    /// recently run ones, and the search page sidebar lists all of them (starred first).
+    /// recently run ones, and the search page sidebar lists all of them (favorites first).
     /// </summary>
     public class SavedSearch : IEntity
     {
@@ -72,7 +72,7 @@ namespace KleeneStar.Model.Entities
         public Identity Owner { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the saved search is starred (pinned to
+        /// Gets or sets a value indicating whether the saved search is a favorite (pinned to
         /// the top of the sidebar) by its owner.
         /// </summary>
         /// <remarks>
@@ -80,7 +80,7 @@ namespace KleeneStar.Model.Entities
         /// checkbox submits <c>"on"</c>, which the default binding drops silently.
         /// </remarks>
         [RestConverter<RestValueConverterBool>]
-        public bool Starred { get; set; }
+        public bool Favorite { get; set; }
 
         /// <summary>
         /// Gets or sets the date and time the saved search was last run. Drives the

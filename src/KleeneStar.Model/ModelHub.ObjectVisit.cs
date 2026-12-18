@@ -44,7 +44,7 @@ namespace KleeneStar.Model
 
         /// <summary>
         /// Returns the single visit row of the supplied identity for the supplied object, or
-        /// <see langword="null"/> when the identity has neither visited nor starred it.
+        /// <see langword="null"/> when the identity has neither visited nor marked it as a favorite.
         /// </summary>
         /// <param name="ownerId">The id of the owning identity.</param>
         /// <param name="objectId">The id of the object.</param>
@@ -69,7 +69,7 @@ namespace KleeneStar.Model
         /// <param name="ownerId">The id of the owning identity.</param>
         /// <param name="objectId">The id of the object.</param>
         /// <param name="favorite">
-        /// When set, the new starred state; when <see langword="null"/>, the starred state is
+        /// When set, the new favorite state; when <see langword="null"/>, the favorite state is
         /// left untouched (used by "record visit").
         /// </param>
         /// <param name="recordVisit">

@@ -14,7 +14,7 @@ namespace KleeneStar.Model.Entities
     /// <remarks>
     /// A row exists once the identity has either favorited or visited the workspace; both
     /// signals share the same row, mirroring how <see cref="SavedSearch"/> combines its
-    /// starred flag and last-used timestamp. The bookmark backs the global workspace
+    /// favorite flag and last-used timestamp. The bookmark backs the global workspace
     /// dropdown — favorites are pinned to the top and the remaining slots show the most
     /// recently visited workspaces, newest first.
     /// </remarks>

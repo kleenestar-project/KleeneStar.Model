@@ -383,7 +383,7 @@ namespace KleeneStar.Model
         public DbSet<WorkspaceBookmark> WorkspaceBookmarks { get; set; }
 
         /// <summary>
-        /// Gets or sets the per-identity insight bookmarks (the stars of the insights menu).
+        /// Gets or sets the per-identity insight bookmarks (the favorite toggles of the insights menu).
         /// </summary>
         public DbSet<InsightBookmark> InsightBookmarks { get; set; }
 

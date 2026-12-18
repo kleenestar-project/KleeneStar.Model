@@ -52,8 +52,8 @@ namespace KleeneStar.Model.Configure
                 .HasPrincipalKey(i => i.Id)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.Property(x => x.Starred)
-                .HasColumnName("Starred")
+            builder.Property(x => x.Favorite)
+                .HasColumnName("Favorite")
                 .IsRequired();
 
             builder.Property(x => x.LastUsed)

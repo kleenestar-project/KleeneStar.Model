@@ -42,7 +42,7 @@ namespace KleeneStar.Model.Entities
 
         /// <summary>
         /// Curated issue list: the most recently updated issues of the workspace with
-        /// search, personal quickfilters (starred, assigned to me, created by me,
+        /// search, personal quickfilters (favorites, assigned to me, created by me,
         /// archived), and pagination. Appended after <see cref="ScrumBacklog"/> because
         /// the enum is persisted by ordinal and therefore append-only.
         /// </summary>
@@ -50,7 +50,7 @@ namespace KleeneStar.Model.Entities
 
         /// <summary>
         /// Curated asset list: the most recently updated assets of the workspace with
-        /// search, personal quickfilters (starred, assigned to me, created by me,
+        /// search, personal quickfilters (favorites, assigned to me, created by me,
         /// archived), and pagination. Appended after <see cref="Issues"/> because the
         /// enum is persisted by ordinal and therefore append-only.
         /// </summary>

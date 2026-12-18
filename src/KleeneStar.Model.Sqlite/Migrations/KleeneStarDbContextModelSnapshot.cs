@@ -15,7 +15,7 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261215221730_InitialCreate";
+    public override string LastMigrationId => "20261218214719_RenameSavedSearchStarredToFavorite";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -4159,6 +4159,10 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT")
                     .HasColumnName("Description");
 
+                b.Property<bool>("Favorite")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Favorite");
+
                 b.Property<Guid>("Id")
                     .HasMaxLength(36)
                     .HasColumnType("TEXT")
@@ -4181,10 +4185,6 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Query")
                     .HasColumnType("TEXT")
                     .HasColumnName("Query");
-
-                b.Property<bool>("Starred")
-                    .HasColumnType("INTEGER")
-                    .HasColumnName("Starred");
 
                 b.Property<int>("State")
                     .HasColumnType("INTEGER")
