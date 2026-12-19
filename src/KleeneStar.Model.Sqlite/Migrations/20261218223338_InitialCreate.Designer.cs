@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 [DbContext(typeof(KleeneStarDbContext))]
-[Migration("20261218215525_InitialCreate")]
-partial class _20261218215525_InitialCreate
+[Migration("20261218223338_InitialCreate")]
+partial class _20261218223338_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -2096,6 +2096,10 @@ partial class _20261218215525_InitialCreate
                 b.Property<Guid>("OwnerId")
                     .HasColumnType("TEXT")
                     .HasColumnName("Owner");
+
+                b.Property<string>("SharedEditWith")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("SharedEditWith");
 
                 b.Property<string>("SharedWith")
                     .HasColumnType("TEXT")
@@ -4183,6 +4187,14 @@ partial class _20261218215525_InitialCreate
                 b.Property<string>("Query")
                     .HasColumnType("TEXT")
                     .HasColumnName("Query");
+
+                b.Property<string>("SharedEditWith")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("SharedEditWith");
+
+                b.Property<string>("SharedWith")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("SharedWith");
 
                 b.Property<int>("State")
                     .HasColumnType("INTEGER")

@@ -1,5 +1,6 @@
 using KleeneStar.Model.Converters;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using WebExpress.WebApp.WebAttribute;
@@ -10,7 +11,8 @@ namespace KleeneStar.Model.Entities
 {
     /// <summary>
     /// Represents a saved search — a named, reusable query over the object model that its
-    /// owner can mark as favorite, run, manage and share with groups through its permission dialog. Saved searches back the global
+    /// owner can mark as favorite, run, manage and share with accounts and groups - to view or
+    /// to edit - on the Share tab of its dialog. Saved searches back the global
     /// "search over all workspaces" experience: the navigation dropdown lists the most
     /// recently run ones, and the search page sidebar lists all of them (favorites first).
     /// </summary>
@@ -58,8 +60,8 @@ namespace KleeneStar.Model.Entities
 
         /// <summary>
         /// Gets or sets the identifier of the identity that owns this saved search. The owner
-        /// may do everything with it; anybody else sees it only once its permission dialog
-        /// shares it (scope <c>savedsearch</c>) - a saved search nobody shared is private.
+        /// may do everything with it; anybody else sees it only once one of its share lists names
+        /// them - a saved search nobody shared is private.
         /// </summary>
         [WqlIgnore]
         public Guid OwnerId { get; set; }
@@ -72,12 +74,33 @@ namespace KleeneStar.Model.Entities
         public Identity Owner { get; set; }
 
         /// <summary>
+        /// Gets or sets the accounts and groups the owner shared the saved search with for
+        /// viewing, by id, on the <i>Share</i> tab of its dialog. A listed recipient sees and runs
+        /// it; changing it needs the edit list (<see cref="SharedEditWith"/>). The group of
+        /// signed-in accounts stands for everyone; empty keeps it to its owner and its editors.
+        /// Only the owner changes the list.
+        /// </summary>
+        [RestConverter<GuidListConverter>]
+        [WqlIgnore]
+        public List<Guid> SharedWith { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the accounts and groups the owner shared the saved search with for
+        /// editing, by id, on the <i>Share</i> tab of its dialog. A listed recipient may change
+        /// its name, query, description and columns, and - since editing includes viewing - see
+        /// and run it. Deleting it and changing either share list stay the owner's.
+        /// </summary>
+        [RestConverter<GuidListConverter>]
+        [WqlIgnore]
+        public List<Guid> SharedEditWith { get; set; } = [];
+
+        /// <summary>
         /// Gets or sets a value indicating whether the saved search is a favorite (pinned to
         /// the top of the sidebar) by its owner.
         /// </summary>
         /// <remarks>
-        /// The converter is what lets the switch of the edit dialog save at all: a ticked
-        /// checkbox submits <c>"on"</c>, which the default binding drops silently.
+        /// Set by the star of the search menu in the header, not by the dialogs. The converter
+        /// reads the <c>"on"</c> a ticked checkbox submits.
         /// </remarks>
         [RestConverter<RestValueConverterBool>]
         public bool Favorite { get; set; }
