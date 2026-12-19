@@ -34,6 +34,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the summary of the object.
         /// </summary>
+        [WqlText]
         public string Summary { get; set; }
 
         /// <summary>
@@ -192,6 +193,16 @@ namespace KleeneStar.Model.Entities
         public Object(Guid id)
         {
             Id = id;
+        }
+
+        /// <summary>
+        /// Returns the summary, which a WQL condition on a reference to this record compares
+        /// (<see cref="WqlTextAttribute"/>).
+        /// </summary>
+        /// <returns>The summary.</returns>
+        public override string ToString()
+        {
+            return Summary;
         }
     }
 }

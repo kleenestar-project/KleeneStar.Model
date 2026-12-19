@@ -34,6 +34,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the display name of the identity.
         /// </summary>
+        [WqlText]
         public string Name { get; set; }
 
         /// <summary>
@@ -279,6 +280,16 @@ namespace KleeneStar.Model.Entities
         public Identity(Guid id)
         {
             Id = id;
+        }
+
+        /// <summary>
+        /// Returns the display name, which a WQL condition on a reference to this record compares
+        /// (<see cref="WqlTextAttribute"/>).
+        /// </summary>
+        /// <returns>The display name.</returns>
+        public override string ToString()
+        {
+            return Name;
         }
     }
 }
