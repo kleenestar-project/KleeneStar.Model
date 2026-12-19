@@ -151,9 +151,11 @@ namespace KleeneStar.Model.Transfer
             Owned("Workflow", "ClassId", "Class"),
             Owned("WorkflowStatus", "WorkflowId", "Workflow"),
             Owned("Transition", "WorkflowId", "Workflow"),
+            Owned("WorkflowDraft", "WorkflowId", "Workflow"),
             Owned("Form", "ClassId", "Class"),
             Owned("FormTab", "FormId", "Form"),
             Owned("FormElement", "FormTabId", "FormTab"),
+            Owned("FormDraft", "FormId", "Form"),
             Owned("Template", "ClassId", "Class"),
             Owned("TemplateClass", "TemplateId", "Template"),
             Owned("TemplateHierarchyNode", "HierarchyId", "TemplateHierarchy"),
@@ -194,6 +196,7 @@ namespace KleeneStar.Model.Transfer
             Owned("CommentReaction", "CommentId", "Comment"),
             Owned("ObjectDraft", "ObjectId", "Object"),
             Owned("ObjectKeyAlias", "ObjectId", "Object"),
+            Owned("ObjectPlanning", "ObjectId", "Object"),
             // an empty target means an external relation: a relation whose target is not there is
             // left out rather than turned into one
             new WorkspaceTransferTable

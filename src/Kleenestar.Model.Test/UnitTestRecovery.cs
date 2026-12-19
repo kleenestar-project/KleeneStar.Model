@@ -103,7 +103,8 @@ namespace KleeneStar.Model.Test
         }
 
         /// <summary>
-        /// Verifies that the current schema stores field options without the former planning and catalog tables.
+        /// Verifies that the current schema stores field options without the former planning and catalog
+        /// tables. The name ObjectPlanning is taken again by the Scrum planning of objects.
         /// </summary>
         [Fact]
         public void Migrations_PersistFieldOptionsWithoutPlanningAndCatalogs()
@@ -126,7 +127,7 @@ namespace KleeneStar.Model.Test
             Assert.Equal("Berlin", Assert.Single(db.Fields.Single().Options));
             Assert.Empty(db.Database.SqlQueryRaw<string>("""
                 SELECT name AS Value FROM sqlite_master WHERE type = 'table' AND name IN
-                ('FieldCatalogBinding', 'IdentityCapacity', 'ObjectPlanning', 'ValueCatalogVersion',
+                ('FieldCatalogBinding', 'IdentityCapacity', 'ValueCatalogVersion',
                  'Worklog', 'WorkspacePlanning', 'Milestone', 'ValueCatalog')
                 """).ToList());
         }
@@ -253,6 +254,43 @@ namespace KleeneStar.Model.Test
             ModelHub.DatabaseSettings = new DatabaseSettings { Provider = "Npgsql", ConnectionString = "Host=none" };
 
             Assert.Throws<NotSupportedException>(() => ModelHub.Backup(Path.Combine(_directory, "x.db")));
+        }
+
+        /// <summary>
+        /// Verifies that category cleanup respects both relationships in the SQLite database.
+        /// </summary>
+        [Fact]
+        public void CategoryCleanupPreservesInsightReferences()
+        {
+            // arrange
+            using var db = ModelHub.CreateDbContext();
+            db.Database.Migrate();
+            var shared = new Category { Name = "Shared" };
+            var workspace = new Workspace
+            {
+                Key = "WS",
+                Name = "Workspace",
+                Categories = [shared, new Category { Name = "Workspace only" }]
+            };
+            var insight = new Insight
+            {
+                Name = "Summary",
+                State = InsightState.Deleted,
+                Categories = [shared, new Category { Name = "Insight only" }]
+            };
+            db.Workspaces.Add(workspace);
+            db.Insights.Add(insight);
+            db.Categories.Add(new Category { Name = "Unused" });
+            db.SaveChanges();
+
+            // act
+            ModelHub.RemoveOrphanCategories();
+            var categories = db.Categories.AsNoTracking().OrderBy(x => x.Name).Select(x => x.Name).ToList();
+            var loaded = db.Insights.AsNoTracking().Include(x => x.Categories).Single();
+
+            // validation
+            Assert.Equal(["Insight only", "Shared", "Workspace only"], categories);
+            Assert.Equal(2, loaded.Categories.Count);
         }
     }
 }

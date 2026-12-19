@@ -72,6 +72,16 @@ namespace KleeneStar.Model.Configure
                         : JsonSerializer.Deserialize<List<Guid>>(v, (JsonSerializerOptions)null)
                 );
 
+            builder.Property(x => x.SharedEditWith)
+                .HasColumnName("SharedEditWith")
+                .HasConversion
+                (
+                    v => JsonSerializer.Serialize(v, (JsonSerializerOptions)null),
+                    v => string.IsNullOrEmpty(v)
+                        ? new List<Guid>()
+                        : JsonSerializer.Deserialize<List<Guid>>(v, (JsonSerializerOptions)null)
+                );
+
             builder.Property(x => x.Ordinal)
                 .HasColumnName("Ordinal");
 

@@ -2,6 +2,7 @@ using KleeneStar.Model.Converters;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using WebExpress.WebApp.WebAttribute;
 using WebExpress.WebApp.WebRestApi.WebExpress.WebApp.WebRestApi;
 using WebExpress.WebIndex.WebAttribute;
@@ -31,6 +32,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -78,9 +80,31 @@ namespace KleeneStar.Model.Entities
         public string Description { get; set; }
 
         /// <summary>
-        /// Gets or sets the current state of the insight.
+        /// Gets or sets the current state of the insight. It travels over REST as the state's id,
+        /// the key of the state selection's options.
         /// </summary>
+        [RestConverter<InsightStateConverter>]
         public InsightState State { get; set; }
+
+        /// <summary>
+        /// Gets or sets the identifier of the account that created the insight, or <c>null</c>
+        /// when nobody is known (an insight created before the creator was recorded, by the
+        /// system or by a removed account).
+        /// </summary>
+        /// <remarks>
+        /// The value is set by the insight endpoint when the insight is created or copied and is
+        /// never taken from a payload. It grants nothing: it only lists the insight among the
+        /// creator's own insights in the sidebar of the insight page.
+        /// </remarks>
+        [WqlIgnore]
+        public Guid? CreatorId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the account that created the insight.
+        /// </summary>
+        [JsonIgnore]
+        [IndexIgnore]
+        public Identity Creator { get; set; }
 
         /// <summary>
         /// Gets or sets the date and time when the entity was created.

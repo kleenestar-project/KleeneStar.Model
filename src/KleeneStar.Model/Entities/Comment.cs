@@ -24,6 +24,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -95,6 +96,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the object the comment is attached to.
         /// </summary>
+        [WqlIgnore]
         public Guid ObjectId { get; set; }
 
         /// <summary>
@@ -106,6 +108,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the identity that authored the comment.
         /// </summary>
+        [WqlIgnore]
         public Guid AuthorId { get; set; }
 
         /// <summary>
@@ -118,6 +121,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the unique identifier of the parent comment when this comment
         /// is a reply, or <c>null</c> for top-level comments.
         /// </summary>
+        [WqlIgnore]
         public Guid? ParentCommentId { get; set; }
 
         /// <summary>

@@ -23,6 +23,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -34,6 +35,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the account whose password the link sets.
         /// </summary>
+        [WqlIgnore]
         public Guid IdentityId { get; set; }
 
         /// <summary>
@@ -46,6 +48,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the identity that issued the link, or <see langword="null"/> when the
         /// system issued it.
         /// </summary>
+        [WqlIgnore]
         public Guid? IssuedById { get; set; }
 
         /// <summary>
@@ -53,6 +56,7 @@ namespace KleeneStar.Model.Entities
         /// </summary>
         [JsonIgnore]
         [AuditRedacted]
+        [WqlIgnore]
         public string TokenHash { get; set; }
 
         /// <summary>

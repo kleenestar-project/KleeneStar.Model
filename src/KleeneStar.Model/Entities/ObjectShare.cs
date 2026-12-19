@@ -18,6 +18,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -34,6 +35,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the shared object.
         /// </summary>
+        [WqlIgnore]
         public Guid ObjectId { get; set; }
 
         /// <summary>
@@ -45,6 +47,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the identity the object is shared with.
         /// </summary>
+        [WqlIgnore]
         public Guid IdentityId { get; set; }
 
         /// <summary>

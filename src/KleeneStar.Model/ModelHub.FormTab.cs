@@ -28,8 +28,13 @@ namespace KleeneStar.Model
         /// The version the caller saw when loading the form. The save fails with a
         /// <see cref="DbUpdateConcurrencyException"/> if the server has moved on.
         /// </param>
+        /// <param name="discardDraft">
+        /// Whether the save is the publication of the form's draft, which then ends inside the
+        /// same transaction, so there is never a moment in which neither the form nor the draft
+        /// carries the published structure.
+        /// </param>
         /// <returns>The new version number after the save.</returns>
-        public static int SaveFormStructure(Guid formId, FormStructureSnapshot snapshot, int expectedVersion)
+        public static int SaveFormStructure(Guid formId, FormStructureSnapshot snapshot, int expectedVersion, bool discardDraft = false)
         {
             ArgumentNullException.ThrowIfNull(snapshot);
 
@@ -75,6 +80,11 @@ namespace KleeneStar.Model
             form.Description = snapshot.FormDescription;
             form.Updated = DateTime.UtcNow;
             form.Version = expectedVersion + 1;
+
+            if (discardDraft)
+            {
+                db.FormDrafts.RemoveRange(db.FormDrafts.Where(d => d.FormId == formId));
+            }
 
             db.SaveChanges();
             tx.Commit();

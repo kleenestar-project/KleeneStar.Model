@@ -14,6 +14,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -56,6 +57,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the column that contains this widget.
         /// </summary>
+        [WqlIgnore]
         public Guid ColumnId { get; set; }
 
         /// <summary>

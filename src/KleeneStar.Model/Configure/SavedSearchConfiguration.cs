@@ -1,6 +1,9 @@
 using KleeneStar.Model.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using System;
+using System.Collections.Generic;
+using System.Text.Json;
 
 namespace KleeneStar.Model.Configure
 {
@@ -52,8 +55,31 @@ namespace KleeneStar.Model.Configure
                 .HasPrincipalKey(i => i.Id)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.Property(x => x.Starred)
-                .HasColumnName("Starred")
+            // the recipients are a list of ids rather than a join table, as on a hierarchy path:
+            // read as a whole when the sidebar lists what is shared, written as a whole by the
+            // dialog that edits them
+            builder.Property(x => x.SharedWith)
+                .HasColumnName("SharedWith")
+                .HasConversion
+                (
+                    v => JsonSerializer.Serialize(v, (JsonSerializerOptions)null),
+                    v => string.IsNullOrEmpty(v)
+                        ? new List<Guid>()
+                        : JsonSerializer.Deserialize<List<Guid>>(v, (JsonSerializerOptions)null)
+                );
+
+            builder.Property(x => x.SharedEditWith)
+                .HasColumnName("SharedEditWith")
+                .HasConversion
+                (
+                    v => JsonSerializer.Serialize(v, (JsonSerializerOptions)null),
+                    v => string.IsNullOrEmpty(v)
+                        ? new List<Guid>()
+                        : JsonSerializer.Deserialize<List<Guid>>(v, (JsonSerializerOptions)null)
+                );
+
+            builder.Property(x => x.Favorite)
+                .HasColumnName("Favorite")
                 .IsRequired();
 
             builder.Property(x => x.LastUsed)

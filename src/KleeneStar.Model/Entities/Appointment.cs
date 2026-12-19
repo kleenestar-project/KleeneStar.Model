@@ -30,6 +30,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -41,6 +42,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the appointment object the schedule belongs to.
         /// </summary>
+        [WqlIgnore]
         public Guid ObjectId { get; set; }
 
         /// <summary>
@@ -105,6 +107,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the identity organizing the appointment, or <see langword="null"/>.
         /// </summary>
+        [WqlIgnore]
         public Guid? OrganizerId { get; set; }
 
         /// <summary>

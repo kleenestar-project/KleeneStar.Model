@@ -77,6 +77,16 @@ namespace KleeneStar.Model
         public DbSet<FormElement> FormElements { get; set; }
 
         /// <summary>
+        /// Gets or sets the unpublished drafts of form structures.
+        /// </summary>
+        public DbSet<FormDraft> FormDrafts { get; set; }
+
+        /// <summary>
+        /// Gets or sets the unpublished drafts of workflows.
+        /// </summary>
+        public DbSet<WorkflowDraft> WorkflowDrafts { get; set; }
+
+        /// <summary>
         /// Gets or sets the collection of priorities.
         /// </summary>
         public DbSet<Priority> Priorities { get; set; }
@@ -115,6 +125,12 @@ namespace KleeneStar.Model
         /// Gets or sets the collection of Scrum sprints.
         /// </summary>
         public DbSet<Sprint> Sprints { get; set; }
+
+        /// <summary>
+        /// Gets or sets the collection of Scrum planning rows (the sprint and rank of an
+        /// object).
+        /// </summary>
+        public DbSet<ObjectPlanning> ObjectPlannings { get; set; }
 
         /// <summary>
         /// Gets or sets the collection of field values associated with objects.
@@ -367,7 +383,7 @@ namespace KleeneStar.Model
         public DbSet<WorkspaceBookmark> WorkspaceBookmarks { get; set; }
 
         /// <summary>
-        /// Gets or sets the per-identity insight bookmarks (the stars of the insights menu).
+        /// Gets or sets the per-identity insight bookmarks (the favorite toggles of the insights menu).
         /// </summary>
         public DbSet<InsightBookmark> InsightBookmarks { get; set; }
 

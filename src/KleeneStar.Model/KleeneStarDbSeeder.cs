@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using KleeneStar.Model.Settings;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace KleeneStar.Model
@@ -22,10 +23,14 @@ namespace KleeneStar.Model
         /// <param name="db">
         /// The database context used for performing the seeding operation. Cannot be null.
         /// </param>
+        /// <param name="administrator">
+        /// The settings of the administrator account a fresh database is created with, or
+        /// <see langword="null"/> for the built-in choices.
+        /// </param>
         /// <returns>
         /// A task representing the asynchronous seeding process.
         /// </returns>
-        public static async Task SeedAsync(KleeneStarDbContext db)
+        public static async Task SeedAsync(KleeneStarDbContext db, AdministratorSettings administrator = null)
         {
             if (!db.Maintenances.Any())
             {
@@ -52,7 +57,7 @@ namespace KleeneStar.Model
 
             if (!db.Identities.Any())
             {
-                SeedAdministrator(db);
+                SeedAdministrator(db, administrator ?? new AdministratorSettings());
                 await db.SaveChangesAsync();
             }
 

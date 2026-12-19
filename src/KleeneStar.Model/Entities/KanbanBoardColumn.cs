@@ -19,6 +19,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -51,6 +52,7 @@ namespace KleeneStar.Model.Entities
         /// category is already represented on the board) and therefore never receives a
         /// card automatically.
         /// </summary>
+        [WqlIgnore]
         public Guid? CategoryId { get; set; }
 
         /// <summary>
@@ -77,6 +79,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the board that contains this column.
         /// </summary>
+        [WqlIgnore]
         public Guid BoardId { get; set; }
 
         /// <summary>

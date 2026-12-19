@@ -24,6 +24,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -40,12 +41,14 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the template the structure was created from, or <c>null</c>.
         /// </summary>
+        [WqlIgnore]
         public Guid? TemplateId { get; set; }
 
         /// <summary>
         /// Gets or sets the object the creation answers with - the one the caller asked for, the
         /// root of a structure - once it exists.
         /// </summary>
+        [WqlIgnore]
         public Guid? RootObjectId { get; set; }
 
         /// <summary>
@@ -57,11 +60,13 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the objects written so far, a comma-separated list of ids in the order
         /// they were written.
         /// </summary>
+        [WqlIgnore]
         public string ObjectIds { get; set; }
 
         /// <summary>
         /// Gets or sets the relations written so far, a comma-separated list of ids.
         /// </summary>
+        [WqlIgnore]
         public string RelationIds { get; set; }
 
         /// <summary>
@@ -72,6 +77,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the identity on whose behalf the objects were created, or <c>null</c>.
         /// </summary>
+        [WqlIgnore]
         public Guid? IdentityId { get; set; }
 
         /// <summary>

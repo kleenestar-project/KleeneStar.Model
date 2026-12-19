@@ -31,6 +31,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -42,6 +43,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the workspace the webhook belongs to.
         /// </summary>
+        [WqlIgnore]
         public Guid WorkspaceId { get; set; }
 
         /// <summary>
@@ -70,6 +72,7 @@ namespace KleeneStar.Model.Entities
         /// </summary>
         [JsonIgnore]
         [AuditRedacted]
+        [WqlIgnore]
         public string Secret { get; set; }
 
         /// <summary>

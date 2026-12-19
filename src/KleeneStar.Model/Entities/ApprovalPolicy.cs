@@ -27,6 +27,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -38,11 +39,13 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the workspace the policy belongs to.
         /// </summary>
+        [WqlIgnore]
         public Guid WorkspaceId { get; set; }
 
         /// <summary>
         /// Gets or sets the class whose objects the policy approves.
         /// </summary>
+        [WqlIgnore]
         public Guid ClassId { get; set; }
 
         /// <summary>
@@ -75,21 +78,25 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the state whose reaching requests an approval, or <c>null</c> when it is
         /// requested by hand or by a rule only.
         /// </summary>
+        [WqlIgnore]
         public Guid? RequestStatusId { get; set; }
 
         /// <summary>
         /// Gets or sets the state an approved object is moved to, or <c>null</c>.
         /// </summary>
+        [WqlIgnore]
         public Guid? ApprovedStatusId { get; set; }
 
         /// <summary>
         /// Gets or sets the state a rejected object is moved to, or <c>null</c>.
         /// </summary>
+        [WqlIgnore]
         public Guid? RejectedStatusId { get; set; }
 
         /// <summary>
         /// Gets or sets who created the policy.
         /// </summary>
+        [WqlIgnore]
         public Guid? CreatedById { get; set; }
 
         /// <summary>

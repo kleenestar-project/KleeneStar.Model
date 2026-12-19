@@ -19,6 +19,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -30,11 +31,13 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the owning tab identifier, or an empty identifier for the legacy board.
         /// </summary>
+        [WqlIgnore]
         public Guid ViewId { get; set; }
 
         /// <summary>
         /// Gets or sets the workspace the board belongs to.
         /// </summary>
+        [WqlIgnore]
         public Guid WorkspaceId { get; set; }
 
         /// <summary>

@@ -28,6 +28,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -39,6 +40,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the identity the notification is addressed to.
         /// </summary>
+        [WqlIgnore]
         public Guid OwnerId { get; set; }
 
         /// <summary>
@@ -51,6 +53,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the identity that caused the event, or <see langword="null"/> when it
         /// was not caused by a person — a scheduled job, an SLA that ran out, an import.
         /// </summary>
+        [WqlIgnore]
         public Guid? ActorId { get; set; }
 
         /// <summary>

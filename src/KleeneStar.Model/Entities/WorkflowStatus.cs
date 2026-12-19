@@ -1,4 +1,5 @@
 using System;
+using WebExpress.WebIndex.WebAttribute;
 
 namespace KleeneStar.Model.Entities
 {
@@ -16,6 +17,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the workflow the status takes part in.
         /// </summary>
+        [WqlIgnore]
         public Guid WorkflowId { get; set; }
 
         /// <summary>
@@ -26,6 +28,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the participating status.
         /// </summary>
+        [WqlIgnore]
         public Guid StatusId { get; set; }
 
         /// <summary>

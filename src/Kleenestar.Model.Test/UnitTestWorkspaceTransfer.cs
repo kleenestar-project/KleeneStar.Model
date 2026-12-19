@@ -33,6 +33,7 @@ namespace KleeneStar.Model.Test
         private readonly Guid _childId = Guid.NewGuid();
         private readonly Guid _foreignId = Guid.NewGuid();
         private readonly Guid _commentId = Guid.NewGuid();
+        private readonly Guid _sprintId = Guid.NewGuid();
 
         /// <summary>
         /// Creates the folder of the databases.
@@ -189,6 +190,13 @@ namespace KleeneStar.Model.Test
                 var relation = db.ObjectRelations.Single();
                 Assert.Equal(_childId, relation.TargetObjectId);
                 Assert.Single(db.ObjectRelationTypes);
+
+                // the planning goes along with its sprint, the one of the other workspace does not
+                var planning = Assert.Single(db.ObjectPlannings);
+                Assert.Equal(_childId, planning.ObjectId);
+                Assert.Equal(_sprintId, planning.SprintId);
+                Assert.Equal(2, planning.Rank);
+                Assert.Equal(_sprintId, db.Sprints.Single().Id);
 
                 // per-user and installation data stays behind
                 Assert.Empty(db.ObjectWatchers);
@@ -511,6 +519,9 @@ namespace KleeneStar.Model.Test
             db.ObjectRelations.Add(new ObjectRelation(Guid.NewGuid()) { SourceObjectId = _parentId, TargetObjectId = _childId, TypeKey = "blocks", Created = now, Updated = now });
             db.ObjectRelations.Add(new ObjectRelation(Guid.NewGuid()) { SourceObjectId = _parentId, TargetObjectId = _foreignId, TypeKey = "blocks", Created = now, Updated = now });
             db.ObjectWatchers.Add(new ObjectWatcher { Id = Guid.NewGuid(), ObjectId = _parentId, IdentityId = _aliceId, Created = now });
+            db.Sprints.Add(new Sprint { Id = _sprintId, Name = "Sprint 1", WorkspaceId = _workspaceId, Created = now, Updated = now });
+            db.ObjectPlannings.Add(new ObjectPlanning { ObjectId = _childId, SprintId = _sprintId, Rank = 2 });
+            db.ObjectPlannings.Add(new ObjectPlanning { ObjectId = _foreignId, Rank = 1 });
             db.PermissionAssignments.Add(new PermissionAssignment(Guid.NewGuid()) { Scope = "workspace", ScopeId = _workspaceId.ToString(), GroupId = _groupId, Policy = "edit", Created = now });
             db.SaveChanges();
         }

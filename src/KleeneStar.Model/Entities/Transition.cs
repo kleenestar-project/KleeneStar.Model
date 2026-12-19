@@ -15,12 +15,14 @@ namespace KleeneStar.Model.Entities
         /// defined locally. A copy is kept in step by the blueprint synchronization and is not
         /// changed locally.
         /// </summary>
+        [WqlIgnore]
         public Guid? BlueprintSourceId { get; set; }
 
         /// <summary>
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -75,6 +77,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the workflow associated with this workflow transition.
         /// </summary>
+        [WqlIgnore]
         public Guid WorkflowId { get; set; }
 
         /// <summary>
@@ -85,6 +88,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the source associated with this instance.
         /// </summary>
+        [WqlIgnore]
         public Guid SourceId { get; set; }
 
         /// <summary>
@@ -95,6 +99,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the target entity.
         /// </summary>
+        [WqlIgnore]
         public Guid TargetId { get; set; }
 
         /// <summary>
@@ -150,6 +155,7 @@ namespace KleeneStar.Model.Entities
         /// and modelling it twice would mean two form designers, two renderers and two ways for
         /// a field to end up on a page.
         /// </remarks>
+        [WqlIgnore]
         public Guid? ScreenFormId { get; set; }
 
         /// <summary>

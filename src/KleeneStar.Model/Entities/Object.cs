@@ -16,6 +16,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -73,6 +74,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the workspace associated with this object.
         /// </summary>
+        [WqlIgnore]
         public Guid WorkspaceId { get; set; }
 
         /// <summary>
@@ -83,6 +85,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the class associated with this instance.
         /// </summary>
+        [WqlIgnore]
         public Guid ClassId { get; set; }
 
         /// <summary>
@@ -100,6 +103,7 @@ namespace KleeneStar.Model.Entities
         /// for its level through one of the level's groups. The rule is enforced centrally by
         /// the object manager, so every list, overview and detail view obeys it.
         /// </remarks>
+        [WqlIgnore]
         public Guid? SecurityLevelId { get; set; }
 
         /// <summary>
@@ -126,6 +130,7 @@ namespace KleeneStar.Model.Entities
         /// expresses a containment relationship inside the same workspace (e.g. an
         /// "Epic" object owning child "Story" objects).
         /// </summary>
+        [WqlIgnore]
         public Guid? ParentId { get; set; }
 
         /// <summary>
@@ -137,6 +142,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the unique identifier of the identity that created the object,
         /// if known.
         /// </summary>
+        [WqlIgnore]
         public Guid? CreatorId { get; set; }
 
         /// <summary>
@@ -148,6 +154,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the unique identifier of the identity the object is currently
         /// assigned to, or <c>null</c> when the object is unassigned.
         /// </summary>
+        [WqlIgnore]
         public Guid? AssigneeId { get; set; }
 
         /// <summary>
@@ -156,33 +163,10 @@ namespace KleeneStar.Model.Entities
         public Identity Assignee { get; set; }
 
         /// <summary>
-        /// Gets or sets the unique identifier of the sprint the object is committed to,
-        /// or <c>null</c> when the object sits in the product backlog of its workspace.
-        /// </summary>
-        public Guid? SprintId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the sprint the object is committed to.
-        /// </summary>
-        public Sprint Sprint { get; set; }
-
-        /// <summary>
-        /// Gets or sets the 1-based ordering rank of the object within its sprint, or —
-        /// when <see cref="SprintId"/> is <c>null</c> — within the product backlog of its
-        /// workspace. Zero means the object has not been ranked yet.
-        /// </summary>
-        public int SprintRank { get; set; }
-
-        /// <summary>
-        /// Gets or sets the story-point estimate of the object, or <c>null</c> when the
-        /// object has not been estimated.
-        /// </summary>
-        public int? StoryPoints { get; set; }
-
-        /// <summary>
         /// Gets or sets the unique identifier of the identity that last updated the
         /// object, or <c>null</c> when the updater is unknown.
         /// </summary>
+        [WqlIgnore]
         public Guid? UpdaterId { get; set; }
 
         /// <summary>

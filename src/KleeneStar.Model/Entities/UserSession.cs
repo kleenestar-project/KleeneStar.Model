@@ -21,6 +21,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -32,6 +33,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the identity that owns this setting.
         /// </summary>
+        [WqlIgnore]
         public Guid OwnerId { get; set; }
 
         /// <summary>

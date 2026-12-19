@@ -19,6 +19,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -34,12 +35,14 @@ namespace KleeneStar.Model.Entities
         /// Always set, regardless of nesting depth, to allow loading the entire structure
         /// of a tab in a single query.
         /// </remarks>
+        [WqlIgnore]
         public Guid FormTabId { get; set; }
 
         /// <summary>
         /// Gets or sets the unique identifier of the parent group element, if any.
         /// <c>null</c> indicates a top-level element directly under the tab.
         /// </summary>
+        [WqlIgnore]
         public Guid? ParentElementId { get; set; }
 
         /// <summary>

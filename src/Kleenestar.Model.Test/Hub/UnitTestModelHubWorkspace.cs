@@ -299,6 +299,39 @@ namespace Kleenestar.Model.Test.Hub
         }
 
         /// <summary>
+        /// Verifies that the Abstract property can be persisted and retrieved.
+        /// </summary>
+        [Fact]
+        public void PersistAbstractProperty()
+        {
+            // arrange
+            ModelHub.DatabaseSettings = new KleeneStar.Model.Settings.DatabaseSettings()
+            {
+                ConnectionString = "PersistAbstractProperty",
+                Assembly = "KleeneStar.Model.Test"
+            };
+
+            using (var db = ModelHub.CreateDbContext())
+            {
+                db.Workspaces.Add(new Workspace
+                {
+                    Id = Guid.NewGuid(),
+                    Name = "Abstract WS",
+                    Key = "BASE",
+                    Abstract = true
+                });
+                db.SaveChanges();
+            }
+
+            // act
+            var result = ModelHub.GetWorkspaces(new Query<Workspace>()).ToList();
+
+            // validation
+            Assert.Single(result);
+            Assert.True(result[0].Abstract);
+        }
+
+        /// <summary>
         /// Verifies that the AccessModifier property can be persisted and retrieved.
         /// </summary>
         [Theory]

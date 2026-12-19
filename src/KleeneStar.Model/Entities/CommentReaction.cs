@@ -16,6 +16,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -38,6 +39,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the comment the reaction is attached to.
         /// </summary>
+        [WqlIgnore]
         public Guid CommentId { get; set; }
 
         /// <summary>
@@ -49,6 +51,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the identity that authored the reaction.
         /// </summary>
+        [WqlIgnore]
         public Guid AuthorId { get; set; }
 
         /// <summary>

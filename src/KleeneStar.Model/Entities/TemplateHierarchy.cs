@@ -26,6 +26,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -64,6 +65,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the workspace the hierarchy belongs to.
         /// </summary>
+        [WqlIgnore]
         public Guid WorkspaceId { get; set; }
 
         /// <summary>
@@ -75,6 +77,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the template the root object of the hierarchy is created from.
         /// </summary>
+        [WqlIgnore]
         public Guid RootTemplateId { get; set; }
 
         /// <summary>
@@ -87,6 +90,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the class the root object is created in, or <c>null</c> for the class the
         /// root template is bound to.
         /// </summary>
+        [WqlIgnore]
         public Guid? RootClassId { get; set; }
 
         /// <summary>

@@ -25,6 +25,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -36,11 +37,13 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the object the path describes (unique; deleted with it).
         /// </summary>
+        [WqlIgnore]
         public Guid ObjectId { get; set; }
 
         /// <summary>
         /// Gets or sets the workspace of the object.
         /// </summary>
+        [WqlIgnore]
         public Guid WorkspaceId { get; set; }
 
         /// <summary>
@@ -56,7 +59,7 @@ namespace KleeneStar.Model.Entities
     }
 
     /// <summary>
-    /// A recursive operation on a subtree - archive, restore, delete, dissolve, clone - run object
+    /// A recursive operation on a subtree - archive, restore, delete, dissolve, copy - run object
     /// by object through the object manager, resumable and reported (the pattern of
     /// <see cref="ObjectCreation"/>).
     /// </summary>
@@ -81,12 +84,12 @@ namespace KleeneStar.Model.Entities
 
         /// <summary>
         /// Gets or sets the kind: <c>archive</c>, <c>restore</c>, <c>delete</c>, <c>dissolve</c>,
-        /// <c>clone</c> (<see cref="ObjectOperationKinds"/>).
+        /// <c>copy</c> (<see cref="ObjectOperationKinds"/>).
         /// </summary>
         public string Kind { get; set; }
 
         /// <summary>
-        /// Gets or sets the option of the kind (clone: <c>root</c> or
+        /// Gets or sets the option of the kind (copy: <c>root</c> or
         /// <c>contents</c>).
         /// </summary>
         public string Mode { get; set; }
@@ -94,22 +97,26 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the object the operation starts from.
         /// </summary>
+        [WqlIgnore]
         public Guid RootId { get; set; }
 
         /// <summary>
         /// Gets or sets the workspace of the root.
         /// </summary>
+        [WqlIgnore]
         public Guid WorkspaceId { get; set; }
 
         /// <summary>
         /// Gets or sets a run this one refers to (a restore: the archive run it undoes) or an
-        /// object it produced (a clone: the new root).
+        /// object it produced (a copy: the new root).
         /// </summary>
+        [WqlIgnore]
         public Guid? ReferenceId { get; set; }
 
         /// <summary>
         /// Gets or sets the workspace a transfer moves into, or <c>null</c> for every other kind.
         /// </summary>
+        [WqlIgnore]
         public Guid? TargetWorkspaceId { get; set; }
 
         /// <summary>
@@ -142,6 +149,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the identity on whose behalf the run acts.
         /// </summary>
+        [WqlIgnore]
         public Guid? IdentityId { get; set; }
 
         /// <summary>
@@ -181,11 +189,13 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the run (deleted with it).
         /// </summary>
+        [WqlIgnore]
         public Guid OperationId { get; set; }
 
         /// <summary>
         /// Gets or sets the object - no foreign key: a delete run outlives what it deleted.
         /// </summary>
+        [WqlIgnore]
         public Guid ObjectId { get; set; }
 
         /// <summary>
@@ -199,9 +209,10 @@ namespace KleeneStar.Model.Entities
         public bool Done { get; set; }
 
         /// <summary>
-        /// Gets or sets the object the item produced (a clone: the copy), so a resumed run maps
+        /// Gets or sets the object the item produced (a copy: the copy), so a resumed run maps
         /// the children of an item onto the copy made before the interruption.
         /// </summary>
+        [WqlIgnore]
         public Guid? ResultId { get; set; }
     }
 
@@ -240,11 +251,30 @@ namespace KleeneStar.Model.Entities
         /// <summary>Move the direct children to the parent, then delete the object.</summary>
         public const string Dissolve = "dissolve";
 
-        /// <summary>Clone the object alone or with its contents.</summary>
-        public const string Clone = "clone";
+        /// <summary>Copy the object alone or with its contents.</summary>
+        public const string Copy = "copy";
 
         /// <summary>Move an object (with its subtree) into another workspace.</summary>
         public const string Transfer = "transfer";
+
+        /// <summary>
+        /// The former name of <see cref="Copy"/>: runs stored before the rename still carry it,
+        /// and a caller may still ask for it.
+        /// </summary>
+        private const string FormerCopy = "clone";
+
+        /// <summary>
+        /// Returns a kind in its current spelling: trimmed, in lower case, the former name of a
+        /// copy as <see cref="Copy"/>.
+        /// </summary>
+        /// <param name="kind">The kind as stored or requested.</param>
+        /// <returns>The kind, or null for none.</returns>
+        public static string Normalize(string kind)
+        {
+            var normalized = kind?.Trim().ToLowerInvariant();
+
+            return normalized == FormerCopy ? Copy : normalized;
+        }
     }
 
     /// <summary>
@@ -273,6 +303,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the object the key now leads to (deleted with it).
         /// </summary>
+        [WqlIgnore]
         public Guid ObjectId { get; set; }
 
         /// <summary>

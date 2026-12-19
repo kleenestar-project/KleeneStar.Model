@@ -177,6 +177,19 @@ namespace Kleenestar.Model.Test.Entity
         }
 
         /// <summary>
+        /// Verifies that a new workspace is concrete, not abstract.
+        /// </summary>
+        [Fact]
+        public void DefaultAbstractIsFalse()
+        {
+            // act
+            var workspace = new Workspace();
+
+            // validation
+            Assert.False(workspace.Abstract);
+        }
+
+        /// <summary>
         /// Verifies that the default value of AccessModifier is Private.
         /// </summary>
         [Fact]

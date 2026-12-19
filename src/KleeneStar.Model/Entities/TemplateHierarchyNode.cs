@@ -24,6 +24,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -35,6 +36,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the hierarchy the node belongs to.
         /// </summary>
+        [WqlIgnore]
         public Guid HierarchyId { get; set; }
 
         /// <summary>
@@ -46,11 +48,13 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the parent node, or <c>null</c> for a node below the root.
         /// </summary>
+        [WqlIgnore]
         public Guid? ParentNodeId { get; set; }
 
         /// <summary>
         /// Gets or sets the referenced template.
         /// </summary>
+        [WqlIgnore]
         public Guid TemplateId { get; set; }
 
         /// <summary>
@@ -67,6 +71,7 @@ namespace KleeneStar.Model.Entities
         /// A template serving several classes needs this choice. A class the referenced template
         /// no longer serves counts as no choice, so the node falls back to the bound class.
         /// </remarks>
+        [WqlIgnore]
         public Guid? ClassId { get; set; }
 
         /// <summary>
@@ -85,6 +90,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the identity the object of the node is assigned to, or <c>null</c>.
         /// </summary>
+        [WqlIgnore]
         public Guid? AssigneeId { get; set; }
 
         /// <summary>

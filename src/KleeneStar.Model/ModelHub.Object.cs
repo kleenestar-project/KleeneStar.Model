@@ -117,6 +117,52 @@ namespace KleeneStar.Model
         }
 
         /// <summary>
+        /// Returns the ids of the objects that satisfy the supplied query, without loading the
+        /// objects.
+        /// </summary>
+        /// <param name="query">The query criteria. Paging must be left off.</param>
+        /// <returns>The ids.</returns>
+        public static IReadOnlyList<System.Guid> GetObjectIds(IQuery<Object> query)
+        {
+            using var db = CreateDbContext();
+
+            return [.. query.Apply(db.Objects.AsNoTracking()).Select(x => x.Id)];
+        }
+
+        /// <summary>
+        /// Returns the distinct parent ids of the objects that satisfy the supplied query,
+        /// without loading the objects; objects without a parent contribute nothing.
+        /// </summary>
+        /// <param name="query">The query criteria. Paging must be left off.</param>
+        /// <returns>The distinct parent ids.</returns>
+        public static IReadOnlyList<System.Guid> GetObjectParentIds(IQuery<Object> query)
+        {
+            using var db = CreateDbContext();
+
+            return [.. query.Apply(db.Objects.AsNoTracking())
+                .Where(x => x.ParentId != null)
+                .Select(x => x.ParentId.Value)
+                .Distinct()];
+        }
+
+        /// <summary>
+        /// Counts the objects that satisfy the supplied query per parent, without loading the
+        /// objects; objects without a parent are not counted.
+        /// </summary>
+        /// <param name="query">The query criteria. Paging must be left off.</param>
+        /// <returns>The number of matching objects by parent id.</returns>
+        public static IReadOnlyDictionary<System.Guid, int> CountObjectsByParent(IQuery<Object> query)
+        {
+            using var db = CreateDbContext();
+
+            return query.Apply(db.Objects.AsNoTracking())
+                .Where(x => x.ParentId != null)
+                .GroupBy(x => x.ParentId.Value)
+                .Select(x => new { Parent = x.Key, Count = x.Count() })
+                .ToDictionary(x => x.Parent, x => x.Count);
+        }
+
+        /// <summary>
         /// Returns the parent link of every object of the installation - id, parent, workspace
         /// and last change - and nothing else.
         /// </summary>

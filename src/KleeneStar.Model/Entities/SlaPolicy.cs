@@ -24,6 +24,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -58,6 +59,7 @@ namespace KleeneStar.Model.Entities
         /// that controls when the policy clock runs. When <c>null</c> the policy runs against
         /// the class default calendar.
         /// </summary>
+        [WqlIgnore]
         public Guid? CalendarId { get; set; }
 
         /// <summary>
@@ -95,6 +97,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the class the policy is bound to.
         /// </summary>
+        [WqlIgnore]
         public Guid ClassId { get; set; }
 
         /// <summary>
@@ -106,6 +109,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the identity that owns the policy.
         /// </summary>
+        [WqlIgnore]
         public Guid? OwnerId { get; set; }
 
         /// <summary>

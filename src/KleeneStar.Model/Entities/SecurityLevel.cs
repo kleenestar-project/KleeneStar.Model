@@ -30,6 +30,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -79,6 +80,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the class this security level belongs to.
         /// </summary>
+        [WqlIgnore]
         public Guid ClassId { get; set; }
 
         /// <summary>
@@ -91,6 +93,7 @@ namespace KleeneStar.Model.Entities
         /// An empty list closes the level: no identity is cleared for it.
         /// </summary>
         [RestConverter<GuidListConverter>]
+        [WqlIgnore]
         public List<Guid> PermittedGroupIds { get; set; } = [];
 
         /// <summary>

@@ -36,6 +36,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -47,6 +48,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the object this commit belongs to.
         /// </summary>
+        [WqlIgnore]
         public Guid ObjectId { get; set; }
 
         /// <summary>
@@ -59,6 +61,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the unique identifier of the predecessor commit, or <c>null</c> for the
         /// genesis commit of the chain.
         /// </summary>
+        [WqlIgnore]
         public Guid? ParentId { get; set; }
 
         /// <summary>
@@ -77,6 +80,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the unique identifier of the identity that initiated the change, or
         /// <c>null</c> when the change was made by the system.
         /// </summary>
+        [WqlIgnore]
         public Guid? CreatedById { get; set; }
 
         /// <summary>

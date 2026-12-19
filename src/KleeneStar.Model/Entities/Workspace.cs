@@ -21,6 +21,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -79,6 +80,7 @@ namespace KleeneStar.Model.Entities
         /// The selection submits the empty guid for <i>None</i>; the converter stores null for it.
         /// </remarks>
         [RestConverter<OptionalReferenceConverter>]
+        [WqlIgnore]
         public Guid? InheritedId { get; set; }
 
         /// <summary>
@@ -99,6 +101,7 @@ namespace KleeneStar.Model.Entities
         /// the id is not a foreign key with a cascade, because a home page is a piece of
         /// presentation and deleting a document must not be blocked by it.
         /// </remarks>
+        [WqlIgnore]
         public Guid? HomeId { get; set; }
 
         /// <summary>
@@ -106,6 +109,67 @@ namespace KleeneStar.Model.Entities
         /// and cannot be inherited or structurally modified.
         /// </summary>
         public bool Sealed { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the workspace is abstract: a base that
+        /// workspaces of the same kind inherit their classes from, holding no objects of its own.
+        /// </summary>
+        /// <remarks>
+        /// Only the documents the workspace sets itself up with (its home page and the opening
+        /// post of its template) are written into it. An abstract workspace cannot be sealed,
+        /// because a base nobody may inherit from has no purpose.
+        /// </remarks>
+        public bool Abstract { get; set; }
+
+        /// <summary>
+        /// Gets or sets the identifier of the account this workspace is the personal workspace
+        /// of, or <c>null</c> for a shared workspace.
+        /// </summary>
+        /// <remarks>
+        /// An account has at most one personal workspace. Its owner administers it without a
+        /// grant (<c>PermissionManager</c>), and a removed account leaves it behind as an
+        /// ordinary workspace. The value is set when the personal workspace is created and is
+        /// never taken from a payload: the workspace endpoint detaches it, so nobody can claim
+        /// a workspace or hand one to somebody else.
+        /// </remarks>
+        [WqlIgnore]
+        public Guid? OwnerId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the account this workspace is the personal workspace of.
+        /// </summary>
+        [JsonIgnore]
+        [IndexIgnore]
+        public Identity Owner { get; set; }
+
+        /// <summary>
+        /// Gets a value indicating whether this is the personal workspace of an account.
+        /// </summary>
+        [NotMapped]
+        [IndexIgnore]
+        public bool Personal => OwnerId.HasValue;
+
+        /// <summary>
+        /// Gets or sets the identifier of the account that created the workspace, or null when
+        /// nobody is recorded (created by the system, before the column existed, or by a
+        /// removed account).
+        /// </summary>
+        /// <remarks>
+        /// The creator owns the workspace: like the owner of a personal workspace, they
+        /// administer it and everything in it without a grant (<c>PermissionManager</c>), and
+        /// the permission dialogs show them as a locked row. Unlike <see cref="OwnerId"/> it
+        /// does not make the workspace personal. Set by the workspace endpoint on create and
+        /// copy, never taken from a payload.
+        /// </remarks>
+        [WqlIgnore]
+        public Guid? CreatorId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the account that created the workspace.
+        /// </summary>
+        [JsonIgnore]
+        [IndexIgnore]
+        public Identity Creator { get; set; }
 
         /// <summary>
         /// Gets or sets the access modifier controlling the visibility and accessibility of this workspace.
@@ -130,6 +194,7 @@ namespace KleeneStar.Model.Entities
         [NotMapped]
         [IndexIgnore]
         [RestConverter<GuidListConverter>]
+        [WqlIgnore]
         public List<Guid> TenantIds => Tenants?.Select(x => x.Id).ToList() ?? [];
 
         /// <summary>

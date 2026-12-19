@@ -26,6 +26,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -37,6 +38,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the poll object the row belongs to.
         /// </summary>
+        [WqlIgnore]
         public Guid ObjectId { get; set; }
 
         /// <summary>
@@ -82,12 +84,14 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets who closed the poll, or <see langword="null"/> for the system (the
         /// deadline ran out) or a poll that runs.
         /// </summary>
+        [WqlIgnore]
         public Guid? ClosedById { get; set; }
 
         /// <summary>
         /// Gets or sets the option the poll settled on - the date fixed or the decision taken -
         /// or <see langword="null"/>.
         /// </summary>
+        [WqlIgnore]
         public Guid? ChosenOptionId { get; set; }
 
         /// <summary>

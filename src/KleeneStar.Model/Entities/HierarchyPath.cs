@@ -37,6 +37,7 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -70,6 +71,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the identifier of the identity that created the path.
         /// </summary>
+        [WqlIgnore]
         public Guid OwnerId { get; set; }
 
         /// <summary>
@@ -80,12 +82,21 @@ namespace KleeneStar.Model.Entities
         public Identity Owner { get; set; }
 
         /// <summary>
-        /// Gets or sets the accounts and groups the path is shared with, by id. Their members are
-        /// offered the path in the chip; the built-in group of signed-in accounts offers it to
-        /// everyone. Empty keeps the path to its owner. Only the owner changes or deletes it.
+        /// Gets or sets the accounts and groups the path is shared with for viewing, by id. Their
+        /// members are offered the path in the chip; the built-in group of signed-in accounts
+        /// offers it to everyone. Empty keeps the path to its owner and its editors.
         /// </summary>
         [RestConverter<GuidListConverter>]
         public List<Guid> SharedWith { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the accounts and groups the path is shared with for editing, by id. They
+        /// may change its name and levels, and - since editing includes viewing - are offered it
+        /// in the chip as well. Only the owner deletes the path, orders it and changes either
+        /// share list.
+        /// </summary>
+        [RestConverter<GuidListConverter>]
+        public List<Guid> SharedEditWith { get; set; } = [];
 
         /// <summary>
         /// Gets or sets the position of the path among the stored paths of the same view. Lower

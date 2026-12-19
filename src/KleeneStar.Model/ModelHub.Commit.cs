@@ -114,6 +114,45 @@ namespace KleeneStar.Model
         }
 
         /// <summary>
+        /// Returns the revision number of the head of an object's chain, without reading the
+        /// commit itself.
+        /// </summary>
+        /// <param name="objectId">The id of the owning object.</param>
+        /// <returns>The number of the newest commit, or 0 when the object has no history yet.</returns>
+        public static int GetHeadNumber(Guid objectId)
+        {
+            using var db = CreateDbContext();
+
+            return db.Commits
+                .Where(x => x.ObjectId == objectId)
+                .Max(x => (int?)x.Number) ?? 0;
+        }
+
+        /// <summary>
+        /// Returns the commits of an object written after a revision, oldest first, without
+        /// their changes: the reader wants to know who changed the object, not what.
+        /// </summary>
+        /// <param name="objectId">The id of the owning object.</param>
+        /// <param name="number">The revision the reader already knows; only newer ones are returned.</param>
+        /// <param name="limit">The most commits to return, the newest ones.</param>
+        /// <returns>The newer commits, oldest first.</returns>
+        public static IReadOnlyList<Commit> GetCommitsAfter(Guid objectId, int number, int limit)
+        {
+            using var db = CreateDbContext();
+
+            var newest = db.Commits
+                .AsNoTracking()
+                .Where(x => x.ObjectId == objectId && x.Number > number)
+                .OrderByDescending(x => x.Number)
+                .Take(Math.Max(limit, 0))
+                .ToList();
+
+            newest.Reverse();
+
+            return newest;
+        }
+
+        /// <summary>
         /// Returns the number of commits recorded for an object.
         /// </summary>
         /// <param name="objectId">The id of the owning object.</param>

@@ -17,12 +17,14 @@ namespace KleeneStar.Model.Entities
         /// defined locally. A copy is kept in step by the blueprint synchronization and is not
         /// changed locally.
         /// </summary>
+        [WqlIgnore]
         public Guid? BlueprintSourceId { get; set; }
 
         /// <summary>
         /// Gets or sets the database id.
         /// </summary>
         [IndexIgnore]
+        [WqlIgnore]
         [Key]
         public int RawId { get; set; }
 
@@ -71,6 +73,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the unique identifier of the class associated with this priority.
         /// </summary>
+        [WqlIgnore]
         public Guid ClassId { get; set; }
 
         /// <summary>

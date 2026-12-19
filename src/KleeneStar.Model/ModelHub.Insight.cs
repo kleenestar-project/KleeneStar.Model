@@ -35,6 +35,18 @@ namespace KleeneStar.Model
         }
 
         /// <summary>
+        /// Reads the metadata and categories of the matching insights without loading dashboard columns or widgets.
+        /// </summary>
+        /// <param name="query">The query that restricts the insights to display.</param>
+        /// <returns>The matching insights for display in navigation.</returns>
+        public static IReadOnlyList<Insight> GetInsightSummaries(IQuery<Insight> query)
+        {
+            using var db = CreateDbContext();
+
+            return [.. query.Apply(db.Insights.AsNoTracking().Include(x => x.Categories))];
+        }
+
+        /// <summary>
         /// Returns a queryable collection of insights from the database, optionally filtered 
         /// by one or more predicate expressions.
         /// </summary>

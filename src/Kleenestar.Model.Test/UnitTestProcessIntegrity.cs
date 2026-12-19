@@ -54,7 +54,7 @@ namespace KleeneStar.Model.Test
         }
 
         /// <summary>
-        /// The approvals and decisions of an object go with it.
+        /// The approvals, decisions and planning of an object go with it.
         /// </summary>
         [Fact]
         public void ObjectDeletion_TakesItsRecordsAlong()
@@ -65,6 +65,7 @@ namespace KleeneStar.Model.Test
             {
                 db.Approvals.Add(new Approval { Id = approvalId, ObjectId = _objectId, PolicyId = Guid.NewGuid(), Steps = "[]", Requested = DateTime.UtcNow, StepStarted = DateTime.UtcNow, Version = Guid.NewGuid() });
                 db.ApprovalDecisions.Add(new ApprovalDecision { Id = Guid.NewGuid(), ApprovalId = approvalId, IdentityId = Guid.NewGuid(), Decided = DateTime.UtcNow });
+                db.ObjectPlannings.Add(new ObjectPlanning { ObjectId = _objectId, Rank = 1 });
                 db.SaveChanges();
             }
 
@@ -78,6 +79,7 @@ namespace KleeneStar.Model.Test
 
             Assert.Empty(check.Approvals);
             Assert.Empty(check.ApprovalDecisions);
+            Assert.Empty(check.ObjectPlannings);
         }
 
         /// <summary>

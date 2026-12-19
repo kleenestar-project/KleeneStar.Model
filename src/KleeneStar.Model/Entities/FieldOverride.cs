@@ -1,4 +1,5 @@
 using System;
+using WebExpress.WebIndex.WebAttribute;
 
 namespace KleeneStar.Model.Entities
 {
@@ -15,11 +16,13 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the class in which the values apply.
         /// </summary>
+        [WqlIgnore]
         public Guid ClassId { get; set; }
 
         /// <summary>
         /// Gets or sets the canonical field identifier.
         /// </summary>
+        [WqlIgnore]
         public Guid FieldId { get; set; }
 
         /// <summary>

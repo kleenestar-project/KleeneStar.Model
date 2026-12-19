@@ -34,7 +34,7 @@ namespace Kleenestar.Model.Test.Entity
         }
 
         /// <summary>
-        /// Verifies that scalar properties are stored verbatim.
+        /// Verifies that scalar properties are stored verbatim, the name in its stored form.
         /// </summary>
         [Fact]
         public void SetScalarProperties()
@@ -45,15 +45,32 @@ namespace Kleenestar.Model.Test.Entity
             var tag = new ObjectTag
             {
                 ObjectId = objectId,
-                Name = "Urgent",
+                Name = "urgent",
                 Color = "#dc3545",
                 Created = created
             };
 
             Assert.Equal(objectId, tag.ObjectId);
-            Assert.Equal("Urgent", tag.Name);
+            Assert.Equal("urgent", tag.Name);
             Assert.Equal("#dc3545", tag.Color);
             Assert.Equal(created, tag.Created);
+        }
+
+        /// <summary>
+        /// Verifies that a tag name is stored trimmed and in lower case, whatever spelling is
+        /// assigned, and that a missing name stays missing.
+        /// </summary>
+        [Theory]
+        [InlineData("Urgent", "urgent")]
+        [InlineData("  First Steps ", "first steps")]
+        [InlineData("ÄRGER", "ärger")]
+        [InlineData(null, null)]
+        public void NameIsStoredInLowerCase(string assigned, string expected)
+        {
+            var tag = new ObjectTag { Name = assigned };
+
+            Assert.Equal(expected, tag.Name);
+            Assert.Equal(expected, ObjectTag.Normalize(assigned));
         }
 
         /// <summary>
