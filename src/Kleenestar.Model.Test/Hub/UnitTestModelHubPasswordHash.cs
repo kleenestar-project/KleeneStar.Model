@@ -136,7 +136,7 @@ namespace Kleenestar.Model.Test.Hub
         /// succeeds, and its hash is the one stored.
         /// </summary>
         [Fact]
-        public void ParallelChangesOverTheSameHashHaveOneWinner()
+        public async Task ParallelChangesOverTheSameHashHaveOneWinner()
         {
             // arrange
             using var start = new ManualResetEventSlim(false);
@@ -146,15 +146,15 @@ namespace Kleenestar.Model.Test.Hub
                     start.Wait();
 
                     return ModelHub.ReplacePasswordHash(_identityId, "old", "new-" + i, DateTime.UtcNow, changeRequired: false) ? "new-" + i : null;
-                }))
+                }, TestContext.Current.CancellationToken))
                 .ToArray();
 
             // act
             start.Set();
-            Task.WaitAll(tasks, TimeSpan.FromSeconds(60));
+            var results = await Task.WhenAll(tasks).WaitAsync(TimeSpan.FromSeconds(60), TestContext.Current.CancellationToken);
 
             // validation
-            var winners = tasks.Select(x => x.Result).Where(x => x is not null).ToList();
+            var winners = results.Where(x => x is not null).ToList();
             Assert.Single(winners);
             Assert.Equal(winners[0], ModelHub.GetPasswordHash(_identityId));
         }
