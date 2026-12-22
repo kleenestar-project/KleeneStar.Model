@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20261218223338_InitialCreate : Migration
+public partial class _20261222161046_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -60,6 +60,9 @@ public partial class _20261218223338_InitialCreate : Migration
                 Attempts = table.Column<int>(type: "INTEGER", nullable: false),
                 CompletedActions = table.Column<int>(type: "INTEGER", nullable: false),
                 Actions = table.Column<string>(type: "TEXT", nullable: true),
+                Workspace = table.Column<Guid>(type: "TEXT", nullable: true),
+                Event = table.Column<string>(type: "TEXT", nullable: true),
+                Journal = table.Column<string>(type: "TEXT", nullable: true),
                 NextAttempt = table.Column<DateTime>(type: "TEXT", nullable: false),
                 LockedBy = table.Column<string>(type: "TEXT", maxLength: 128, nullable: true),
                 LockedUntil = table.Column<DateTime>(type: "TEXT", nullable: true),
@@ -71,6 +74,7 @@ public partial class _20261218223338_InitialCreate : Migration
             constraints: table =>
             {
                 table.PrimaryKey("PK_AutomationJob", x => x.Id);
+                table.UniqueConstraint("AK_AutomationJob_Guid", x => x.Guid);
             });
 
         migrationBuilder.CreateTable(
@@ -178,6 +182,35 @@ public partial class _20261218223338_InitialCreate : Migration
             {
                 table.PrimaryKey("PK_KindDashboard", x => x.Id);
                 table.UniqueConstraint("AK_KindDashboard_Guid", x => x.Guid);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "MailMessage",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Key = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                Recipients = table.Column<string>(type: "TEXT", maxLength: 4096, nullable: false),
+                Subject = table.Column<string>(type: "TEXT", maxLength: 998, nullable: true),
+                Body = table.Column<string>(type: "TEXT", nullable: true),
+                Source = table.Column<string>(type: "TEXT", maxLength: 64, nullable: true),
+                Workspace = table.Column<Guid>(type: "TEXT", nullable: true),
+                Object = table.Column<Guid>(type: "TEXT", nullable: true),
+                State = table.Column<int>(type: "INTEGER", nullable: false),
+                Attempts = table.Column<int>(type: "INTEGER", nullable: false),
+                NextAttempt = table.Column<DateTime>(type: "TEXT", nullable: false),
+                LockedBy = table.Column<string>(type: "TEXT", maxLength: 128, nullable: true),
+                LockedUntil = table.Column<DateTime>(type: "TEXT", nullable: true),
+                Version = table.Column<Guid>(type: "TEXT", nullable: false),
+                LastError = table.Column<string>(type: "TEXT", maxLength: 2048, nullable: true),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Sent = table.Column<DateTime>(type: "TEXT", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_MailMessage", x => x.Id);
             });
 
         migrationBuilder.CreateTable(
@@ -356,6 +389,33 @@ public partial class _20261218223338_InitialCreate : Migration
                     name: "FK_AuditDelta_AuditEvent_Event",
                     column: x => x.Event,
                     principalTable: "AuditEvent",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "AutomationJobStep",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Job = table.Column<Guid>(type: "TEXT", nullable: false),
+                Path = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                Line = table.Column<int>(type: "INTEGER", nullable: false),
+                Kind = table.Column<string>(type: "TEXT", maxLength: 64, nullable: true),
+                Object = table.Column<Guid>(type: "TEXT", nullable: true),
+                Outcome = table.Column<int>(type: "INTEGER", nullable: false),
+                Message = table.Column<string>(type: "TEXT", maxLength: 2048, nullable: true),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_AutomationJobStep", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_AutomationJobStep_AutomationJob_Job",
+                    column: x => x.Job,
+                    principalTable: "AutomationJob",
                     principalColumn: "Guid",
                     onDelete: ReferentialAction.Cascade);
             });
@@ -1116,13 +1176,16 @@ public partial class _20261218223338_InitialCreate : Migration
                 Description = table.Column<string>(type: "TEXT", nullable: true),
                 State = table.Column<int>(type: "INTEGER", nullable: false),
                 Workspace = table.Column<Guid>(type: "TEXT", nullable: false),
-                Class = table.Column<Guid>(type: "TEXT", nullable: true),
+                Classes = table.Column<string>(type: "TEXT", nullable: false),
                 Trigger = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
                 TriggerParameter = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
                 Condition = table.Column<string>(type: "TEXT", nullable: true),
                 Actions = table.Column<string>(type: "TEXT", nullable: true),
                 RunAs = table.Column<Guid>(type: "TEXT", nullable: true),
                 CreatedBy = table.Column<Guid>(type: "TEXT", nullable: true),
+                AccessModifier = table.Column<int>(type: "INTEGER", nullable: false),
+                Sealed = table.Column<bool>(type: "INTEGER", nullable: false),
+                Inherited = table.Column<Guid>(type: "TEXT", nullable: true),
                 NextRun = table.Column<DateTime>(type: "TEXT", nullable: true),
                 Created = table.Column<DateTime>(type: "TEXT", nullable: false),
                 Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
@@ -1130,6 +1193,7 @@ public partial class _20261218223338_InitialCreate : Migration
             constraints: table =>
             {
                 table.PrimaryKey("PK_AutomationRule", x => x.Id);
+                table.UniqueConstraint("AK_AutomationRule_Guid", x => x.Guid);
                 table.ForeignKey(
                     name: "FK_AutomationRule_Workspace_Workspace",
                     column: x => x.Workspace,
@@ -1383,6 +1447,36 @@ public partial class _20261218223338_InitialCreate : Migration
                     name: "FK_Widget_DashboardColumn_Column",
                     column: x => x.Column,
                     principalTable: "DashboardColumn",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "AutomationRuleBookmark",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Owner = table.Column<Guid>(type: "TEXT", nullable: false),
+                Rule = table.Column<Guid>(type: "TEXT", nullable: false),
+                Favorite = table.Column<bool>(type: "INTEGER", nullable: false),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_AutomationRuleBookmark", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_AutomationRuleBookmark_AutomationRule_Rule",
+                    column: x => x.Rule,
+                    principalTable: "AutomationRule",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_AutomationRuleBookmark_Identity_Owner",
+                    column: x => x.Owner,
+                    principalTable: "Identity",
                     principalColumn: "Guid",
                     onDelete: ReferentialAction.Cascade);
             });
@@ -3095,9 +3189,30 @@ public partial class _20261218223338_InitialCreate : Migration
             columns: new[] { "State", "NextAttempt" });
 
         migrationBuilder.CreateIndex(
+            name: "IX_AutomationJob_Workspace",
+            table: "AutomationJob",
+            column: "Workspace");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_AutomationJobStep_Job",
+            table: "AutomationJobStep",
+            column: "Job");
+
+        migrationBuilder.CreateIndex(
             name: "IX_AutomationRule_Workspace_Trigger",
             table: "AutomationRule",
             columns: new[] { "Workspace", "Trigger" });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_AutomationRuleBookmark_Owner_Rule",
+            table: "AutomationRuleBookmark",
+            columns: new[] { "Owner", "Rule" },
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_AutomationRuleBookmark_Rule",
+            table: "AutomationRuleBookmark",
+            column: "Rule");
 
         migrationBuilder.CreateIndex(
             name: "IX_Branding_Guid",
@@ -3416,6 +3531,23 @@ public partial class _20261218223338_InitialCreate : Migration
             name: "IX_KindDashboardWidget_Column",
             table: "KindDashboardWidget",
             column: "Column");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_MailMessage_Guid",
+            table: "MailMessage",
+            column: "Guid",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_MailMessage_Key",
+            table: "MailMessage",
+            column: "Key",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_MailMessage_State_NextAttempt",
+            table: "MailMessage",
+            columns: new[] { "State", "NextAttempt" });
 
         migrationBuilder.CreateIndex(
             name: "IX_Maintenance_Guid",
@@ -3957,10 +4089,10 @@ public partial class _20261218223338_InitialCreate : Migration
             name: "AuditDelta");
 
         migrationBuilder.DropTable(
-            name: "AutomationJob");
+            name: "AutomationJobStep");
 
         migrationBuilder.DropTable(
-            name: "AutomationRule");
+            name: "AutomationRuleBookmark");
 
         migrationBuilder.DropTable(
             name: "Branding");
@@ -4024,6 +4156,9 @@ public partial class _20261218223338_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "KindDashboardWidget");
+
+        migrationBuilder.DropTable(
+            name: "MailMessage");
 
         migrationBuilder.DropTable(
             name: "Maintenance");
@@ -4144,6 +4279,12 @@ public partial class _20261218223338_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "AuditEvent");
+
+        migrationBuilder.DropTable(
+            name: "AutomationJob");
+
+        migrationBuilder.DropTable(
+            name: "AutomationRule");
 
         migrationBuilder.DropTable(
             name: "Commit");

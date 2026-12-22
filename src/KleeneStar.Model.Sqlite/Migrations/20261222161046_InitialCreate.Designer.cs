@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 [DbContext(typeof(KleeneStarDbContext))]
-[Migration("20261218223338_InitialCreate")]
-partial class _20261218223338_InitialCreate
+[Migration("20261222161046_InitialCreate")]
+partial class _20261222161046_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -852,10 +852,18 @@ partial class _20261218223338_InitialCreate
                     .HasColumnType("INTEGER")
                     .HasColumnName("Depth");
 
+                b.Property<string>("Event")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Event");
+
                 b.Property<Guid>("Id")
                     .HasMaxLength(36)
                     .HasColumnType("TEXT")
                     .HasColumnName("Guid");
+
+                b.Property<string>("Journal")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Journal");
 
                 b.Property<string>("LastError")
                     .HasColumnType("TEXT")
@@ -900,6 +908,10 @@ partial class _20261218223338_InitialCreate
                     .HasColumnType("TEXT")
                     .HasColumnName("Version");
 
+                b.Property<Guid?>("WorkspaceId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Workspace");
+
                 b.HasKey("RawId");
 
                 b.HasIndex("Deduplication")
@@ -907,9 +919,65 @@ partial class _20261218223338_InitialCreate
 
                 b.HasIndex("RuleId");
 
+                b.HasIndex("WorkspaceId");
+
                 b.HasIndex("State", "NextAttempt");
 
                 b.ToTable("AutomationJob");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.AutomationJobStep", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<DateTime>("Created")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Created");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<Guid>("JobId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Job");
+
+                b.Property<string>("Kind")
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Kind");
+
+                b.Property<int>("Line")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Line");
+
+                b.Property<string>("Message")
+                    .HasMaxLength(2048)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Message");
+
+                b.Property<Guid?>("ObjectId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Object");
+
+                b.Property<int>("Outcome")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Outcome");
+
+                b.Property<string>("Path")
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Path");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("JobId");
+
+                b.ToTable("AutomationJobStep");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.AutomationRule", b =>
@@ -919,13 +987,18 @@ partial class _20261218223338_InitialCreate
                     .HasColumnType("INTEGER")
                     .HasColumnName("Id");
 
+                b.Property<int>("AccessModifier")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("AccessModifier");
+
                 b.Property<string>("Actions")
                     .HasColumnType("TEXT")
                     .HasColumnName("Actions");
 
-                b.Property<Guid?>("ClassId")
+                b.Property<string>("ClassIds")
+                    .IsRequired()
                     .HasColumnType("TEXT")
-                    .HasColumnName("Class");
+                    .HasColumnName("Classes");
 
                 b.Property<string>("Condition")
                     .HasColumnType("TEXT")
@@ -948,6 +1021,10 @@ partial class _20261218223338_InitialCreate
                     .HasColumnType("TEXT")
                     .HasColumnName("Guid");
 
+                b.Property<Guid?>("InheritedId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Inherited");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(128)
@@ -961,6 +1038,10 @@ partial class _20261218223338_InitialCreate
                 b.Property<Guid?>("RunAsId")
                     .HasColumnType("TEXT")
                     .HasColumnName("RunAs");
+
+                b.Property<bool>("Sealed")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Sealed");
 
                 b.Property<int>("State")
                     .HasColumnType("INTEGER")
@@ -990,6 +1071,48 @@ partial class _20261218223338_InitialCreate
                 b.HasIndex("WorkspaceId", "Trigger");
 
                 b.ToTable("AutomationRule");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.AutomationRuleBookmark", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<DateTime>("Created")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Created");
+
+                b.Property<bool>("Favorite")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Favorite");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<Guid>("OwnerId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Owner");
+
+                b.Property<Guid>("RuleId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Rule");
+
+                b.Property<DateTime>("Updated")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Updated");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("RuleId");
+
+                b.HasIndex("OwnerId", "RuleId")
+                    .IsUnique();
+
+                b.ToTable("AutomationRuleBookmark");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.Branding", b =>
@@ -2857,6 +2980,103 @@ partial class _20261218223338_InitialCreate
                 b.HasIndex("ColumnId");
 
                 b.ToTable("KindDashboardWidget");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.MailMessage", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Attempts");
+
+                b.Property<string>("Body")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Body");
+
+                b.Property<DateTime>("Created")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Created");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<string>("Key")
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Key");
+
+                b.Property<string>("LastError")
+                    .HasMaxLength(2048)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("LastError");
+
+                b.Property<string>("LockedBy")
+                    .HasMaxLength(128)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("LockedBy");
+
+                b.Property<DateTime?>("LockedUntil")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("LockedUntil");
+
+                b.Property<DateTime>("NextAttempt")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("NextAttempt");
+
+                b.Property<Guid?>("ObjectId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Object");
+
+                b.Property<string>("Recipients")
+                    .IsRequired()
+                    .HasMaxLength(4096)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Recipients");
+
+                b.Property<DateTime?>("Sent")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Sent");
+
+                b.Property<string>("Source")
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Source");
+
+                b.Property<int>("State")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("State");
+
+                b.Property<string>("Subject")
+                    .HasMaxLength(998)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Subject");
+
+                b.Property<Guid>("Version")
+                    .IsConcurrencyToken()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Version");
+
+                b.Property<Guid?>("WorkspaceId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Workspace");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("Id")
+                    .IsUnique();
+
+                b.HasIndex("Key")
+                    .IsUnique();
+
+                b.HasIndex("State", "NextAttempt");
+
+                b.ToTable("MailMessage");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.Maintenance", b =>
@@ -5802,6 +6022,16 @@ partial class _20261218223338_InitialCreate
                 b.Navigation("Event");
             });
 
+        modelBuilder.Entity("KleeneStar.Model.Entities.AutomationJobStep", b =>
+            {
+                b.HasOne("KleeneStar.Model.Entities.AutomationJob", null)
+                    .WithMany()
+                    .HasForeignKey("JobId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("KleeneStar.Model.Entities.AutomationRule", b =>
             {
                 b.HasOne("KleeneStar.Model.Entities.Workspace", null)
@@ -5810,6 +6040,27 @@ partial class _20261218223338_InitialCreate
                     .HasPrincipalKey("Id")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.AutomationRuleBookmark", b =>
+            {
+                b.HasOne("KleeneStar.Model.Entities.Identity", "Owner")
+                    .WithMany()
+                    .HasForeignKey("OwnerId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("KleeneStar.Model.Entities.AutomationRule", "Rule")
+                    .WithMany()
+                    .HasForeignKey("RuleId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Owner");
+
+                b.Navigation("Rule");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.BusinessHourSlot", b =>

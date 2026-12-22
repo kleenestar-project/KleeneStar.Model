@@ -51,8 +51,10 @@ namespace KleeneStar.Model.Configure
                 .HasPrincipalKey(w => w.Id)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            builder.Property(x => x.ClassId)
-                .HasColumnName("Class");
+            // the classes travel as one column: a JSON list of ids, read only with the rule
+            builder.Property(x => x.ClassIds)
+                .HasColumnName("Classes")
+                .IsRequired();
 
             builder.Property(x => x.Trigger)
                 .HasColumnName("Trigger")
@@ -74,6 +76,17 @@ namespace KleeneStar.Model.Configure
 
             builder.Property(x => x.CreatedById)
                 .HasColumnName("CreatedBy");
+
+            builder.Property(x => x.AccessModifier)
+                .HasColumnName("AccessModifier")
+                .IsRequired();
+
+            builder.Property(x => x.Sealed)
+                .HasColumnName("Sealed")
+                .IsRequired();
+
+            builder.Property(x => x.InheritedId)
+                .HasColumnName("Inherited");
 
             builder.Property(x => x.NextRun)
                 .HasColumnName("NextRun");
@@ -152,6 +165,16 @@ namespace KleeneStar.Model.Configure
             builder.Property(x => x.Actions)
                 .HasColumnName("Actions");
 
+            builder.Property(x => x.WorkspaceId)
+                .HasColumnName("Workspace");
+
+            // the event as it happened and the flow's journal, both JSON
+            builder.Property(x => x.Event)
+                .HasColumnName("Event");
+
+            builder.Property(x => x.Journal)
+                .HasColumnName("Journal");
+
             builder.Property(x => x.NextAttempt)
                 .HasColumnName("NextAttempt")
                 .IsRequired();
@@ -182,6 +205,72 @@ namespace KleeneStar.Model.Configure
 
             builder.HasIndex(x => new { x.State, x.NextAttempt });
             builder.HasIndex(x => x.RuleId);
+            builder.HasIndex(x => x.WorkspaceId);
+        }
+    }
+
+    /// <summary>
+    /// Provides the Entity Framework Core configuration for the execution log of the jobs.
+    /// </summary>
+    internal class AutomationJobStepConfiguration : IEntityTypeConfiguration<AutomationJobStep>
+    {
+        /// <summary>
+        /// Configures the entity type mapping for the AutomationJobStep entity.
+        /// </summary>
+        /// <param name="builder">The builder used to configure the entity type.</param>
+        public void Configure(EntityTypeBuilder<AutomationJobStep> builder)
+        {
+            builder.ToTable("AutomationJobStep");
+
+            builder.HasKey(x => x.RawId);
+
+            builder.Property(x => x.RawId)
+                .HasColumnName("Id")
+                .ValueGeneratedOnAdd();
+
+            builder.Property(x => x.Id)
+                .HasColumnName("Guid")
+                .IsRequired()
+                .HasMaxLength(36);
+
+            builder.Property(x => x.JobId)
+                .HasColumnName("Job")
+                .IsRequired();
+
+            // the log goes with its job
+            builder.HasOne<AutomationJob>()
+                .WithMany()
+                .HasForeignKey(x => x.JobId)
+                .HasPrincipalKey(j => j.Id)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Property(x => x.Path)
+                .HasColumnName("Path")
+                .HasMaxLength(256);
+
+            builder.Property(x => x.Line)
+                .HasColumnName("Line");
+
+            builder.Property(x => x.Kind)
+                .HasColumnName("Kind")
+                .HasMaxLength(64);
+
+            builder.Property(x => x.ObjectId)
+                .HasColumnName("Object");
+
+            builder.Property(x => x.Outcome)
+                .HasColumnName("Outcome")
+                .IsRequired();
+
+            builder.Property(x => x.Message)
+                .HasColumnName("Message")
+                .HasMaxLength(2048);
+
+            builder.Property(x => x.Created)
+                .HasColumnName("Created")
+                .IsRequired();
+
+            builder.HasIndex(x => x.JobId);
         }
     }
 }

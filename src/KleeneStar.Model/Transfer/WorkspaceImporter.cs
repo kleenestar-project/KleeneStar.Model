@@ -419,6 +419,8 @@ namespace KleeneStar.Model.Transfer
 
                 if (!members.TryGetValue(property.Name, out var value) && (column is null || !members.TryGetValue(column, out value)))
                 {
+                    ReadRenamed(table, property, members, row, used);
+
                     continue;
                 }
 
@@ -463,6 +465,33 @@ namespace KleeneStar.Model.Transfer
             }
 
             return row;
+        }
+
+        /// <summary>
+        /// Reads a property the file lacks from the name a former version wrote it under.
+        /// </summary>
+        private void ReadRenamed(TransferTableSchema table, IProperty property, Dictionary<string, JsonElement> members, Row row, HashSet<string> used)
+        {
+            foreach (var renamed in table.Entry.Renamed.Where(x => x.Property == property.Name))
+            {
+                if (!members.TryGetValue(renamed.FormerName, out var former))
+                {
+                    continue;
+                }
+
+                used.Add(renamed.FormerName);
+
+                if (TransferValue.TryReadFormer(former, property, out var value))
+                {
+                    row.Values[property] = value;
+                }
+                else
+                {
+                    _report.Note("value-unreadable", table.Name, renamed.FormerName);
+                }
+
+                return;
+            }
         }
 
         /// <summary>

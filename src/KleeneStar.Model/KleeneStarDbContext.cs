@@ -430,6 +430,21 @@ namespace KleeneStar.Model
         public DbSet<AutomationJob> AutomationJobs { get; set; }
 
         /// <summary>
+        /// Gets or sets the execution log of the automation jobs.
+        /// </summary>
+        public DbSet<AutomationJobStep> AutomationJobSteps { get; set; }
+
+        /// <summary>
+        /// Gets or sets the per-identity automation rule bookmarks (the favorites of the automation sidebar).
+        /// </summary>
+        public DbSet<AutomationRuleBookmark> AutomationRuleBookmarks { get; set; }
+
+        /// <summary>
+        /// Gets or sets the outbox of the mail plugin.
+        /// </summary>
+        public DbSet<MailMessage> MailMessages { get; set; }
+
+        /// <summary>
         /// Gets or sets the connections of the workspaces to other systems.
         /// </summary>
         public DbSet<Webhook> Webhooks { get; set; }

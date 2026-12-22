@@ -66,6 +66,18 @@ namespace KleeneStar.Model.Transfer
     public sealed record WorkspaceTransferReference(string Property, string Target, string TargetProperty = "Id");
 
     /// <summary>
+    /// A property that former versions wrote under another name.
+    /// </summary>
+    /// <remarks>
+    /// The import reads the former name only when the file lacks the present one. Where the
+    /// property became a list, the single value becomes a list of one and an empty one an empty
+    /// list. Without the entry the value would be left out as an unknown column.
+    /// </remarks>
+    /// <param name="FormerName">The name in the files of former versions.</param>
+    /// <param name="Property">The property that holds the value now.</param>
+    public sealed record WorkspaceTransferRename(string FormerName, string Property);
+
+    /// <summary>
     /// The description of one table for the transfer of workspaces.
     /// </summary>
     public sealed class WorkspaceTransferTable
@@ -106,6 +118,11 @@ namespace KleeneStar.Model.Transfer
         public IReadOnlyList<string> Requires { get; init; } = [];
 
         /// <summary>
+        /// Returns the properties that former versions wrote under another name.
+        /// </summary>
+        public IReadOnlyList<WorkspaceTransferRename> Renamed { get; init; } = [];
+
+        /// <summary>
         /// Returns why an excluded table is not exported.
         /// </summary>
         public string Reason { get; init; }
@@ -135,7 +152,16 @@ namespace KleeneStar.Model.Transfer
             Owned("Sprint", "WorkspaceId", "Workspace"),
             Owned("ApprovalPolicy", "WorkspaceId", "Workspace", new WorkspaceTransferReference("CreatedById", "Identity")),
             Owned("TemplateHierarchy", "WorkspaceId", "Workspace"),
-            Owned("AutomationRule", "WorkspaceId", "Workspace", new WorkspaceTransferReference("RunAsId", "Identity"), new WorkspaceTransferReference("CreatedById", "Identity")),
+            new WorkspaceTransferTable
+            {
+                Name = "AutomationRule",
+                Role = WorkspaceTransferRole.Content,
+                Owners = [new WorkspaceTransferLink("WorkspaceId", "Workspace", "Id")],
+                References = [new WorkspaceTransferReference("RunAsId", "Identity"), new WorkspaceTransferReference("CreatedById", "Identity")],
+                // a rule was narrowed to one class before it took several; left out, it would
+                // act on every class
+                Renamed = [new WorkspaceTransferRename("ClassId", "ClassIds")]
+            },
             Owned("Webhook", "WorkspaceId", "Workspace"),
             Owned("AppointmentCalendarSource", "WorkspaceId", "Workspace", new WorkspaceTransferReference("CreatedById", "Identity")),
             Owned("KanbanBoard", "WorkspaceId", "Workspace"),
@@ -247,6 +273,9 @@ namespace KleeneStar.Model.Transfer
             Excluded("AuditEvent", "the audit log is append-only and belongs to the installation"),
             Excluded("AuditDelta", "the audit log is append-only and belongs to the installation"),
             Excluded("AutomationJob", "runtime queue"),
+            Excluded("AutomationJobStep", "runtime log of the queue"),
+            Excluded("AutomationRuleBookmark", "per-user bookmark"),
+            Excluded("MailMessage", "outbox of the mail plugin"),
             Excluded("ObjectCreation", "runtime record of a creation run"),
             Excluded("ObjectOperation", "runtime record of an operation"),
             Excluded("ObjectOperationItem", "runtime record of an operation"),

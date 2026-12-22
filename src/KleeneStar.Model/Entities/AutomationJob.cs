@@ -101,6 +101,34 @@ namespace KleeneStar.Model.Entities
         public string Actions { get; set; }
 
         /// <summary>
+        /// Gets or sets the workspace the object was in when the job was queued - the
+        /// workspace whose automation page lists the job, also for a rule inherited from a base
+        /// workspace. <c>null</c> for a job queued before the column existed.
+        /// </summary>
+        [WqlIgnore]
+        public Guid? WorkspaceId { get; set; }
+
+        /// <summary>
+        /// Gets or sets what the event said when it happened, as JSON: the trigger, its subjects,
+        /// the actor and the event's data (the changed values, the target state, the comment, an
+        /// integration's payload). The flow reads it as <c>trigger</c>, <c>changes</c> and
+        /// friends, so a retry sees the event as it was, not as the object is now.
+        /// </summary>
+        public string Event { get; set; }
+
+        /// <summary>
+        /// Gets or sets the journal of the flow as JSON: per statement already decided or done,
+        /// its outcome - the branch an <c>if</c> took, the items a loop runs over, the value a
+        /// variable was bound to, an action finished.
+        /// </summary>
+        /// <remarks>
+        /// A resumed job replays the journal instead of evaluating again, so it takes the same
+        /// branches over the same items and continues with the first statement not yet done -
+        /// even though its own actions have changed the object since.
+        /// </remarks>
+        public string Journal { get; set; }
+
+        /// <summary>
         /// Gets or sets the earliest time the job is run (again).
         /// </summary>
         public DateTime NextAttempt { get; set; }

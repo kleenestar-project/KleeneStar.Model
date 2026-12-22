@@ -171,6 +171,42 @@ namespace KleeneStar.Model.Transfer
         }
 
         /// <summary>
+        /// Reads the value a former version wrote for a property: where the property became a
+        /// list since, the single value becomes a list of one and none an empty list.
+        /// </summary>
+        /// <param name="element">The value in the file.</param>
+        /// <param name="property">The property that holds the value now.</param>
+        /// <param name="value">The value.</param>
+        /// <returns><see langword="true"/> when the value could be read.</returns>
+        public static bool TryReadFormer(JsonElement element, IProperty property, out object value)
+        {
+            if (element.ValueKind == JsonValueKind.Array
+                || !property.ClrType.IsGenericType
+                || property.ClrType.GetGenericTypeDefinition() != typeof(List<>))
+            {
+                return TryRead(element, property, out value);
+            }
+
+            value = null;
+
+            if (!TryReadScalar(element, property.ClrType.GetGenericArguments()[0], out var single))
+            {
+                return false;
+            }
+
+            var list = (IList)Activator.CreateInstance(property.ClrType);
+
+            if (single is not null)
+            {
+                list.Add(single);
+            }
+
+            value = list;
+
+            return true;
+        }
+
+        /// <summary>
         /// Reads a value of a type.
         /// </summary>
         /// <param name="element">The value in the file.</param>

@@ -17,6 +17,10 @@
 [assembly: InternalsVisibleTo("KleeneStar.Integration")]
 [assembly: InternalsVisibleTo("KleeneStar.Integration.Test")]
 
+// the mail plugin keeps its outbox in the model (ModelHub.Mail)
+[assembly: InternalsVisibleTo("KleeneStar.Mail")]
+[assembly: InternalsVisibleTo("KleeneStar.Mail.Test")]
+
 // the calendar plugin keeps schedules, participants, bookings and calendar layers in the
 // model (ModelHub.Appointment)
 [assembly: InternalsVisibleTo("KleeneStar.Calendar")]

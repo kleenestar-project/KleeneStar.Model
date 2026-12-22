@@ -359,6 +359,62 @@ namespace KleeneStar.Model.Test
         }
 
         /// <summary>
+        /// A rule of a file from before rules took several classes keeps the one it was narrowed
+        /// to - created or overwritten - and one for every class stays one for every class.
+        /// </summary>
+        [Fact]
+        public void Import_KeepsTheSingleClassOfAnOlderRule()
+        {
+            Use("older-rule");
+
+            var workspaceId = Guid.NewGuid();
+            var classId = Guid.NewGuid();
+            var narrowedId = Guid.NewGuid();
+            var openId = Guid.NewGuid();
+
+            var file = Zip(new Dictionary<string, string>
+            {
+                ["manifest.json"] = """{ "format": "kleenestar.workspaces", "formatVersion": 1 }""",
+                ["tables/Workspace.json"] = $$"""[{ "Id": "{{workspaceId}}", "Key": "OLD", "Name": "Older" }]""",
+                ["tables/Class.json"] = $$"""[{ "Id": "{{classId}}", "WorkspaceId": "{{workspaceId}}", "Name": "Ticket" }]""",
+                ["tables/AutomationRule.json"] = $$"""
+                    [
+                        { "Id": "{{narrowedId}}", "WorkspaceId": "{{workspaceId}}", "ClassId": "{{classId}}", "Name": "narrowed", "Trigger": "object.created", "Actions": "assign agent" },
+                        { "Id": "{{openId}}", "WorkspaceId": "{{workspaceId}}", "ClassId": null, "Name": "open", "Trigger": "object.created", "Actions": "assign agent" }
+                    ]
+                    """
+            });
+
+            void Check(WorkspaceTransferReport report)
+            {
+                Assert.True(report.Succeeded, report.Error);
+                Assert.DoesNotContain(report.Notes, x => x.Table == "AutomationRule");
+
+                using var db = ModelHub.CreateDbContext();
+
+                Assert.Equal([classId], db.AutomationRules.Single(x => x.Id == narrowedId).ClassIds);
+                Assert.Empty(db.AutomationRules.Single(x => x.Id == openId).ClassIds);
+            }
+
+            Check(Import(file));
+
+            using (var db = ModelHub.CreateDbContext())
+            {
+                db.AutomationRules.Single(x => x.Id == narrowedId).ClassIds = [];
+                db.AutomationRules.Single(x => x.Id == openId).ClassIds = [classId];
+                db.SaveChanges();
+            }
+
+            Check(Import(file, new WorkspaceImportOptions { Overwrite = true }));
+
+            // the present name travels as before
+            var current = Export(workspaceId);
+
+            Use("older-rule-target");
+            Check(Import(current));
+        }
+
+        /// <summary>
         /// A file of another format, or no zip at all, is refused without writing.
         /// </summary>
         [Fact]
