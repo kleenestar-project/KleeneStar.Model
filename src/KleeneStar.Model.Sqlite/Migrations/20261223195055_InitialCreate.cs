@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20261222161046_InitialCreate : Migration
+public partial class _20261223195055_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -1491,9 +1491,10 @@ public partial class _20261222161046_InitialCreate : Migration
                 Workspace = table.Column<Guid>(type: "TEXT", nullable: false),
                 Class = table.Column<Guid>(type: "TEXT", nullable: false),
                 Name = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
-                Description = table.Column<string>(type: "TEXT", maxLength: 1024, nullable: true),
+                Description = table.Column<string>(type: "TEXT", nullable: true),
                 Steps = table.Column<string>(type: "TEXT", maxLength: 8192, nullable: false),
                 State = table.Column<int>(type: "INTEGER", nullable: false),
+                AccessModifier = table.Column<int>(type: "INTEGER", nullable: false),
                 AllowSelfApproval = table.Column<bool>(type: "INTEGER", nullable: false),
                 RequestStatus = table.Column<Guid>(type: "TEXT", nullable: true),
                 ApprovedStatus = table.Column<Guid>(type: "TEXT", nullable: true),

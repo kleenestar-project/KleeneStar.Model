@@ -15,7 +15,7 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222161046_InitialCreate";
+    public override string LastMigrationId => "20261223195055_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -512,6 +512,10 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("INTEGER")
                     .HasColumnName("Id");
 
+                b.Property<int>("AccessModifier")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("AccessModifier");
+
                 b.Property<bool>("AllowSelfApproval")
                     .HasColumnType("INTEGER")
                     .HasColumnName("AllowSelfApproval");
@@ -533,7 +537,6 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("CreatedBy");
 
                 b.Property<string>("Description")
-                    .HasMaxLength(1024)
                     .HasColumnType("TEXT")
                     .HasColumnName("Description");
 

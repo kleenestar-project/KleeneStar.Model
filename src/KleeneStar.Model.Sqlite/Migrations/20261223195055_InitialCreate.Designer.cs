@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 [DbContext(typeof(KleeneStarDbContext))]
-[Migration("20261222161046_InitialCreate")]
-partial class _20261222161046_InitialCreate
+[Migration("20261223195055_InitialCreate")]
+partial class _20261223195055_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -510,6 +510,10 @@ partial class _20261222161046_InitialCreate
                     .HasColumnType("INTEGER")
                     .HasColumnName("Id");
 
+                b.Property<int>("AccessModifier")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("AccessModifier");
+
                 b.Property<bool>("AllowSelfApproval")
                     .HasColumnType("INTEGER")
                     .HasColumnName("AllowSelfApproval");
@@ -531,7 +535,6 @@ partial class _20261222161046_InitialCreate
                     .HasColumnName("CreatedBy");
 
                 b.Property<string>("Description")
-                    .HasMaxLength(1024)
                     .HasColumnType("TEXT")
                     .HasColumnName("Description");
 

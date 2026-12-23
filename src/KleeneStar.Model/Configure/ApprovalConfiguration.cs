@@ -57,8 +57,7 @@ namespace KleeneStar.Model.Configure
                 .IsUnique();
 
             builder.Property(x => x.Description)
-                .HasColumnName("Description")
-                .HasMaxLength(1024);
+                .HasColumnName("Description");
 
             builder.Property(x => x.Steps)
                 .HasColumnName("Steps")
@@ -71,6 +70,10 @@ namespace KleeneStar.Model.Configure
 
             builder.Property(x => x.AllowSelfApproval)
                 .HasColumnName("AllowSelfApproval")
+                .IsRequired();
+
+            builder.Property(x => x.AccessModifier)
+                .HasColumnName("AccessModifier")
                 .IsRequired();
 
             builder.Property(x => x.RequestStatusId)

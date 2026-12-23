@@ -54,7 +54,7 @@ namespace KleeneStar.Model.Entities
         public string Name { get; set; }
 
         /// <summary>
-        /// Gets or sets the description.
+        /// Gets or sets the description: an editor document, or plain text.
         /// </summary>
         public string Description { get; set; }
 
@@ -67,6 +67,13 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets whether the policy is used.
         /// </summary>
         public ApprovalPolicyState State { get; set; }
+
+        /// <summary>
+        /// Gets or sets how far the policy is inherited by the workspaces derived from its own:
+        /// private not at all, protected and internal where both share a tenant, public
+        /// everywhere down the chain.
+        /// </summary>
+        public WorkspaceAccessModifier AccessModifier { get; set; }
 
         /// <summary>
         /// Gets or sets whether the one who requested an approval may decide it as well. Off

@@ -75,6 +75,7 @@ namespace KleeneStar.Model
             stored.Description = policy.Description;
             stored.Steps = policy.Steps;
             stored.State = policy.State;
+            stored.AccessModifier = policy.AccessModifier;
             stored.AllowSelfApproval = policy.AllowSelfApproval;
             stored.RequestStatusId = policy.RequestStatusId;
             stored.ApprovedStatusId = policy.ApprovedStatusId;
@@ -128,6 +129,43 @@ namespace KleeneStar.Model
                 .Where(x => x.State == state)
                 .OrderBy(x => x.Requested)
                 .Take(limit)];
+        }
+
+        /// <summary>
+        /// Returns the objects that have a pending approval, or whose latest approval ended in a
+        /// state. A withdrawn approval says nothing about approved and rejected and is passed over
+        /// there.
+        /// </summary>
+        /// <param name="state">The state.</param>
+        /// <param name="policy">The name of the policy the approvals follow, ignoring case, or
+        /// <see langword="null"/> for every policy.</param>
+        /// <returns>The ids of the objects, each once.</returns>
+        public static HashSet<Guid> GetApprovalObjectIds(ApprovalState state, string policy = null)
+        {
+            using var db = CreateDbContext();
+
+            IQueryable<Approval> approvals = db.Approvals;
+
+            if (policy is not null)
+            {
+                // databases fold only some letters, so the spelling is matched here
+                var names = db.Approvals.Select(x => x.PolicyName).Distinct().ToList()
+                    .Where(x => string.Equals(x, policy, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                approvals = approvals.Where(x => names.Contains(x.PolicyName));
+            }
+
+            var matches = approvals.Where(x => x.State == state);
+
+            if (state != ApprovalState.Pending)
+            {
+                var later = state == ApprovalState.Cancelled ? approvals : approvals.Where(x => x.State != ApprovalState.Cancelled);
+
+                matches = matches.Where(x => !later.Any(y => y.ObjectId == x.ObjectId && y.Requested > x.Requested));
+            }
+
+            return [.. matches.Select(x => x.ObjectId).Distinct()];
         }
 
         /// <summary>
