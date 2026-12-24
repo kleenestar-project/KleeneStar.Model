@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
+using WebExpress.WebApp.WebRelation;
 using WebExpress.WebIndex.Queries;
 
 namespace KleeneStar.Model
@@ -42,6 +44,67 @@ namespace KleeneStar.Model
         }
 
         /// <summary>
+        /// Returns the ids of both ends of the relations between two different objects that are
+        /// not obsolete, without reading the objects.
+        /// </summary>
+        /// <param name="typeKey">The key of the relation type, ignoring case, or <see langword="null"/> for every type.</param>
+        /// <param name="objectIds">The ids one end has to be among, or <see langword="null"/> for every relation.</param>
+        /// <returns>The ids of the source and the target and the type key as stored, per relation.</returns>
+        public static IReadOnlyList<(Guid SourceId, Guid TargetId, string TypeKey)> GetObjectRelationEnds(string typeKey, Guid[] objectIds)
+        {
+            using var db = CreateDbContext();
+
+            var query = db.ObjectRelations
+                .AsNoTracking()
+                .Where(x => x.TargetObjectId != null && x.TargetObjectId != x.SourceObjectId)
+                .Where(x => x.Status != RelationStatus.Obsolete)
+                .Where(x => x.System == null || x.System.ToLower() == RelationSystem.Object);
+
+            if (typeKey is not null)
+            {
+                query = query.Where(OfType(db, typeKey));
+            }
+
+            if (objectIds is not null)
+            {
+                query = query.Where(x => objectIds.Contains(x.SourceObjectId) || objectIds.Contains(x.TargetObjectId.Value));
+            }
+
+            return [.. query
+                .Select(x => new { x.SourceObjectId, TargetObjectId = x.TargetObjectId.Value, x.TypeKey })
+                .AsEnumerable()
+                .Select(x => (x.SourceObjectId, x.TargetObjectId, x.TypeKey))];
+        }
+
+        /// <summary>
+        /// Returns the condition that a relation is of a type. The registry tells types apart
+        /// ignoring case, and a relation may have been stored with another spelling of the key.
+        /// </summary>
+        /// <param name="db">The database context.</param>
+        /// <param name="typeKey">The key of the relation type.</param>
+        /// <returns>The condition, translatable by every provider.</returns>
+        private static Expression<Func<ObjectRelation, bool>> OfType(KleeneStarDbContext db, string typeKey)
+        {
+            if (typeKey.All(char.IsAscii))
+            {
+                var lower = typeKey.ToLowerInvariant();
+
+                return x => x.TypeKey.ToLower() == lower;
+            }
+
+            // SQLite lowers ASCII letters only, so the spellings of a key such as "ähnlich-zu"
+            // are told apart here
+            var spellings = db.ObjectRelations
+                .Select(x => x.TypeKey)
+                .Distinct()
+                .AsEnumerable()
+                .Where(x => string.Equals(x, typeKey, StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+
+            return x => spellings.Contains(x.TypeKey);
+        }
+
+        /// <summary>
         /// Returns a single relation by its unique identifier, with both ends hydrated.
         /// </summary>
         /// <param name="id">The unique identifier of the relation.</param>
@@ -62,7 +125,7 @@ namespace KleeneStar.Model
         /// Returns how many stored relations carry the supplied relation, which is the number the
         /// type administration judges a change by and the delete guards against.
         /// </summary>
-        /// <param name="typeKey">The key of the relation.</param>
+        /// <param name="typeKey">The key of the relation type, ignoring case.</param>
         /// <returns>The number of relations.</returns>
         public static int CountObjectRelations(string typeKey)
         {
@@ -73,7 +136,7 @@ namespace KleeneStar.Model
 
             using var db = CreateDbContext();
 
-            return db.ObjectRelations.Count(x => x.TypeKey == typeKey);
+            return db.ObjectRelations.Count(OfType(db, typeKey));
         }
 
         /// <summary>
