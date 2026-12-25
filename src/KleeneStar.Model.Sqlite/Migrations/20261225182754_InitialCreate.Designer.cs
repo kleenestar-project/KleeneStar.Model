@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 [DbContext(typeof(KleeneStarDbContext))]
-[Migration("20261224061415_ChangeAttributeIndex")]
-partial class _20261224061415_ChangeAttributeIndex
+[Migration("20261225182754_InitialCreate")]
+partial class _20261225182754_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)

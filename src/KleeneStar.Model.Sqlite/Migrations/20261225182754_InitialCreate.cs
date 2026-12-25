@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20261223195055_InitialCreate : Migration
+public partial class _20261225182754_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -429,7 +429,7 @@ public partial class _20261223195055_InitialCreate : Migration
                 Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
                 Commit = table.Column<Guid>(type: "TEXT", nullable: false),
                 Field = table.Column<Guid>(type: "TEXT", nullable: true),
-                Name = table.Column<string>(type: "TEXT", nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 400, nullable: false),
                 OldValue = table.Column<string>(type: "TEXT", nullable: true),
                 NewValue = table.Column<string>(type: "TEXT", nullable: true),
                 Ordinal = table.Column<int>(type: "INTEGER", nullable: false, defaultValue: 0)
@@ -3243,6 +3243,11 @@ public partial class _20261223195055_InitialCreate : Migration
             name: "IX_Change_Commit_Ordinal",
             table: "Change",
             columns: new[] { "Commit", "Ordinal" });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_Change_Field_Name",
+            table: "Change",
+            columns: new[] { "Field", "Name" });
 
         migrationBuilder.CreateIndex(
             name: "IX_Class_Blueprint",
