@@ -68,7 +68,14 @@ namespace KleeneStar.Model.Entities
         /// date fields of their class. Appended after <see cref="Gantt"/> because the enum
         /// is persisted by ordinal and therefore append-only.
         /// </summary>
-        Scheduler
+        Scheduler,
+
+        /// <summary>
+        /// Graph view that draws the objects and what connects them: reference fields,
+        /// relations and the object hierarchy. Appended after <see cref="Scheduler"/>
+        /// because the enum is persisted by ordinal and therefore append-only.
+        /// </summary>
+        Graph
     }
 
     /// <summary>
@@ -101,6 +108,7 @@ namespace KleeneStar.Model.Entities
                 ObjectViewType.Assets => Guid.Parse("8B3D52A9-A1EF-4C7C-9E4B-2F6A83D5BF08"),
                 ObjectViewType.Gantt => Guid.Parse("9C4E63BA-B2FA-4D8D-AF5C-306B94E6C019"),
                 ObjectViewType.Scheduler => Guid.Parse("AD5F74CB-C30B-4E9E-B06D-417CA5F7D12A"),
+                ObjectViewType.Graph => Guid.Parse("BE6085DC-D41C-4FAF-C17E-528DB6A8E23B"),
                 _ => Guid.Empty
             };
         }
@@ -122,6 +130,7 @@ namespace KleeneStar.Model.Entities
                 ObjectViewType.Assets => "kleenestar.core:object.view.assets.label",
                 ObjectViewType.Gantt => "kleenestar.core:object.view.gantt.label",
                 ObjectViewType.Scheduler => "kleenestar.core:object.view.scheduler.label",
+                ObjectViewType.Graph => "kleenestar.core:object.view.graph.label",
                 _ => null
             };
         }
@@ -146,6 +155,7 @@ namespace KleeneStar.Model.Entities
                 ObjectViewType.Assets => "kleenestar.core:object.view.assets.description",
                 ObjectViewType.Gantt => "kleenestar.core:object.view.gantt.description",
                 ObjectViewType.Scheduler => "kleenestar.core:object.view.scheduler.description",
+                ObjectViewType.Graph => "kleenestar.core:object.view.graph.description",
                 _ => null
             };
         }
@@ -167,6 +177,7 @@ namespace KleeneStar.Model.Entities
                 ObjectViewType.Assets => new IconCubes(),
                 ObjectViewType.Gantt => new IconChartGantt(),
                 ObjectViewType.Scheduler => new IconCalendarDays(),
+                ObjectViewType.Graph => new IconDiagramProject(),
                 _ => null
             };
         }
