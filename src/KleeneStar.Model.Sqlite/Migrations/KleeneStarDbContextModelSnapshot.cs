@@ -15,7 +15,7 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227100611_InitialCreate";
+    public override string LastMigrationId => "20261227200646_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2731,6 +2731,82 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ImportRun");
             });
 
+        modelBuilder.Entity("KleeneStar.Model.Entities.InboundMail", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("INTEGER");
+
+                b.Property<Guid?>("CommentId")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Folder")
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<Guid?>("InboxId")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("MessageId")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("NextAttempt")
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid?>("ObjectId")
+                    .HasColumnType("TEXT");
+
+                b.Property<byte[]>("Raw")
+                    .HasColumnType("BLOB");
+
+                b.Property<string>("Reason")
+                    .HasMaxLength(512)
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("Received")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Sender")
+                    .HasMaxLength(320)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("State")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Subject")
+                    .HasMaxLength(998)
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("Version")
+                    .IsConcurrencyToken()
+                    .HasColumnType("TEXT");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("Id")
+                    .IsUnique();
+
+                b.HasIndex("MessageId")
+                    .IsUnique();
+
+                b.HasIndex("Sender", "Received");
+
+                b.HasIndex("State", "NextAttempt");
+
+                b.ToTable("InboundMail");
+            });
+
         modelBuilder.Entity("KleeneStar.Model.Entities.Insight", b =>
             {
                 b.Property<int>("RawId")
@@ -3169,6 +3245,72 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ColumnId");
 
                 b.ToTable("KindDashboardWidget");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.MailInbox", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<bool>("AcceptUnknown")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Address")
+                    .HasMaxLength(320)
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("ClassId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Class");
+
+                b.Property<DateTime>("Created")
+                    .HasColumnType("TEXT");
+
+                b.Property<bool>("Enabled")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Folder")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<string>("Mapping")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("OwnerId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Owner");
+
+                b.Property<DateTime>("Updated")
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Workspace");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("ClassId");
+
+                b.HasIndex("Id")
+                    .IsUnique();
+
+                b.HasIndex("WorkspaceId", "Name")
+                    .IsUnique();
+
+                b.ToTable("MailInbox");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.MailMessage", b =>
@@ -6747,6 +6889,23 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Column");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.MailInbox", b =>
+            {
+                b.HasOne("KleeneStar.Model.Entities.Class", null)
+                    .WithMany()
+                    .HasForeignKey("ClassId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("KleeneStar.Model.Entities.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.Object", b =>

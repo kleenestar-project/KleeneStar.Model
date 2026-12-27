@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20261227100611_InitialCreate : Migration
+public partial class _20261227200646_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -147,6 +147,33 @@ public partial class _20261227100611_InitialCreate : Migration
             {
                 table.PrimaryKey("PK_Group", x => x.Id);
                 table.UniqueConstraint("AK_Group_Guid", x => x.Guid);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "InboundMail",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                MessageId = table.Column<string>(type: "TEXT", maxLength: 512, nullable: false),
+                Folder = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                Sender = table.Column<string>(type: "TEXT", maxLength: 320, nullable: true),
+                Subject = table.Column<string>(type: "TEXT", maxLength: 998, nullable: true),
+                Raw = table.Column<byte[]>(type: "BLOB", nullable: true),
+                State = table.Column<int>(type: "INTEGER", nullable: false),
+                Reason = table.Column<string>(type: "TEXT", maxLength: 512, nullable: true),
+                InboxId = table.Column<Guid>(type: "TEXT", nullable: true),
+                ObjectId = table.Column<Guid>(type: "TEXT", nullable: true),
+                CommentId = table.Column<Guid>(type: "TEXT", nullable: true),
+                Attempts = table.Column<int>(type: "INTEGER", nullable: false),
+                NextAttempt = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Version = table.Column<Guid>(type: "TEXT", nullable: false),
+                Received = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_InboundMail", x => x.Id);
             });
 
         migrationBuilder.CreateTable(
@@ -1698,6 +1725,42 @@ public partial class _20261227100611_InitialCreate : Migration
                 table.ForeignKey(
                     name: "FK_ImportDefinition_Workspace_WorkspaceId",
                     column: x => x.WorkspaceId,
+                    principalTable: "Workspace",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "MailInbox",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Workspace = table.Column<Guid>(type: "TEXT", nullable: false),
+                Class = table.Column<Guid>(type: "TEXT", nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Folder = table.Column<string>(type: "TEXT", maxLength: 256, nullable: false),
+                Address = table.Column<string>(type: "TEXT", maxLength: 320, nullable: true),
+                Mapping = table.Column<string>(type: "TEXT", nullable: true),
+                AcceptUnknown = table.Column<bool>(type: "INTEGER", nullable: false),
+                Enabled = table.Column<bool>(type: "INTEGER", nullable: false),
+                Owner = table.Column<Guid>(type: "TEXT", nullable: false),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_MailInbox", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_MailInbox_Class_Class",
+                    column: x => x.Class,
+                    principalTable: "Class",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_MailInbox_Workspace_Workspace",
+                    column: x => x.Workspace,
                     principalTable: "Workspace",
                     principalColumn: "Guid",
                     onDelete: ReferentialAction.Cascade);
@@ -3626,6 +3689,28 @@ public partial class _20261227100611_InitialCreate : Migration
             unique: true);
 
         migrationBuilder.CreateIndex(
+            name: "IX_InboundMail_Guid",
+            table: "InboundMail",
+            column: "Guid",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_InboundMail_MessageId",
+            table: "InboundMail",
+            column: "MessageId",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_InboundMail_Sender_Received",
+            table: "InboundMail",
+            columns: new[] { "Sender", "Received" });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_InboundMail_State_NextAttempt",
+            table: "InboundMail",
+            columns: new[] { "State", "NextAttempt" });
+
+        migrationBuilder.CreateIndex(
             name: "IX_Insight_Creator",
             table: "Insight",
             column: "Creator");
@@ -3695,6 +3780,23 @@ public partial class _20261227100611_InitialCreate : Migration
             name: "IX_KindDashboardWidget_Column",
             table: "KindDashboardWidget",
             column: "Column");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_MailInbox_Class",
+            table: "MailInbox",
+            column: "Class");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_MailInbox_Guid",
+            table: "MailInbox",
+            column: "Guid",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_MailInbox_Workspace_Name",
+            table: "MailInbox",
+            columns: new[] { "Workspace", "Name" },
+            unique: true);
 
         migrationBuilder.CreateIndex(
             name: "IX_MailMessage_Guid",
@@ -4310,6 +4412,9 @@ public partial class _20261227100611_InitialCreate : Migration
             name: "ImportRun");
 
         migrationBuilder.DropTable(
+            name: "InboundMail");
+
+        migrationBuilder.DropTable(
             name: "InsightBookmark");
 
         migrationBuilder.DropTable(
@@ -4326,6 +4431,9 @@ public partial class _20261227100611_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "KindDashboardWidget");
+
+        migrationBuilder.DropTable(
+            name: "MailInbox");
 
         migrationBuilder.DropTable(
             name: "MailMessage");

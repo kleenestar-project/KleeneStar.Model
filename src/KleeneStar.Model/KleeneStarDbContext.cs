@@ -460,6 +460,16 @@ namespace KleeneStar.Model
         public DbSet<MailMessage> MailMessages { get; set; }
 
         /// <summary>
+        /// Gets or sets the intakes of incoming mail.
+        /// </summary>
+        public DbSet<MailInbox> MailInboxes { get; set; }
+
+        /// <summary>
+        /// Gets or sets the log of incoming mail.
+        /// </summary>
+        public DbSet<InboundMail> InboundMails { get; set; }
+
+        /// <summary>
         /// Gets or sets the connections of the workspaces to other systems.
         /// </summary>
         public DbSet<Webhook> Webhooks { get; set; }

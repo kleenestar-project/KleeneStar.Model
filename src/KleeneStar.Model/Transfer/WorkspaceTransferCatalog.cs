@@ -163,6 +163,7 @@ namespace KleeneStar.Model.Transfer
                 Renamed = [new WorkspaceTransferRename("ClassId", "ClassIds")]
             },
             Owned("Webhook", "WorkspaceId", "Workspace"),
+            Owned("MailInbox", "WorkspaceId", "Workspace", new WorkspaceTransferReference("ClassId", "Class"), new WorkspaceTransferReference("OwnerId", "Identity")),
             Owned("ImportDefinition", "WorkspaceId", "Workspace", new WorkspaceTransferReference("ClassId", "Class"), new WorkspaceTransferReference("CreatorId", "Identity")),
             Owned("ImportLink", "DefinitionId", "ImportDefinition", new WorkspaceTransferReference("ObjectId", "Object")),
             Owned("AppointmentCalendarSource", "WorkspaceId", "Workspace", new WorkspaceTransferReference("CreatedById", "Identity")),
@@ -278,6 +279,7 @@ namespace KleeneStar.Model.Transfer
             Excluded("AutomationJobStep", "runtime log of the queue"),
             Excluded("AutomationRuleBookmark", "per-user bookmark"),
             Excluded("MailMessage", "outbox of the mail plugin"),
+            Excluded("InboundMail", "intake log of the mail plugin"),
             Excluded("ObjectCreation", "runtime record of a creation run"),
             Excluded("ImportRun", "runtime log of the imports"),
             Excluded("ObjectOperation", "runtime record of an operation"),
