@@ -1,4 +1,4 @@
-using KleeneStar.Model.Entities;
+﻿using KleeneStar.Model.Entities;
 using Microsoft.EntityFrameworkCore;
 using WebExpress.WebIndex.Queries;
 
@@ -270,6 +270,21 @@ namespace KleeneStar.Model
         /// Gets or sets the hierarchy paths the users defined themselves.
         /// </summary>
         public DbSet<HierarchyPath> HierarchyPaths { get; set; }
+
+        /// <summary>
+        /// Gets or sets the imports of the workspaces.
+        /// </summary>
+        public DbSet<ImportDefinition> ImportDefinitions { get; set; }
+
+        /// <summary>
+        /// Gets or sets the runs of the imports.
+        /// </summary>
+        public DbSet<ImportRun> ImportRuns { get; set; }
+
+        /// <summary>
+        /// Gets or sets the objects the rows of the imports became.
+        /// </summary>
+        public DbSet<ImportLink> ImportLinks { get; set; }
 
         /// <summary>
         /// Gets or sets the group-to-policy grants the permission dialogs administer.

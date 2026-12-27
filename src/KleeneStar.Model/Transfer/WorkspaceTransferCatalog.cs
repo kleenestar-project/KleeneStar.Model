@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -163,6 +163,8 @@ namespace KleeneStar.Model.Transfer
                 Renamed = [new WorkspaceTransferRename("ClassId", "ClassIds")]
             },
             Owned("Webhook", "WorkspaceId", "Workspace"),
+            Owned("ImportDefinition", "WorkspaceId", "Workspace", new WorkspaceTransferReference("ClassId", "Class"), new WorkspaceTransferReference("CreatorId", "Identity")),
+            Owned("ImportLink", "DefinitionId", "ImportDefinition", new WorkspaceTransferReference("ObjectId", "Object")),
             Owned("AppointmentCalendarSource", "WorkspaceId", "Workspace", new WorkspaceTransferReference("CreatedById", "Identity")),
             Owned("KanbanBoard", "WorkspaceId", "Workspace"),
             Owned("KindDashboard", "WorkspaceId", "Workspace"),
@@ -277,6 +279,7 @@ namespace KleeneStar.Model.Transfer
             Excluded("AutomationRuleBookmark", "per-user bookmark"),
             Excluded("MailMessage", "outbox of the mail plugin"),
             Excluded("ObjectCreation", "runtime record of a creation run"),
+            Excluded("ImportRun", "runtime log of the imports"),
             Excluded("ObjectOperation", "runtime record of an operation"),
             Excluded("ObjectOperationItem", "runtime record of an operation"),
             Excluded("ObjectPath", "index, rebuilt after an import"),

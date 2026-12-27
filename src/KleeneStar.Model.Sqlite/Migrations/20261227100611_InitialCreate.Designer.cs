@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 [DbContext(typeof(KleeneStarDbContext))]
-[Migration("20261225182754_InitialCreate")]
-partial class _20261225182754_InitialCreate
+[Migration("20261227100611_InitialCreate")]
+partial class _20261227100611_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -2546,6 +2546,187 @@ partial class _20261225182754_InitialCreate
                 b.HasIndex("OwnerId");
 
                 b.ToTable("IdentitySession");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.ImportDefinition", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<int>("Behavior")
+                    .HasColumnType("INTEGER");
+
+                b.Property<Guid>("ClassId")
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("Created")
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Creator");
+
+                b.Property<bool>("Enabled")
+                    .HasColumnType("INTEGER");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<int>("IntervalMinutes")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("KeyColumn")
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime?>("LockedUntil")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Mapping")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime?>("NextRun")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Schedule")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Settings")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("SourceType")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("TimeOfDay")
+                    .HasMaxLength(8)
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("Updated")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Weekday")
+                    .HasColumnType("INTEGER");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("ClassId");
+
+                b.HasIndex("CreatorId");
+
+                b.HasIndex("Id")
+                    .IsUnique();
+
+                b.HasIndex("WorkspaceId");
+
+                b.ToTable("ImportDefinition");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.ImportLink", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<Guid>("DefinitionId")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ExternalKey")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<Guid>("ObjectId")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("Id")
+                    .IsUnique();
+
+                b.HasIndex("ObjectId");
+
+                b.HasIndex("DefinitionId", "ExternalKey")
+                    .IsUnique();
+
+                b.ToTable("ImportLink");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.ImportRun", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<int>("CreatedCount")
+                    .HasColumnType("INTEGER");
+
+                b.Property<Guid>("DefinitionId")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Failed")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime?>("Finished")
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<string>("Log")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Read")
+                    .HasColumnType("INTEGER");
+
+                b.Property<bool>("Scheduled")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("Skipped")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime>("Started")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Status")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("Unchanged")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("UpdatedCount")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("Id")
+                    .IsUnique();
+
+                b.HasIndex("DefinitionId", "Started");
+
+                b.ToTable("ImportRun");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.Insight", b =>
@@ -6410,6 +6591,68 @@ partial class _20261225182754_InitialCreate
                     .IsRequired();
 
                 b.Navigation("Owner");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.ImportDefinition", b =>
+            {
+                b.HasOne("KleeneStar.Model.Entities.Class", "Class")
+                    .WithMany()
+                    .HasForeignKey("ClassId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("KleeneStar.Model.Entities.Identity", "Creator")
+                    .WithMany()
+                    .HasForeignKey("CreatorId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("KleeneStar.Model.Entities.Workspace", "Workspace")
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Class");
+
+                b.Navigation("Creator");
+
+                b.Navigation("Workspace");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.ImportLink", b =>
+            {
+                b.HasOne("KleeneStar.Model.Entities.ImportDefinition", "Definition")
+                    .WithMany()
+                    .HasForeignKey("DefinitionId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("KleeneStar.Model.Entities.Object", "Object")
+                    .WithMany()
+                    .HasForeignKey("ObjectId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Definition");
+
+                b.Navigation("Object");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.ImportRun", b =>
+            {
+                b.HasOne("KleeneStar.Model.Entities.ImportDefinition", "Definition")
+                    .WithMany()
+                    .HasForeignKey("DefinitionId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Definition");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.Insight", b =>

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20261225182754_InitialCreate : Migration
+public partial class _20261227100611_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -1654,6 +1654,56 @@ public partial class _20261225182754_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
+            name: "ImportDefinition",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                WorkspaceId = table.Column<Guid>(type: "TEXT", nullable: false),
+                ClassId = table.Column<Guid>(type: "TEXT", nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
+                SourceType = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Settings = table.Column<string>(type: "TEXT", nullable: true),
+                Mapping = table.Column<string>(type: "TEXT", nullable: true),
+                KeyColumn = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                Behavior = table.Column<int>(type: "INTEGER", nullable: false),
+                Schedule = table.Column<int>(type: "INTEGER", nullable: false),
+                IntervalMinutes = table.Column<int>(type: "INTEGER", nullable: false),
+                TimeOfDay = table.Column<string>(type: "TEXT", maxLength: 8, nullable: true),
+                Weekday = table.Column<int>(type: "INTEGER", nullable: false),
+                Enabled = table.Column<bool>(type: "INTEGER", nullable: false),
+                Creator = table.Column<Guid>(type: "TEXT", nullable: true),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false),
+                NextRun = table.Column<DateTime>(type: "TEXT", nullable: true),
+                LockedUntil = table.Column<DateTime>(type: "TEXT", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_ImportDefinition", x => x.Id);
+                table.UniqueConstraint("AK_ImportDefinition_Guid", x => x.Guid);
+                table.ForeignKey(
+                    name: "FK_ImportDefinition_Class_ClassId",
+                    column: x => x.ClassId,
+                    principalTable: "Class",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_ImportDefinition_Identity_Creator",
+                    column: x => x.Creator,
+                    principalTable: "Identity",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.SetNull);
+                table.ForeignKey(
+                    name: "FK_ImportDefinition_Workspace_WorkspaceId",
+                    column: x => x.WorkspaceId,
+                    principalTable: "Workspace",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
             name: "Priority",
             columns: table => new
             {
@@ -1973,6 +2023,37 @@ public partial class _20261225182754_InitialCreate : Migration
                     name: "FK_FormTab_Form_Form",
                     column: x => x.Form,
                     principalTable: "Form",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "ImportRun",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                DefinitionId = table.Column<Guid>(type: "TEXT", nullable: false),
+                Started = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Finished = table.Column<DateTime>(type: "TEXT", nullable: true),
+                Status = table.Column<int>(type: "INTEGER", nullable: false),
+                Scheduled = table.Column<bool>(type: "INTEGER", nullable: false),
+                Read = table.Column<int>(type: "INTEGER", nullable: false),
+                CreatedCount = table.Column<int>(type: "INTEGER", nullable: false),
+                UpdatedCount = table.Column<int>(type: "INTEGER", nullable: false),
+                Unchanged = table.Column<int>(type: "INTEGER", nullable: false),
+                Skipped = table.Column<int>(type: "INTEGER", nullable: false),
+                Failed = table.Column<int>(type: "INTEGER", nullable: false),
+                Log = table.Column<string>(type: "TEXT", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_ImportRun", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_ImportRun_ImportDefinition_DefinitionId",
+                    column: x => x.DefinitionId,
+                    principalTable: "ImportDefinition",
                     principalColumn: "Guid",
                     onDelete: ReferentialAction.Cascade);
             });
@@ -2531,6 +2612,34 @@ public partial class _20261225182754_InitialCreate : Migration
                 table.ForeignKey(
                     name: "FK_Comment_Object_Object",
                     column: x => x.Object,
+                    principalTable: "Object",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "ImportLink",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                DefinitionId = table.Column<Guid>(type: "TEXT", nullable: false),
+                ExternalKey = table.Column<string>(type: "TEXT", maxLength: 512, nullable: false),
+                ObjectId = table.Column<Guid>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_ImportLink", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_ImportLink_ImportDefinition_DefinitionId",
+                    column: x => x.DefinitionId,
+                    principalTable: "ImportDefinition",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_ImportLink_Object_ObjectId",
+                    column: x => x.ObjectId,
                     principalTable: "Object",
                     principalColumn: "Guid",
                     onDelete: ReferentialAction.Cascade);
@@ -3468,6 +3577,55 @@ public partial class _20261225182754_InitialCreate : Migration
             column: "Owner");
 
         migrationBuilder.CreateIndex(
+            name: "IX_ImportDefinition_ClassId",
+            table: "ImportDefinition",
+            column: "ClassId");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ImportDefinition_Creator",
+            table: "ImportDefinition",
+            column: "Creator");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ImportDefinition_Guid",
+            table: "ImportDefinition",
+            column: "Guid",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ImportDefinition_WorkspaceId",
+            table: "ImportDefinition",
+            column: "WorkspaceId");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ImportLink_DefinitionId_ExternalKey",
+            table: "ImportLink",
+            columns: new[] { "DefinitionId", "ExternalKey" },
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ImportLink_Guid",
+            table: "ImportLink",
+            column: "Guid",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ImportLink_ObjectId",
+            table: "ImportLink",
+            column: "ObjectId");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ImportRun_DefinitionId_Started",
+            table: "ImportRun",
+            columns: new[] { "DefinitionId", "Started" });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ImportRun_Guid",
+            table: "ImportRun",
+            column: "Guid",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
             name: "IX_Insight_Creator",
             table: "Insight",
             column: "Creator");
@@ -4146,6 +4304,12 @@ public partial class _20261225182754_InitialCreate : Migration
             name: "IdentitySession");
 
         migrationBuilder.DropTable(
+            name: "ImportLink");
+
+        migrationBuilder.DropTable(
+            name: "ImportRun");
+
+        migrationBuilder.DropTable(
             name: "InsightBookmark");
 
         migrationBuilder.DropTable(
@@ -4300,6 +4464,9 @@ public partial class _20261225182754_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "FormTab");
+
+        migrationBuilder.DropTable(
+            name: "ImportDefinition");
 
         migrationBuilder.DropTable(
             name: "KanbanBoard");
