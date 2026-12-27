@@ -9,7 +9,7 @@ namespace KleeneStar.Model
     /// application, providing access to the application's data entities and 
     /// database operations.
     /// </summary>
-    public class KleeneStarDbContext : DbContext, IQueryContext
+    public partial class KleeneStarDbContext : DbContext, IQueryContext
     {
         /// <summary>
         /// Gets or sets the collection of categories.
@@ -270,6 +270,26 @@ namespace KleeneStar.Model
         /// Gets or sets the hierarchy paths the users defined themselves.
         /// </summary>
         public DbSet<HierarchyPath> HierarchyPaths { get; set; }
+
+        /// <summary>
+        /// Gets or sets the service portals.
+        /// </summary>
+        public DbSet<ServicePortal> ServicePortals { get; set; }
+
+        /// <summary>
+        /// Gets or sets the organizations.
+        /// </summary>
+        public DbSet<Organization> Organizations { get; set; }
+
+        /// <summary>
+        /// Gets or sets the service requests objects were ordered with.
+        /// </summary>
+        public DbSet<ObjectServiceRequest> ObjectServiceRequests { get; set; }
+
+        /// <summary>
+        /// Gets or sets the shares with groups and organizations.
+        /// </summary>
+        public DbSet<ObjectAudienceShare> ObjectAudienceShares { get; set; }
 
         /// <summary>
         /// Gets or sets the imports of the workspaces.

@@ -1,4 +1,4 @@
-using KleeneStar.Model.Entities;
+﻿using KleeneStar.Model.Entities;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -50,6 +50,20 @@ namespace KleeneStar.Model
             var start = prefix + "-";
 
             return [.. db.ObjectKeyAliases.AsNoTracking().Where(x => x.Key.StartsWith(start)).Select(x => x.Key)];
+        }
+
+        /// <summary>
+        /// Returns the keys ever given out under a prefix, those of deleted objects included.
+        /// </summary>
+        /// <param name="prefix">The workspace key.</param>
+        /// <returns>The keys.</returns>
+        public static IReadOnlyList<string> GetIssuedKeysWithPrefix(string prefix)
+        {
+            using var db = CreateDbContext();
+
+            var start = prefix + "-";
+
+            return [.. db.IssuedObjectKeys.AsNoTracking().Where(x => x.Key.StartsWith(start)).Select(x => x.Key)];
         }
 
         /// <summary>

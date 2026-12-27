@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20261227200646_InitialCreate : Migration
+public partial class _20261227225720_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -174,6 +174,20 @@ public partial class _20261227200646_InitialCreate : Migration
             constraints: table =>
             {
                 table.PrimaryKey("PK_InboundMail", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "IssuedObjectKey",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Key = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_IssuedObjectKey", x => x.Id);
             });
 
         migrationBuilder.CreateTable(
@@ -352,6 +366,50 @@ public partial class _20261227200646_InitialCreate : Migration
             constraints: table =>
             {
                 table.PrimaryKey("PK_ObjectRelationType", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "Organization",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Description = table.Column<string>(type: "TEXT", nullable: true),
+                Parent = table.Column<Guid>(type: "TEXT", nullable: true),
+                Tenants = table.Column<string>(type: "TEXT", nullable: true),
+                Groups = table.Column<string>(type: "TEXT", nullable: true),
+                Identities = table.Column<string>(type: "TEXT", nullable: true),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_Organization", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "ServicePortal",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Key = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Description = table.Column<string>(type: "TEXT", nullable: true),
+                Icon = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                Background = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                Active = table.Column<bool>(type: "INTEGER", nullable: false),
+                Tenants = table.Column<string>(type: "TEXT", nullable: true),
+                Groups = table.Column<string>(type: "TEXT", nullable: true),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_ServicePortal", x => x.Id);
             });
 
         migrationBuilder.CreateTable(
@@ -1872,6 +1930,9 @@ public partial class _20261227200646_InitialCreate : Migration
                 Icon = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
                 State = table.Column<int>(type: "INTEGER", nullable: false),
                 Presets = table.Column<string>(type: "TEXT", nullable: true),
+                ServiceRequest = table.Column<bool>(type: "INTEGER", nullable: false),
+                Portals = table.Column<string>(type: "TEXT", nullable: true),
+                PortalFields = table.Column<string>(type: "TEXT", nullable: true),
                 Class = table.Column<Guid>(type: "TEXT", nullable: false),
                 Created = table.Column<DateTime>(type: "TEXT", nullable: false),
                 Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
@@ -2709,6 +2770,29 @@ public partial class _20261227200646_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
+            name: "ObjectAudienceShare",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Object = table.Column<Guid>(type: "TEXT", nullable: false),
+                Group = table.Column<Guid>(type: "TEXT", nullable: true),
+                Organization = table.Column<Guid>(type: "TEXT", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_ObjectAudienceShare", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_ObjectAudienceShare_Object_Object",
+                    column: x => x.Object,
+                    principalTable: "Object",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
             name: "ObjectDraft",
             columns: table => new
             {
@@ -2854,6 +2938,27 @@ public partial class _20261227200646_InitialCreate : Migration
                     principalTable: "Object",
                     principalColumn: "Guid",
                     onDelete: ReferentialAction.Restrict);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "ObjectServiceRequest",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Object = table.Column<Guid>(type: "TEXT", nullable: false),
+                Template = table.Column<Guid>(type: "TEXT", nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_ObjectServiceRequest", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_ObjectServiceRequest_Object_Object",
+                    column: x => x.Object,
+                    principalTable: "Object",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
             });
 
         migrationBuilder.CreateTable(
@@ -3750,6 +3855,12 @@ public partial class _20261227200646_InitialCreate : Migration
             unique: true);
 
         migrationBuilder.CreateIndex(
+            name: "IX_IssuedObjectKey_Key",
+            table: "IssuedObjectKey",
+            column: "Key",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
             name: "IX_KanbanBoard_Workspace_Kind_View",
             table: "KanbanBoard",
             columns: new[] { "Workspace", "Kind", "View" },
@@ -3869,6 +3980,11 @@ public partial class _20261227200646_InitialCreate : Migration
             columns: new[] { "Workspace", "Kind" });
 
         migrationBuilder.CreateIndex(
+            name: "IX_ObjectAudienceShare_Object",
+            table: "ObjectAudienceShare",
+            column: "Object");
+
+        migrationBuilder.CreateIndex(
             name: "IX_ObjectCreation_Key",
             table: "ObjectCreation",
             column: "Key",
@@ -3968,6 +4084,12 @@ public partial class _20261227200646_InitialCreate : Migration
             unique: true);
 
         migrationBuilder.CreateIndex(
+            name: "IX_ObjectServiceRequest_Object",
+            table: "ObjectServiceRequest",
+            column: "Object",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
             name: "IX_ObjectShare_Identity",
             table: "ObjectShare",
             column: "Identity");
@@ -4010,6 +4132,12 @@ public partial class _20261227200646_InitialCreate : Migration
             name: "IX_ObjectWatcher_Object_Identity",
             table: "ObjectWatcher",
             columns: new[] { "Object", "Identity" },
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_Organization_Guid",
+            table: "Organization",
+            column: "Guid",
             unique: true);
 
         migrationBuilder.CreateIndex(
@@ -4087,6 +4215,18 @@ public partial class _20261227200646_InitialCreate : Migration
             name: "IX_SecurityLevel_Class_Name",
             table: "SecurityLevel",
             columns: new[] { "Class", "Name" },
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ServicePortal_Guid",
+            table: "ServicePortal",
+            column: "Guid",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ServicePortal_Key",
+            table: "ServicePortal",
+            column: "Key",
             unique: true);
 
         migrationBuilder.CreateIndex(
@@ -4424,6 +4564,9 @@ public partial class _20261227200646_InitialCreate : Migration
             name: "InsightView");
 
         migrationBuilder.DropTable(
+            name: "IssuedObjectKey");
+
+        migrationBuilder.DropTable(
             name: "KanbanBoardColumn");
 
         migrationBuilder.DropTable(
@@ -4443,6 +4586,9 @@ public partial class _20261227200646_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "NavigatorLink");
+
+        migrationBuilder.DropTable(
+            name: "ObjectAudienceShare");
 
         migrationBuilder.DropTable(
             name: "ObjectCreation");
@@ -4469,6 +4615,9 @@ public partial class _20261227200646_InitialCreate : Migration
             name: "ObjectRelationType");
 
         migrationBuilder.DropTable(
+            name: "ObjectServiceRequest");
+
+        migrationBuilder.DropTable(
             name: "ObjectShare");
 
         migrationBuilder.DropTable(
@@ -4482,6 +4631,9 @@ public partial class _20261227200646_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "ObjectWatcher");
+
+        migrationBuilder.DropTable(
+            name: "Organization");
 
         migrationBuilder.DropTable(
             name: "PasswordReset");
@@ -4500,6 +4652,9 @@ public partial class _20261227200646_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "SavedSearch");
+
+        migrationBuilder.DropTable(
+            name: "ServicePortal");
 
         migrationBuilder.DropTable(
             name: "SlaEscalationLevel");
