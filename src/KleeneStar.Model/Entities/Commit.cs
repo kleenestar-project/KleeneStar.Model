@@ -108,6 +108,13 @@ namespace KleeneStar.Model.Entities
         public string Message { get; set; }
 
         /// <summary>
+        /// Gets or sets what set the change in motion where that is not the user directly - an
+        /// automation, an AI client - or <see langword="null"/> when nothing was recorded.
+        /// <see cref="CreatedById"/> names the responsible account either way.
+        /// </summary>
+        public AuditOrigin? Origin { get; set; }
+
+        /// <summary>
         /// Gets or sets the field modifications this commit produced, in the order they were
         /// recorded. Only the fields the action touched appear here.
         /// </summary>

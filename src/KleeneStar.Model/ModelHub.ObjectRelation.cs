@@ -2,6 +2,7 @@ using KleeneStar.Model.Entities;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Linq.Expressions;
 using WebExpress.WebApp.WebRelation;
@@ -218,6 +219,33 @@ namespace KleeneStar.Model
 
             db.ObjectRelations.Remove(existing);
             db.SaveChanges();
+        }
+
+        /// <summary>
+        /// Removes a relation, provided nobody changed it since it was read.
+        /// </summary>
+        /// <param name="relationId">The id of the relation.</param>
+        /// <param name="expected">When the relation was last changed as the caller read it.</param>
+        /// <returns><see langword="false"/> when it was changed or removed meanwhile.</returns>
+        public static bool TryRemoveObjectRelation(Guid relationId, DateTime expected)
+        {
+            using var db = CreateDbContext();
+
+            // comparison and write are one step: nobody writes in between
+            using var transaction = db.Database.IsRelational() ? db.Database.BeginTransaction(IsolationLevel.Serializable) : null;
+
+            var existing = db.ObjectRelations.FirstOrDefault(x => x.Id == relationId);
+
+            if (existing is null || existing.Updated.Ticks != expected.Ticks)
+            {
+                return false;
+            }
+
+            db.ObjectRelations.Remove(existing);
+            db.SaveChanges();
+            transaction?.Commit();
+
+            return true;
         }
     }
 }

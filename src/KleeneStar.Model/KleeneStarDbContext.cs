@@ -480,6 +480,11 @@ namespace KleeneStar.Model
         public DbSet<MailMessage> MailMessages { get; set; }
 
         /// <summary>
+        /// Gets or sets the used confirmations of the MCP server.
+        /// </summary>
+        public DbSet<McpConfirmation> McpConfirmations { get; set; }
+
+        /// <summary>
         /// Gets or sets the intakes of incoming mail.
         /// </summary>
         public DbSet<MailInbox> MailInboxes { get; set; }

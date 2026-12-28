@@ -2,6 +2,7 @@ using KleeneStar.Model.Entities;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 
 namespace KleeneStar.Model
@@ -200,13 +201,33 @@ namespace KleeneStar.Model
         /// </summary>
         /// <param name="approval">The approval carrying the new state and the version it was read at.</param>
         /// <param name="decision">The decision to record with it, or <see langword="null"/>.</param>
+        /// <param name="objectVersion">
+        /// The revision the object has to be at, compared in the same transaction, or
+        /// <see langword="null"/> for any.
+        /// </param>
         /// <returns><see langword="true"/> when written; <see langword="false"/> when somebody was
         /// faster, or the approver had already decided the step.</returns>
-        public static bool UpdateApproval(Approval approval, ApprovalDecision decision)
+        /// <exception cref="ObjectVersionConflictException">
+        /// The object is at another revision; nothing was written.
+        /// </exception>
+        public static bool UpdateApproval(Approval approval, ApprovalDecision decision, int? objectVersion = null)
         {
             ArgumentNullException.ThrowIfNull(approval);
 
             using var db = CreateDbContext();
+
+            // comparison and write are one step: no commit joins the object's chain in between
+            using var transaction = objectVersion.HasValue && db.Database.IsRelational() ? db.Database.BeginTransaction(IsolationLevel.Serializable) : null;
+
+            if (objectVersion is int number)
+            {
+                var head = db.Commits.Where(x => x.ObjectId == approval.ObjectId).Max(x => (int?)x.Number) ?? 0;
+
+                if (head != number)
+                {
+                    throw new ObjectVersionConflictException(approval.ObjectId, number, head);
+                }
+            }
 
             var stored = db.Approvals.FirstOrDefault(x => x.Id == approval.Id);
 
@@ -230,6 +251,7 @@ namespace KleeneStar.Model
             try
             {
                 db.SaveChanges();
+                transaction?.Commit();
             }
             catch (DbUpdateException)
             {

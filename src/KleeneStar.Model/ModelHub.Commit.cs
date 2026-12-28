@@ -191,8 +191,18 @@ namespace KleeneStar.Model
         /// <param name="removals">
         /// The ids of the value rows to delete. May be <c>null</c>.
         /// </param>
+        /// <param name="row">
+        /// The object row to write in the same transaction, or <c>null</c> when the caller wrote
+        /// it already.
+        /// </param>
+        /// <param name="expected">
+        /// The revision the change was made on, or <c>null</c> to append on whatever is the head.
+        /// </param>
         /// <returns>The appended commit, carrying its assigned number and predecessor.</returns>
-        public static Commit AddCommit(Commit commit, IEnumerable<Value> upserts, IEnumerable<Guid> removals)
+        /// <exception cref="ObjectVersionConflictException">
+        /// The head is no longer the expected revision; nothing was written.
+        /// </exception>
+        public static Commit AddCommit(Commit commit, IEnumerable<Value> upserts, IEnumerable<Guid> removals, Entities.Object row = null, int? expected = null)
         {
             ArgumentNullException.ThrowIfNull(commit);
 
@@ -204,6 +214,11 @@ namespace KleeneStar.Model
                 .Where(x => x.ObjectId == commit.ObjectId)
                 .OrderByDescending(x => x.Number)
                 .FirstOrDefault();
+
+            if (expected is int number && (head?.Number ?? 0) != number)
+            {
+                throw new ObjectVersionConflictException(commit.ObjectId, number, head?.Number ?? 0);
+            }
 
             commit.ParentId = head?.Id;
             commit.Number = (head?.Number ?? 0) + 1;
@@ -227,7 +242,22 @@ namespace KleeneStar.Model
 
             ApplyValues(db, upserts, removals);
 
-            db.SaveChanges();
+            if (row is not null)
+            {
+                db.UpdateEntity(row);
+            }
+
+            try
+            {
+                db.SaveChanges();
+            }
+            catch (DbUpdateException ex) when (expected is not null && GetHeadNumber(commit.ObjectId) != expected)
+            {
+                // another writer took the revision number between the check and the insert (a
+                // provider that does not serialize writers); the unique index refused this one
+                throw new ObjectVersionConflictException(commit.ObjectId, expected.Value, GetHeadNumber(commit.ObjectId), ex);
+            }
+
             transaction.Commit();
 
             return commit;

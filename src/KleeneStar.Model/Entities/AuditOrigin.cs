@@ -46,7 +46,12 @@ namespace KleeneStar.Model.Entities
         /// The actor is whichever identity the credential resolved to, and
         /// <see cref="AuditEvent.Agent"/> names the caller.
         /// </summary>
-        External
+        External,
+
+        /// <summary>
+        /// An AI client acting for a user through the MCP server.
+        /// </summary>
+        Mcp
     }
 
     /// <summary>
@@ -67,6 +72,7 @@ namespace KleeneStar.Model.Entities
                 AuditOrigin.User => "user",
                 AuditOrigin.Automation => "automation",
                 AuditOrigin.External => "external",
+                AuditOrigin.Mcp => "mcp",
                 _ => "system"
             };
         }
@@ -85,6 +91,7 @@ namespace KleeneStar.Model.Entities
                 AuditOrigin.User => "kleenestar.core:audit.origin.user",
                 AuditOrigin.Automation => "kleenestar.core:audit.origin.automation",
                 AuditOrigin.External => "kleenestar.core:audit.origin.external",
+                AuditOrigin.Mcp => "kleenestar.core:audit.origin.mcp",
                 _ => null
             };
         }
@@ -102,6 +109,7 @@ namespace KleeneStar.Model.Entities
                 AuditOrigin.User => TypeColorSelection.Primary.ToClass(),
                 AuditOrigin.Automation => TypeColorSelection.Info.ToClass(),
                 AuditOrigin.External => TypeColorSelection.Warning.ToClass(),
+                AuditOrigin.Mcp => TypeColorSelection.Info.ToClass(),
                 _ => TypeColorSelection.Default.ToClass()
             };
         }
@@ -119,6 +127,7 @@ namespace KleeneStar.Model.Entities
                 "user" => AuditOrigin.User,
                 "automation" => AuditOrigin.Automation,
                 "external" => AuditOrigin.External,
+                "mcp" => AuditOrigin.Mcp,
                 _ => AuditOrigin.System
             };
         }

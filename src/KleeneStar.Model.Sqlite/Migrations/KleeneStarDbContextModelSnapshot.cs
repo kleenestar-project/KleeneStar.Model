@@ -15,7 +15,7 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227225720_InitialCreate";
+    public override string LastMigrationId => "20261228174054_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1624,6 +1624,10 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("ObjectKey")
                     .HasColumnType("TEXT")
                     .HasColumnName("ObjectKey");
+
+                b.Property<int?>("Origin")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Origin");
 
                 b.Property<Guid?>("ParentId")
                     .HasColumnType("TEXT")
@@ -3461,6 +3465,36 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Maintenance");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.McpConfirmation", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<DateTime>("Expires")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Expires");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<DateTime>("Used")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Used");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("Expires");
+
+                b.HasIndex("Id")
+                    .IsUnique();
+
+                b.ToTable("McpConfirmation");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.NavigatorLink", b =>

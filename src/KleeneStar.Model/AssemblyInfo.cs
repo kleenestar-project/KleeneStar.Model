@@ -29,3 +29,7 @@
 // the poll plugin keeps the settings, options and votes of polls in the model (ModelHub.Poll)
 [assembly: InternalsVisibleTo("KleeneStar.Poll")]
 [assembly: InternalsVisibleTo("KleeneStar.Poll.Test")]
+
+// the MCP server keeps its used confirmations in the model (ModelHub.Mcp)
+[assembly: InternalsVisibleTo("KleeneStar.Mcp")]
+[assembly: InternalsVisibleTo("KleeneStar.Mcp.Test")]

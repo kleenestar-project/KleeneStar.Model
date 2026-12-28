@@ -26,6 +26,7 @@ namespace KleeneStar.Model.Entities
             new("write:workflows", Guid.Parse("41A9E5C8-72B0-4D36-8E17-C05B9F2A63D4"), "kleenestar.core:profile.tokens.scope.writeworkflows"),
             new("read:forms", Guid.Parse("9C0B4D71-58E6-42AF-B3D9-6E71A50C82B3"), "kleenestar.core:profile.tokens.scope.readforms"),
             new("write:forms", Guid.Parse("2A76F3E0-B14C-4590-8D27-51C8E0B47A96"), "kleenestar.core:profile.tokens.scope.writeforms"),
+            new("read:structure", Guid.Parse("C61D2F9A-83B4-4E70-A5C7-1F0E9B62D748"), "kleenestar.core:profile.tokens.scope.readstructure"),
             new("admin:tenant", Guid.Parse("7E304B85-9AD1-4C62-B07F-E4823D91506C"), "kleenestar.core:profile.tokens.scope.admintenant")
         ];
 

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20261227225720_InitialCreate : Migration
+public partial class _20261228174054_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -124,7 +124,8 @@ public partial class _20261227225720_InitialCreate : Migration
                 CreatedByName = table.Column<string>(type: "TEXT", nullable: true),
                 Created = table.Column<DateTime>(type: "TEXT", nullable: false),
                 Updated = table.Column<DateTime>(type: "TEXT", nullable: false),
-                Message = table.Column<string>(type: "TEXT", nullable: true)
+                Message = table.Column<string>(type: "TEXT", nullable: true),
+                Origin = table.Column<int>(type: "INTEGER", nullable: true)
             },
             constraints: table =>
             {
@@ -267,6 +268,21 @@ public partial class _20261227225720_InitialCreate : Migration
             constraints: table =>
             {
                 table.PrimaryKey("PK_Maintenance", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "McpConfirmation",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Used = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Expires = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_McpConfirmation", x => x.Id);
             });
 
         migrationBuilder.CreateTable(
@@ -3933,6 +3949,17 @@ public partial class _20261227225720_InitialCreate : Migration
             unique: true);
 
         migrationBuilder.CreateIndex(
+            name: "IX_McpConfirmation_Expires",
+            table: "McpConfirmation",
+            column: "Expires");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_McpConfirmation_Guid",
+            table: "McpConfirmation",
+            column: "Guid",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
             name: "IX_NavigatorLink_Name",
             table: "NavigatorLink",
             column: "Name",
@@ -4583,6 +4610,9 @@ public partial class _20261227225720_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "Maintenance");
+
+        migrationBuilder.DropTable(
+            name: "McpConfirmation");
 
         migrationBuilder.DropTable(
             name: "NavigatorLink");

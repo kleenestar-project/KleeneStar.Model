@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 [DbContext(typeof(KleeneStarDbContext))]
-[Migration("20261227225720_InitialCreate")]
-partial class _20261227225720_InitialCreate
+[Migration("20261228174054_InitialCreate")]
+partial class _20261228174054_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1622,6 +1622,10 @@ partial class _20261227225720_InitialCreate
                 b.Property<string>("ObjectKey")
                     .HasColumnType("TEXT")
                     .HasColumnName("ObjectKey");
+
+                b.Property<int?>("Origin")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Origin");
 
                 b.Property<Guid?>("ParentId")
                     .HasColumnType("TEXT")
@@ -3459,6 +3463,36 @@ partial class _20261227225720_InitialCreate
                     .IsUnique();
 
                 b.ToTable("Maintenance");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.McpConfirmation", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<DateTime>("Expires")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Expires");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<DateTime>("Used")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Used");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("Expires");
+
+                b.HasIndex("Id")
+                    .IsUnique();
+
+                b.ToTable("McpConfirmation");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.NavigatorLink", b =>
