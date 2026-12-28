@@ -1134,7 +1134,15 @@ namespace KleeneStar.Model.Transfer
                         if (fk.Property.IsNullable && !row.Table.Entry.Requires.Contains(fk.Property.Name, StringComparer.Ordinal))
                         {
                             row.Values[fk.Property] = null;
-                            _report.Note("reference-cleared", row.Table.Name, fk.Property.Name);
+
+                            if (row.Table.Entry.ClearedNote is { } code)
+                            {
+                                _report.Note(code, row.Table.Name);
+                            }
+                            else
+                            {
+                                _report.Note("reference-cleared", row.Table.Name, fk.Property.Name);
+                            }
                         }
                         else if (fk.Declared)
                         {

@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 [DbContext(typeof(KleeneStarDbContext))]
-[Migration("20261228174054_InitialCreate")]
-partial class _20261228174054_InitialCreate
+[Migration("20261228223611_InitialCreate")]
+partial class _20261228223611_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -4591,7 +4591,7 @@ partial class _20261228174054_InitialCreate
                     .HasColumnType("TEXT")
                     .HasColumnName("Created");
 
-                b.Property<Guid>("GroupId")
+                b.Property<Guid?>("GroupId")
                     .HasColumnType("TEXT")
                     .HasColumnName("Group");
 
@@ -4599,6 +4599,14 @@ partial class _20261228174054_InitialCreate
                     .HasMaxLength(36)
                     .HasColumnType("TEXT")
                     .HasColumnName("Guid");
+
+                b.Property<Guid?>("IdentityId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Identity");
+
+                b.Property<Guid?>("OrganizationId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Organization");
 
                 b.Property<string>("Policy")
                     .IsRequired()
@@ -4625,9 +4633,19 @@ partial class _20261228174054_InitialCreate
                 b.HasIndex("Id")
                     .IsUnique();
 
+                b.HasIndex("IdentityId");
+
+                b.HasIndex("OrganizationId");
+
                 b.HasIndex("Scope", "ScopeId");
 
                 b.HasIndex("Scope", "ScopeId", "GroupId", "Policy")
+                    .IsUnique();
+
+                b.HasIndex("Scope", "ScopeId", "IdentityId", "Policy")
+                    .IsUnique();
+
+                b.HasIndex("Scope", "ScopeId", "OrganizationId", "Policy")
                     .IsUnique();
 
                 b.ToTable("PermissionAssignment");
@@ -7449,8 +7467,19 @@ partial class _20261228174054_InitialCreate
                     .WithMany()
                     .HasForeignKey("GroupId")
                     .HasPrincipalKey("Id")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("KleeneStar.Model.Entities.Identity", null)
+                    .WithMany()
+                    .HasForeignKey("IdentityId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("KleeneStar.Model.Entities.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.SetNull);
 
                 b.Navigation("Group");
             });

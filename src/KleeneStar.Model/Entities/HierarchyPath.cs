@@ -82,7 +82,7 @@ namespace KleeneStar.Model.Entities
         public Identity Owner { get; set; }
 
         /// <summary>
-        /// Gets or sets the accounts and groups the path is shared with for viewing, by id. Their
+        /// Gets or sets the accounts, groups and organizations the path is shared with for viewing, by id. Their
         /// members are offered the path in the chip; the built-in group of signed-in accounts
         /// offers it to everyone. Empty keeps the path to its owner and its editors.
         /// </summary>
@@ -90,7 +90,7 @@ namespace KleeneStar.Model.Entities
         public List<Guid> SharedWith { get; set; } = [];
 
         /// <summary>
-        /// Gets or sets the accounts and groups the path is shared with for editing, by id. They
+        /// Gets or sets the accounts, groups and organizations the path is shared with for editing, by id. They
         /// may change its name and levels, and - since editing includes viewing - are offered it
         /// in the chip as well. Only the owner deletes the path, orders it and changes either
         /// share list.

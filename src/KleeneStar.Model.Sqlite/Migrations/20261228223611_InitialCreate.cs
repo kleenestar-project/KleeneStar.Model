@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20261228174054_InitialCreate : Migration
+public partial class _20261228223611_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -403,6 +403,7 @@ public partial class _20261228174054_InitialCreate : Migration
             constraints: table =>
             {
                 table.PrimaryKey("PK_Organization", x => x.Id);
+                table.UniqueConstraint("AK_Organization_Guid", x => x.Guid);
             });
 
         migrationBuilder.CreateTable(
@@ -564,30 +565,6 @@ public partial class _20261228174054_InitialCreate : Migration
                     column: x => x.GroupId,
                     principalTable: "Group",
                     principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "PermissionAssignment",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Group = table.Column<Guid>(type: "TEXT", nullable: false),
-                Policy = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
-                Scope = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
-                ScopeId = table.Column<string>(type: "TEXT", maxLength: 256, nullable: false),
-                Created = table.Column<DateTime>(type: "TEXT", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_PermissionAssignment", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_PermissionAssignment_Group_Group",
-                    column: x => x.Group,
-                    principalTable: "Group",
-                    principalColumn: "Guid",
                     onDelete: ReferentialAction.Cascade);
             });
 
@@ -963,6 +940,44 @@ public partial class _20261228174054_InitialCreate : Migration
                     principalTable: "Identity",
                     principalColumn: "Guid",
                     onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "PermissionAssignment",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Group = table.Column<Guid>(type: "TEXT", nullable: true),
+                Identity = table.Column<Guid>(type: "TEXT", nullable: true),
+                Organization = table.Column<Guid>(type: "TEXT", nullable: true),
+                Policy = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
+                Scope = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                ScopeId = table.Column<string>(type: "TEXT", maxLength: 256, nullable: false),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_PermissionAssignment", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_PermissionAssignment_Group_Group",
+                    column: x => x.Group,
+                    principalTable: "Group",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.SetNull);
+                table.ForeignKey(
+                    name: "FK_PermissionAssignment_Identity_Identity",
+                    column: x => x.Identity,
+                    principalTable: "Identity",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.SetNull);
+                table.ForeignKey(
+                    name: "FK_PermissionAssignment_Organization_Organization",
+                    column: x => x.Organization,
+                    principalTable: "Organization",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.SetNull);
             });
 
         migrationBuilder.CreateTable(
@@ -4190,6 +4205,16 @@ public partial class _20261228174054_InitialCreate : Migration
             unique: true);
 
         migrationBuilder.CreateIndex(
+            name: "IX_PermissionAssignment_Identity",
+            table: "PermissionAssignment",
+            column: "Identity");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_PermissionAssignment_Organization",
+            table: "PermissionAssignment",
+            column: "Organization");
+
+        migrationBuilder.CreateIndex(
             name: "IX_PermissionAssignment_Scope_ScopeId",
             table: "PermissionAssignment",
             columns: new[] { "Scope", "ScopeId" });
@@ -4198,6 +4223,18 @@ public partial class _20261228174054_InitialCreate : Migration
             name: "IX_PermissionAssignment_Scope_ScopeId_Group_Policy",
             table: "PermissionAssignment",
             columns: new[] { "Scope", "ScopeId", "Group", "Policy" },
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_PermissionAssignment_Scope_ScopeId_Identity_Policy",
+            table: "PermissionAssignment",
+            columns: new[] { "Scope", "ScopeId", "Identity", "Policy" },
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_PermissionAssignment_Scope_ScopeId_Organization_Policy",
+            table: "PermissionAssignment",
+            columns: new[] { "Scope", "ScopeId", "Organization", "Policy" },
             unique: true);
 
         migrationBuilder.CreateIndex(
@@ -4663,9 +4700,6 @@ public partial class _20261228174054_InitialCreate : Migration
             name: "ObjectWatcher");
 
         migrationBuilder.DropTable(
-            name: "Organization");
-
-        migrationBuilder.DropTable(
             name: "PasswordReset");
 
         migrationBuilder.DropTable(
@@ -4775,6 +4809,9 @@ public partial class _20261228174054_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "Group");
+
+        migrationBuilder.DropTable(
+            name: "Organization");
 
         migrationBuilder.DropTable(
             name: "PollOption");

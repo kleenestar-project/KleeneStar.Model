@@ -15,7 +15,7 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228174054_InitialCreate";
+    public override string LastMigrationId => "20261228223611_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -4593,7 +4593,7 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT")
                     .HasColumnName("Created");
 
-                b.Property<Guid>("GroupId")
+                b.Property<Guid?>("GroupId")
                     .HasColumnType("TEXT")
                     .HasColumnName("Group");
 
@@ -4601,6 +4601,14 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(36)
                     .HasColumnType("TEXT")
                     .HasColumnName("Guid");
+
+                b.Property<Guid?>("IdentityId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Identity");
+
+                b.Property<Guid?>("OrganizationId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Organization");
 
                 b.Property<string>("Policy")
                     .IsRequired()
@@ -4627,9 +4635,19 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("Id")
                     .IsUnique();
 
+                b.HasIndex("IdentityId");
+
+                b.HasIndex("OrganizationId");
+
                 b.HasIndex("Scope", "ScopeId");
 
                 b.HasIndex("Scope", "ScopeId", "GroupId", "Policy")
+                    .IsUnique();
+
+                b.HasIndex("Scope", "ScopeId", "IdentityId", "Policy")
+                    .IsUnique();
+
+                b.HasIndex("Scope", "ScopeId", "OrganizationId", "Policy")
                     .IsUnique();
 
                 b.ToTable("PermissionAssignment");
@@ -7451,8 +7469,19 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("GroupId")
                     .HasPrincipalKey("Id")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("KleeneStar.Model.Entities.Identity", null)
+                    .WithMany()
+                    .HasForeignKey("IdentityId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("KleeneStar.Model.Entities.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.SetNull);
 
                 b.Navigation("Group");
             });

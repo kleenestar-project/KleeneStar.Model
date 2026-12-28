@@ -29,7 +29,7 @@ namespace KleeneStar.Model.Transfer
 
         /// <summary>
         /// Data that belongs to the installation and is never exported (accounts, groups,
-        /// tenants): only the id and the name of a referenced row are written, so an import can
+        /// tenants, organizations): only the id and the name of a referenced row are written, so an import can
         /// map the reference onto the row of the same id or name, or leave it empty.
         /// </summary>
         External,
@@ -118,6 +118,12 @@ namespace KleeneStar.Model.Transfer
         public IReadOnlyList<string> Requires { get; init; } = [];
 
         /// <summary>
+        /// Gets the code of the note the import reports when it clears a reference of a row, or
+        /// null for the general one that names the column.
+        /// </summary>
+        public string ClearedNote { get; init; }
+
+        /// <summary>
         /// Returns the properties that former versions wrote under another name.
         /// </summary>
         public IReadOnlyList<WorkspaceTransferRename> Renamed { get; init; } = [];
@@ -200,7 +206,9 @@ namespace KleeneStar.Model.Transfer
             Owned("KindDashboardColumn", "BoardId", "KindDashboard"),
             Owned("KindDashboardWidget", "ColumnId", "KindDashboardColumn"),
 
-            // the grants of the workspace, its classes, objects and calendars
+            // the grants of the workspace, its classes, objects and calendars; a grant whose holder
+            // the target does not know stays without one: left out, the last grant of a resource
+            // would leave it unadministered, and so open to all
             new WorkspaceTransferTable
             {
                 Name = "PermissionAssignment",
@@ -211,7 +219,8 @@ namespace KleeneStar.Model.Transfer
                     new("ScopeId", "Class", "Id"),
                     new("ScopeId", "Object", "Id"),
                     new("ScopeId", "Calendar", "Id")
-                ]
+                ],
+                ClearedNote = "grant-unheld"
             },
 
             // object level
@@ -258,6 +267,7 @@ namespace KleeneStar.Model.Transfer
             External("Identity", "UserName"),
             External("Group", "Name"),
             External("Tenant", "Name"),
+            External("Organization", "Name"),
 
             // not part of a workspace
             Excluded("AccessToken", "credential of an account"),
@@ -270,7 +280,6 @@ namespace KleeneStar.Model.Transfer
             Excluded("SavedSearch", "per-user search"),
             Excluded("CustomQuickfilter", "per-user quickfilter"),
             Excluded("HierarchyPath", "per-user hierarchy path"),
-            Excluded("Organization", "setting of the installation"),
             Excluded("ServicePortal", "setting of the installation's customer portal"),
             Excluded("WorkspaceBookmark", "per-user bookmark"),
             Excluded("InsightBookmark", "per-user bookmark"),

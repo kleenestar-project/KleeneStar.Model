@@ -273,6 +273,96 @@ namespace KleeneStar.Model.Test
         }
 
         /// <summary>
+        /// A grant to an account or an organization follows the row of the same id or name, and
+        /// is left out where the target installation knows neither.
+        /// </summary>
+        [Fact]
+        public void Import_MapsTheHoldersOfGrants()
+        {
+            // arrange
+            Use("holders-source");
+            Seed();
+
+            var organizationId = Guid.NewGuid();
+            var strangerId = Guid.NewGuid();
+
+            using (var source = ModelHub.CreateDbContext())
+            {
+                source.Organizations.Add(new Organization { Id = organizationId, Name = "Customers", Created = DateTime.UtcNow, Updated = DateTime.UtcNow });
+                source.Organizations.Add(new Organization { Id = strangerId, Name = "Strangers", Created = DateTime.UtcNow, Updated = DateTime.UtcNow });
+                source.PermissionAssignments.RemoveRange(source.PermissionAssignments);
+                source.PermissionAssignments.Add(new PermissionAssignment(Guid.NewGuid()) { Scope = "workspace", ScopeId = _workspaceId.ToString(), OrganizationId = organizationId, Policy = "edit", Created = DateTime.UtcNow });
+                source.PermissionAssignments.Add(new PermissionAssignment(Guid.NewGuid()) { Scope = "workspace", ScopeId = _workspaceId.ToString(), OrganizationId = strangerId, Policy = "edit", Created = DateTime.UtcNow });
+                source.PermissionAssignments.Add(new PermissionAssignment(Guid.NewGuid()) { Scope = "workspace", ScopeId = _workspaceId.ToString(), IdentityId = _aliceId, Policy = "edit", Created = DateTime.UtcNow });
+                source.SaveChanges();
+            }
+
+            var file = Export(_workspaceId);
+            var knownId = Guid.NewGuid();
+
+            Use("holders-target");
+
+            using (var target = ModelHub.CreateDbContext())
+            {
+                target.Organizations.Add(new Organization { Id = knownId, Name = "Customers", Created = DateTime.UtcNow, Updated = DateTime.UtcNow });
+                target.SaveChanges();
+            }
+
+            // act
+            var report = Import(file);
+
+            // validation
+            Assert.True(report.Succeeded, report.Error);
+
+            using var db = ModelHub.CreateDbContext();
+
+            // the grants of the unknown organization and account stay, held by nobody
+            Assert.Equal(3, db.PermissionAssignments.Count());
+            Assert.Equal(knownId, Assert.Single(db.PermissionAssignments.ToList(), x => x.HolderId != Guid.Empty).OrganizationId);
+            Assert.Equal(2, Assert.Single(report.Notes, x => x.Code == "grant-unheld").Count);
+            Assert.Single(db.Organizations);
+        }
+
+        /// <summary>
+        /// Removing the group, account or organization that holds the last grant of a resource leaves
+        /// the grant without a holder: taken away, the resource would count as unadministered and
+        /// open to everybody.
+        /// </summary>
+        [Fact]
+        public void RemovedHolder_LeavesTheGrantBehind()
+        {
+            // arrange
+            Use("holders-removed");
+
+            var identity = new Identity { Id = Guid.NewGuid(), Name = "Holder", UserName = "holder", Email = "holder@kleenestar.org", PasswordHash = "$test$" };
+            var organization = new Organization { Name = "Customers", Created = DateTime.UtcNow, Updated = DateTime.UtcNow };
+            var group = new Group { Id = Guid.NewGuid(), Name = "Holders" };
+
+            using (var db = ModelHub.CreateDbContext())
+            {
+                db.Identities.Add(identity);
+                db.Groups.Add(group);
+                db.PermissionAssignments.Add(new PermissionAssignment(Guid.NewGuid()) { Scope = "workspace", ScopeId = "c", GroupId = group.Id, Policy = "edit", Created = DateTime.UtcNow });
+                db.PermissionAssignments.Add(new PermissionAssignment(Guid.NewGuid()) { Scope = "workspace", ScopeId = "c", OrganizationId = organization.Id, Policy = "edit", Created = DateTime.UtcNow });
+                db.Organizations.Add(organization);
+                db.PermissionAssignments.Add(new PermissionAssignment(Guid.NewGuid()) { Scope = "workspace", ScopeId = "a", IdentityId = identity.Id, Policy = "edit", Created = DateTime.UtcNow });
+                db.PermissionAssignments.Add(new PermissionAssignment(Guid.NewGuid()) { Scope = "workspace", ScopeId = "b", OrganizationId = organization.Id, Policy = "edit", Created = DateTime.UtcNow });
+                db.SaveChanges();
+            }
+
+            // act
+            ModelHub.Remove(identity);
+            ModelHub.Remove(organization);
+            ModelHub.Remove(group);
+
+            // validation
+            using var after = ModelHub.CreateDbContext();
+
+            Assert.Equal(4, after.PermissionAssignments.Count());
+            Assert.All(after.PermissionAssignments.ToList(), x => Assert.Equal(Guid.Empty, x.HolderId));
+        }
+
+        /// <summary>
         /// A reference to an account the target installation does not know is cleared where it
         /// may be empty and leaves out the row that cannot exist without it.
         /// </summary>
@@ -294,7 +384,9 @@ namespace KleeneStar.Model.Test
 
             Assert.Null(db.Objects.Single(x => x.Id == _parentId).CreatorId);
             Assert.Empty(db.Comments);
-            Assert.Empty(db.PermissionAssignments);
+            // without its last grant the workspace would be open to everybody
+            Assert.Equal(Guid.Empty, Assert.Single(db.PermissionAssignments).HolderId);
+            Assert.Contains(report.Notes, x => x.Code == "grant-unheld");
             Assert.Empty(db.SecurityLevels.Single().PermittedGroupIds);
             Assert.Contains(report.Notes, x => x.Code == "reference-unmatched" && x.Table == "Identity");
             Assert.Contains(report.Notes, x => x.Code == "row-reference" && x.Table == "Comment");
