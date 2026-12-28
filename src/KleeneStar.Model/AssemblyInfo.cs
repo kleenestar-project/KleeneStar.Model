@@ -33,3 +33,7 @@
 // the MCP server keeps its used confirmations in the model (ModelHub.Mcp)
 [assembly: InternalsVisibleTo("KleeneStar.Mcp")]
 [assembly: InternalsVisibleTo("KleeneStar.Mcp.Test")]
+
+// the Atlassian import keeps former issue keys as aliases (ModelHub.ObjectKeyAlias)
+[assembly: InternalsVisibleTo("KleeneStar.Import.Atlas")]
+[assembly: InternalsVisibleTo("KleeneStar.Import.Atlas.Test")]
