@@ -14,13 +14,19 @@ namespace KleeneStar.Model
         /// <summary>
         /// Returns the links of a connection, those of deleted accounts included.
         /// </summary>
+        /// <remarks>
+        /// The source of an account decides which connection it belongs to, so the link of an
+        /// account that signs in with another one by now is not answered.
+        /// </remarks>
         /// <param name="connection">The connection.</param>
         /// <returns>The links.</returns>
         public static IReadOnlyList<ScimLink> GetScimLinks(string connection)
         {
             using var db = CreateDbContext();
 
-            return [.. db.ScimLinks.AsNoTracking().Where(x => x.Connection == connection)];
+            return [.. db.ScimLinks
+                .AsNoTracking()
+                .Where(x => x.Connection == connection && (x.IdentityId == null || x.Identity.AuthenticationSource == connection))];
         }
 
         /// <summary>

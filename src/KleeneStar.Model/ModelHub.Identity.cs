@@ -106,6 +106,11 @@ namespace KleeneStar.Model
         /// disabled and its sign-ins would outlast that. An account that was already inactive
         /// before the mark existed gets it when it is activated again.
         /// </para>
+        /// <para>
+        /// An account that moves to another authentication source loses its link to the identity
+        /// provider of the former one (<see cref="ScimLink"/>) in the same save, so that provider
+        /// neither finds it again nor counts it as one it deleted, also after a move back.
+        /// </para>
         /// </remarks>
         /// <param name="identity">The identity to update.</param>
         /// <returns><see langword="true"/> when the account stopped being active.</returns>
@@ -139,6 +144,13 @@ namespace KleeneStar.Model
                 if (deactivated || (state.OriginalValue != IdentityState.Active && state.CurrentValue == IdentityState.Active && revoked.OriginalValue is null))
                 {
                     revoked.CurrentValue = DateTime.UtcNow;
+                }
+
+                var source = tracked.Property(x => x.AuthenticationSource);
+
+                if (!IdentitySource.AreEqual(source.OriginalValue, source.CurrentValue))
+                {
+                    db.ScimLinks.RemoveRange(db.ScimLinks.Where(x => x.IdentityId == identity.Id));
                 }
             }
 
