@@ -272,6 +272,8 @@ namespace KleeneStar.Model.Transfer
             // not part of a workspace
             Excluded("AccessToken", "credential of an account"),
             Excluded("PasswordReset", "credential of an account"),
+            Excluded("SecondFactor", "credential of an account"),
+            Excluded("SecondFactorRecoveryCode", "credential of an account"),
             Excluded("IdentitySession", "session of an account"),
             Excluded("UserSession", "per-user setting"),
             Excluded("UserNotification", "per-user notification"),
@@ -307,6 +309,7 @@ namespace KleeneStar.Model.Transfer
             Excluded("Widget", "insights span workspaces"),
             Excluded("Branding", "configuration of the installation"),
             Excluded("Maintenance", "configuration of the installation"),
+            Excluded("SignInPolicy", "configuration of the installation"),
             Excluded("NavigatorLink", "configuration of the installation")
         ];
 

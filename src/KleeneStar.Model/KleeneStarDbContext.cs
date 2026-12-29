@@ -408,6 +408,21 @@ namespace KleeneStar.Model
         public DbSet<PasswordReset> PasswordResets { get; set; }
 
         /// <summary>
+        /// Gets or sets the second factors of the internal accounts.
+        /// </summary>
+        public DbSet<SecondFactor> SecondFactors { get; set; }
+
+        /// <summary>
+        /// Gets or sets the one-time codes that stand in for a lost second factor.
+        /// </summary>
+        public DbSet<SecondFactorRecoveryCode> SecondFactorRecoveryCodes { get; set; }
+
+        /// <summary>
+        /// Gets or sets what the installation demands of a sign-in. Holds a single record.
+        /// </summary>
+        public DbSet<SignInPolicy> SignInPolicies { get; set; }
+
+        /// <summary>
         /// Gets or sets the per-identity saved searches over the object model.
         /// </summary>
         public DbSet<SavedSearch> SavedSearches { get; set; }

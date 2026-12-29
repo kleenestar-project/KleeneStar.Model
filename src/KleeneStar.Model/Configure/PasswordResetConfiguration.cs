@@ -59,6 +59,10 @@ namespace KleeneStar.Model.Configure
             builder.Property(x => x.Used)
                 .HasColumnName("Used");
 
+            builder.Property(x => x.RemovesSecondFactor)
+                .HasColumnName("RemovesSecondFactor")
+                .IsRequired();
+
             builder.HasIndex(x => x.TokenHash)
                 .IsUnique();
 

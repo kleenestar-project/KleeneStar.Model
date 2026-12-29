@@ -76,6 +76,13 @@ namespace KleeneStar.Model.Entities
         public DateTime? Used { get; set; }
 
         /// <summary>
+        /// Gets or sets whether using the link removes the second factor of the account as well.
+        /// Only the recovery of the administrator account issues such a link: whoever starts the
+        /// server with it has lost every other way in.
+        /// </summary>
+        public bool RemovesSecondFactor { get; set; }
+
+        /// <summary>
         /// Determines whether the link still sets a password at the supplied point in time.
         /// </summary>
         /// <param name="now">The point in time, in UTC.</param>

@@ -185,7 +185,12 @@ namespace KleeneStar.Model.Entities
         /// The definition of a relation objects may hold - what it is called from either end,
         /// which classes it accepts and what it does to the workflow.
         /// </summary>
-        RelationType
+        RelationType,
+
+        /// <summary>
+        /// What the installation demands of a sign-in.
+        /// </summary>
+        SignInPolicy
     }
 
     /// <summary>

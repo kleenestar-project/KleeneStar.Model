@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20261228223611_InitialCreate : Migration
+public partial class _20261229165217_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -427,6 +427,20 @@ public partial class _20261228223611_InitialCreate : Migration
             constraints: table =>
             {
                 table.PrimaryKey("PK_ServicePortal", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "SignInPolicy",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                SecondFactorRequired = table.Column<bool>(type: "INTEGER", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_SignInPolicy", x => x.Id);
             });
 
         migrationBuilder.CreateTable(
@@ -929,7 +943,8 @@ public partial class _20261228223611_InitialCreate : Migration
                 TokenHash = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
                 Created = table.Column<DateTime>(type: "TEXT", nullable: false),
                 Expires = table.Column<DateTime>(type: "TEXT", nullable: false),
-                Used = table.Column<DateTime>(type: "TEXT", nullable: true)
+                Used = table.Column<DateTime>(type: "TEXT", nullable: true),
+                RemovesSecondFactor = table.Column<bool>(type: "INTEGER", nullable: false)
             },
             constraints: table =>
             {
@@ -1009,6 +1024,34 @@ public partial class _20261228223611_InitialCreate : Migration
                     principalTable: "Identity",
                     principalColumn: "Guid",
                     onDelete: ReferentialAction.Restrict);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "SecondFactor",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Identity = table.Column<Guid>(type: "TEXT", nullable: false),
+                Secret = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                PendingSecret = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                Activated = table.Column<DateTime>(type: "TEXT", nullable: true),
+                LastStep = table.Column<long>(type: "INTEGER", nullable: false),
+                Failures = table.Column<int>(type: "INTEGER", nullable: false),
+                LockedUntil = table.Column<DateTime>(type: "TEXT", nullable: true),
+                Revision = table.Column<int>(type: "INTEGER", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_SecondFactor", x => x.Id);
+                table.UniqueConstraint("AK_SecondFactor_Guid", x => x.Guid);
+                table.ForeignKey(
+                    name: "FK_SecondFactor_Identity_Identity",
+                    column: x => x.Identity,
+                    principalTable: "Identity",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
             });
 
         migrationBuilder.CreateTable(
@@ -1247,6 +1290,28 @@ public partial class _20261228223611_InitialCreate : Migration
                     name: "FK_InsightView_Insight_Insight",
                     column: x => x.Insight,
                     principalTable: "Insight",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "SecondFactorRecoveryCode",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                SecondFactor = table.Column<Guid>(type: "TEXT", nullable: false),
+                CodeHash = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
+                Used = table.Column<DateTime>(type: "TEXT", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_SecondFactorRecoveryCode", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_SecondFactorRecoveryCode_SecondFactor_SecondFactor",
+                    column: x => x.SecondFactor,
+                    principalTable: "SecondFactor",
                     principalColumn: "Guid",
                     onDelete: ReferentialAction.Cascade);
             });
@@ -4276,6 +4341,23 @@ public partial class _20261228223611_InitialCreate : Migration
             column: "Owner");
 
         migrationBuilder.CreateIndex(
+            name: "IX_SecondFactor_Guid",
+            table: "SecondFactor",
+            column: "Guid",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_SecondFactor_Identity",
+            table: "SecondFactor",
+            column: "Identity",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_SecondFactorRecoveryCode_SecondFactor",
+            table: "SecondFactorRecoveryCode",
+            column: "SecondFactor");
+
+        migrationBuilder.CreateIndex(
             name: "IX_SecurityLevel_Class_Name",
             table: "SecurityLevel",
             columns: new[] { "Class", "Name" },
@@ -4291,6 +4373,12 @@ public partial class _20261228223611_InitialCreate : Migration
             name: "IX_ServicePortal_Key",
             table: "ServicePortal",
             column: "Key",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_SignInPolicy_Guid",
+            table: "SignInPolicy",
+            column: "Guid",
             unique: true);
 
         migrationBuilder.CreateIndex(
@@ -4718,7 +4806,13 @@ public partial class _20261228223611_InitialCreate : Migration
             name: "SavedSearch");
 
         migrationBuilder.DropTable(
+            name: "SecondFactorRecoveryCode");
+
+        migrationBuilder.DropTable(
             name: "ServicePortal");
+
+        migrationBuilder.DropTable(
+            name: "SignInPolicy");
 
         migrationBuilder.DropTable(
             name: "SlaEscalationLevel");
@@ -4815,6 +4909,9 @@ public partial class _20261228223611_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "PollOption");
+
+        migrationBuilder.DropTable(
+            name: "SecondFactor");
 
         migrationBuilder.DropTable(
             name: "SlaPolicy");

@@ -15,7 +15,7 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228223611_InitialCreate";
+    public override string LastMigrationId => "20261229165217_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -4562,6 +4562,10 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT")
                     .HasColumnName("IssuedBy");
 
+                b.Property<bool>("RemovesSecondFactor")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("RemovesSecondFactor");
+
                 b.Property<string>("TokenHash")
                     .IsRequired()
                     .HasMaxLength(128)
@@ -4956,6 +4960,97 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("SavedSearch");
             });
 
+        modelBuilder.Entity("KleeneStar.Model.Entities.SecondFactor", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<DateTime?>("Activated")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Activated");
+
+                b.Property<int>("Failures")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Failures");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<Guid>("IdentityId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Identity");
+
+                b.Property<long>("LastStep")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("LastStep");
+
+                b.Property<DateTime?>("LockedUntil")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("LockedUntil");
+
+                b.Property<string>("PendingSecret")
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("PendingSecret");
+
+                b.Property<int>("Revision")
+                    .IsConcurrencyToken()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Revision");
+
+                b.Property<string>("Secret")
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Secret");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("Id")
+                    .IsUnique();
+
+                b.HasIndex("IdentityId")
+                    .IsUnique();
+
+                b.ToTable("SecondFactor");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.SecondFactorRecoveryCode", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<string>("CodeHash")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("CodeHash");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<Guid>("SecondFactorId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("SecondFactor");
+
+                b.Property<DateTime?>("Used")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Used");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("SecondFactorId");
+
+                b.ToTable("SecondFactorRecoveryCode");
+            });
+
         modelBuilder.Entity("KleeneStar.Model.Entities.SecurityLevel", b =>
             {
                 b.Property<int>("RawId")
@@ -5086,6 +5181,30 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("ServicePortal");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.SignInPolicy", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<bool>("SecondFactorRequired")
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("SecondFactorRequired");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("Id")
+                    .IsUnique();
+
+                b.ToTable("SignInPolicy");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.SlaEscalationLevel", b =>
@@ -7540,6 +7659,30 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Owner");
             });
 
+        modelBuilder.Entity("KleeneStar.Model.Entities.SecondFactor", b =>
+            {
+                b.HasOne("KleeneStar.Model.Entities.Identity", "Identity")
+                    .WithMany()
+                    .HasForeignKey("IdentityId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Identity");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.SecondFactorRecoveryCode", b =>
+            {
+                b.HasOne("KleeneStar.Model.Entities.SecondFactor", "SecondFactor")
+                    .WithMany("RecoveryCodes")
+                    .HasForeignKey("SecondFactorId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("SecondFactor");
+            });
+
         modelBuilder.Entity("KleeneStar.Model.Entities.SecurityLevel", b =>
             {
                 b.HasOne("KleeneStar.Model.Entities.Class", "Class")
@@ -8083,6 +8226,11 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("KleeneStar.Model.Entities.KindDashboardColumn", b =>
             {
                 b.Navigation("Widgets");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.SecondFactor", b =>
+            {
+                b.Navigation("RecoveryCodes");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.SlaPolicy", b =>
