@@ -262,6 +262,21 @@ namespace KleeneStar.Model.Entities
         public string ExternalSubject { get; set; }
 
         /// <summary>
+        /// Gets or sets the point in time up to which every sign-in and access token of the
+        /// account is void, or <see langword="null"/> while none ever had to be.
+        /// </summary>
+        /// <remarks>
+        /// Set when the account is locked or disabled. The listed sessions and tokens are revoked
+        /// one by one then; this mark also reaches a sign-in that made no request yet and is
+        /// therefore listed nowhere, which would otherwise come back to life with the account.
+        /// Written with the credentials, never by an ordinary update.
+        /// </remarks>
+        [JsonIgnore]
+        [AuditIgnore]
+        [WqlIgnore]
+        public DateTime? CredentialsRevoked { get; set; }
+
+        /// <summary>
         /// Initializes a new instance of the Identity class.
         /// </summary>
         public Identity()

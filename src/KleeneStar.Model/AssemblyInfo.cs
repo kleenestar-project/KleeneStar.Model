@@ -34,6 +34,11 @@
 [assembly: InternalsVisibleTo("KleeneStar.Mcp")]
 [assembly: InternalsVisibleTo("KleeneStar.Mcp.Test")]
 
+// the SCIM plugin keeps what an identity provider knows accounts and groups by in the model
+// (ModelHub.Scim)
+[assembly: InternalsVisibleTo("KleeneStar.Scim")]
+[assembly: InternalsVisibleTo("KleeneStar.Scim.Test")]
+
 // the Atlassian import keeps former issue keys as aliases (ModelHub.ObjectKeyAlias)
 [assembly: InternalsVisibleTo("KleeneStar.Import.Atlas")]
 [assembly: InternalsVisibleTo("KleeneStar.Import.Atlas.Test")]

@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 [DbContext(typeof(KleeneStarDbContext))]
-[Migration("20261229165217_InitialCreate")]
-partial class _20261229165217_InitialCreate
+[Migration("20261229172220_InitialCreate")]
+partial class _20261229172220_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -2328,6 +2328,10 @@ partial class _20261229165217_InitialCreate
                     .HasMaxLength(64)
                     .HasColumnType("TEXT")
                     .HasColumnName("CostCenter");
+
+                b.Property<DateTime?>("CredentialsRevoked")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("CredentialsRevoked");
 
                 b.Property<string>("DateFormat")
                     .HasMaxLength(32)
@@ -4956,6 +4960,74 @@ partial class _20261229165217_InitialCreate
                 b.HasIndex("OwnerId");
 
                 b.ToTable("SavedSearch");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.ScimLink", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<string>("Connection")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Connection");
+
+                b.Property<DateTime>("Created")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Created");
+
+                b.Property<DateTime?>("Deleted")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Deleted");
+
+                b.Property<string>("ExternalId")
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("ExternalId");
+
+                b.Property<string>("FamilyName")
+                    .HasMaxLength(128)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("FamilyName");
+
+                b.Property<string>("GivenName")
+                    .HasMaxLength(128)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("GivenName");
+
+                b.Property<Guid?>("GroupId")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Group");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<Guid?>("IdentityId")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Identity");
+
+                b.Property<DateTime>("Updated")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Updated");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("GroupId")
+                    .IsUnique();
+
+                b.HasIndex("IdentityId")
+                    .IsUnique();
+
+                b.HasIndex("Connection", "ExternalId");
+
+                b.ToTable("ScimLink");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.SecondFactor", b =>
@@ -7655,6 +7727,25 @@ partial class _20261229165217_InitialCreate
                     .IsRequired();
 
                 b.Navigation("Owner");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.ScimLink", b =>
+            {
+                b.HasOne("KleeneStar.Model.Entities.Group", "Group")
+                    .WithMany()
+                    .HasForeignKey("GroupId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasOne("KleeneStar.Model.Entities.Identity", "Identity")
+                    .WithMany()
+                    .HasForeignKey("IdentityId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.Navigation("Group");
+
+                b.Navigation("Identity");
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.SecondFactor", b =>

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20261229165217_InitialCreate : Migration
+public partial class _20261229172220_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -718,7 +718,8 @@ public partial class _20261229165217_InitialCreate : Migration
                 PasswordChanged = table.Column<DateTime>(type: "TEXT", nullable: true),
                 PasswordChangeRequired = table.Column<bool>(type: "INTEGER", nullable: false, defaultValue: false),
                 AuthenticationSource = table.Column<string>(type: "TEXT", maxLength: 64, nullable: true),
-                ExternalSubject = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true)
+                ExternalSubject = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                CredentialsRevoked = table.Column<DateTime>(type: "TEXT", nullable: true)
             },
             constraints: table =>
             {
@@ -1024,6 +1025,40 @@ public partial class _20261229165217_InitialCreate : Migration
                     principalTable: "Identity",
                     principalColumn: "Guid",
                     onDelete: ReferentialAction.Restrict);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "ScimLink",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Connection = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Identity = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: true),
+                Group = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: true),
+                ExternalId = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                GivenName = table.Column<string>(type: "TEXT", maxLength: 128, nullable: true),
+                FamilyName = table.Column<string>(type: "TEXT", maxLength: 128, nullable: true),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Deleted = table.Column<DateTime>(type: "TEXT", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_ScimLink", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_ScimLink_Group_Group",
+                    column: x => x.Group,
+                    principalTable: "Group",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_ScimLink_Identity_Identity",
+                    column: x => x.Identity,
+                    principalTable: "Identity",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
             });
 
         migrationBuilder.CreateTable(
@@ -4341,6 +4376,23 @@ public partial class _20261229165217_InitialCreate : Migration
             column: "Owner");
 
         migrationBuilder.CreateIndex(
+            name: "IX_ScimLink_Connection_ExternalId",
+            table: "ScimLink",
+            columns: new[] { "Connection", "ExternalId" });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ScimLink_Group",
+            table: "ScimLink",
+            column: "Group",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ScimLink_Identity",
+            table: "ScimLink",
+            column: "Identity",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
             name: "IX_SecondFactor_Guid",
             table: "SecondFactor",
             column: "Guid",
@@ -4806,6 +4858,9 @@ public partial class _20261229165217_InitialCreate : Migration
             name: "SavedSearch");
 
         migrationBuilder.DropTable(
+            name: "ScimLink");
+
+        migrationBuilder.DropTable(
             name: "SecondFactorRecoveryCode");
 
         migrationBuilder.DropTable(
@@ -4902,13 +4957,13 @@ public partial class _20261229165217_InitialCreate : Migration
             name: "Sprint");
 
         migrationBuilder.DropTable(
-            name: "Group");
-
-        migrationBuilder.DropTable(
             name: "Organization");
 
         migrationBuilder.DropTable(
             name: "PollOption");
+
+        migrationBuilder.DropTable(
+            name: "Group");
 
         migrationBuilder.DropTable(
             name: "SecondFactor");

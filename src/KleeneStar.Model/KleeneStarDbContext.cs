@@ -500,6 +500,12 @@ namespace KleeneStar.Model
         public DbSet<McpConfirmation> McpConfirmations { get; set; }
 
         /// <summary>
+        /// Gets or sets what identity providers know the accounts and groups by that they
+        /// provision through SCIM.
+        /// </summary>
+        public DbSet<ScimLink> ScimLinks { get; set; }
+
+        /// <summary>
         /// Gets or sets the intakes of incoming mail.
         /// </summary>
         public DbSet<MailInbox> MailInboxes { get; set; }

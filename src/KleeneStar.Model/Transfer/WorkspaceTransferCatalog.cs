@@ -297,6 +297,7 @@ namespace KleeneStar.Model.Transfer
             Excluded("MailMessage", "outbox of the mail plugin"),
             Excluded("InboundMail", "intake log of the mail plugin"),
             Excluded("McpConfirmation", "used confirmations of the MCP server"),
+            Excluded("ScimLink", "link of an account or group to its identity provider"),
             Excluded("ObjectCreation", "runtime record of a creation run"),
             Excluded("ImportRun", "runtime log of the imports"),
             Excluded("ObjectOperation", "runtime record of an operation"),
