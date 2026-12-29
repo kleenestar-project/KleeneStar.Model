@@ -73,43 +73,46 @@ namespace KleeneStar.Model
                 return;
             }
 
-            using var db = CreateDbContext();
-
-            var existing = db.UserSessions
-                .FirstOrDefault(x => x.OwnerId == ownerId && x.Scope == scope && x.Key == key);
-
-            if (value is null)
+            AddOrChange(db =>
             {
-                if (existing is not null)
+                var existing = db.UserSessions
+                    .FirstOrDefault(x => x.OwnerId == ownerId && x.Scope == scope && x.Key == key);
+
+                if (value is null)
                 {
-                    db.UserSessions.Remove(existing);
-                    db.SaveChanges();
+                    if (existing is not null)
+                    {
+                        db.UserSessions.Remove(existing);
+                        db.SaveChanges();
+                    }
+
+                    return existing;
                 }
 
-                return;
-            }
+                var now = DateTime.UtcNow;
 
-            var now = DateTime.UtcNow;
-
-            if (existing is null)
-            {
-                db.UserSessions.Add(new UserSession
+                if (existing is null)
                 {
-                    OwnerId = ownerId,
-                    Scope = scope,
-                    Key = key,
-                    Value = value,
-                    Created = now,
-                    Updated = now
-                });
-            }
-            else
-            {
-                existing.Value = value;
-                existing.Updated = now;
-            }
+                    db.UserSessions.Add(new UserSession
+                    {
+                        OwnerId = ownerId,
+                        Scope = scope,
+                        Key = key,
+                        Value = value,
+                        Created = now,
+                        Updated = now
+                    });
+                }
+                else
+                {
+                    existing.Value = value;
+                    existing.Updated = now;
+                }
 
-            db.SaveChanges();
+                db.SaveChanges();
+
+                return existing;
+            });
         }
     }
 }

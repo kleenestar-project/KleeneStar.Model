@@ -36,41 +36,42 @@ namespace KleeneStar.Model
         /// <returns>The persisted bookmark, or <see langword="null"/> when the owner or the rule does not exist.</returns>
         public static AutomationRuleBookmark UpsertAutomationRuleBookmark(Guid ownerId, Guid ruleId, bool favorite)
         {
-            using var db = CreateDbContext();
-
-            var ownerExists = db.Identities.AsNoTracking().Any(i => i.Id == ownerId);
-            var ruleExists = db.AutomationRules.AsNoTracking().Any(w => w.Id == ruleId);
-            if (!ownerExists || !ruleExists)
+            return AddOrChange(db =>
             {
-                return null;
-            }
-
-            var now = DateTime.UtcNow;
-            var bookmark = db.AutomationRuleBookmarks
-                .FirstOrDefault(x => x.OwnerId == ownerId && x.RuleId == ruleId);
-
-            if (bookmark is null)
-            {
-                bookmark = new AutomationRuleBookmark
+                var ownerExists = db.Identities.AsNoTracking().Any(i => i.Id == ownerId);
+                var ruleExists = db.AutomationRules.AsNoTracking().Any(w => w.Id == ruleId);
+                if (!ownerExists || !ruleExists)
                 {
-                    OwnerId = ownerId,
-                    RuleId = ruleId,
-                    Favorite = favorite,
-                    Created = now,
-                    Updated = now
-                };
+                    return null;
+                }
 
-                db.AutomationRuleBookmarks.Add(bookmark);
-            }
-            else
-            {
-                bookmark.Favorite = favorite;
-                bookmark.Updated = now;
-            }
+                var now = DateTime.UtcNow;
+                var bookmark = db.AutomationRuleBookmarks
+                    .FirstOrDefault(x => x.OwnerId == ownerId && x.RuleId == ruleId);
 
-            db.SaveChanges();
+                if (bookmark is null)
+                {
+                    bookmark = new AutomationRuleBookmark
+                    {
+                        OwnerId = ownerId,
+                        RuleId = ruleId,
+                        Favorite = favorite,
+                        Created = now,
+                        Updated = now
+                    };
 
-            return bookmark;
+                    db.AutomationRuleBookmarks.Add(bookmark);
+                }
+                else
+                {
+                    bookmark.Favorite = favorite;
+                    bookmark.Updated = now;
+                }
+
+                db.SaveChanges();
+
+                return bookmark;
+            });
         }
     }
 }

@@ -36,41 +36,42 @@ namespace KleeneStar.Model
         /// <returns>The persisted bookmark, or <see langword="null"/> when the owner or the insight does not exist.</returns>
         public static InsightBookmark UpsertInsightBookmark(Guid ownerId, Guid insightId, bool favorite)
         {
-            using var db = CreateDbContext();
-
-            var ownerExists = db.Identities.AsNoTracking().Any(i => i.Id == ownerId);
-            var insightExists = db.Insights.AsNoTracking().Any(w => w.Id == insightId);
-            if (!ownerExists || !insightExists)
+            return AddOrChange(db =>
             {
-                return null;
-            }
-
-            var now = DateTime.UtcNow;
-            var bookmark = db.InsightBookmarks
-                .FirstOrDefault(x => x.OwnerId == ownerId && x.InsightId == insightId);
-
-            if (bookmark is null)
-            {
-                bookmark = new InsightBookmark
+                var ownerExists = db.Identities.AsNoTracking().Any(i => i.Id == ownerId);
+                var insightExists = db.Insights.AsNoTracking().Any(w => w.Id == insightId);
+                if (!ownerExists || !insightExists)
                 {
-                    OwnerId = ownerId,
-                    InsightId = insightId,
-                    Favorite = favorite,
-                    Created = now,
-                    Updated = now
-                };
+                    return null;
+                }
 
-                db.InsightBookmarks.Add(bookmark);
-            }
-            else
-            {
-                bookmark.Favorite = favorite;
-                bookmark.Updated = now;
-            }
+                var now = DateTime.UtcNow;
+                var bookmark = db.InsightBookmarks
+                    .FirstOrDefault(x => x.OwnerId == ownerId && x.InsightId == insightId);
 
-            db.SaveChanges();
+                if (bookmark is null)
+                {
+                    bookmark = new InsightBookmark
+                    {
+                        OwnerId = ownerId,
+                        InsightId = insightId,
+                        Favorite = favorite,
+                        Created = now,
+                        Updated = now
+                    };
 
-            return bookmark;
+                    db.InsightBookmarks.Add(bookmark);
+                }
+                else
+                {
+                    bookmark.Favorite = favorite;
+                    bookmark.Updated = now;
+                }
+
+                db.SaveChanges();
+
+                return bookmark;
+            });
         }
     }
 }
