@@ -40,33 +40,6 @@ namespace KleeneStar.Model
         }
 
         /// <summary>
-        /// Returns the former keys that start with a workspace key and a dash - the key numbering
-        /// must not hand one of them out again.
-        /// </summary>
-        public static IReadOnlyList<string> GetAliasKeysWithPrefix(string prefix)
-        {
-            using var db = CreateDbContext();
-
-            var start = prefix + "-";
-
-            return [.. db.ObjectKeyAliases.AsNoTracking().Where(x => x.Key.StartsWith(start)).Select(x => x.Key)];
-        }
-
-        /// <summary>
-        /// Returns the keys ever given out under a prefix, those of deleted objects included.
-        /// </summary>
-        /// <param name="prefix">The workspace key.</param>
-        /// <returns>The keys.</returns>
-        public static IReadOnlyList<string> GetIssuedKeysWithPrefix(string prefix)
-        {
-            using var db = CreateDbContext();
-
-            var start = prefix + "-";
-
-            return [.. db.IssuedObjectKeys.AsNoTracking().Where(x => x.Key.StartsWith(start)).Select(x => x.Key)];
-        }
-
-        /// <summary>
         /// Returns the former keys of an object.
         /// </summary>
         public static IReadOnlyList<string> GetObjectKeyAliases(Guid objectId)

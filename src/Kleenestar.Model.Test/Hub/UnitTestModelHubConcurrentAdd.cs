@@ -2,6 +2,7 @@ using KleeneStar.Model;
 using KleeneStar.Model.Entities;
 using KleeneStar.Model.Settings;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Concurrent;
 using ObjectEntity = KleeneStar.Model.Entities.Object;
 
 namespace Kleenestar.Model.Test.Hub
@@ -180,6 +181,62 @@ namespace Kleenestar.Model.Test.Hub
                 // validation
                 Assert.Single(db.WorkspaceBookmarks.AsNoTracking().Where(x => x.WorkspaceId == workspace.Id));
             }
+        }
+
+        /// <summary>
+        /// Tests that objects created at once in one workspace are each given a key of their own.
+        /// </summary>
+        [Fact]
+        public void KeysReservedAtOnce()
+        {
+            // arrange
+            var keys = new ConcurrentBag<string>();
+
+            // act
+            for (var round = 0; round < Rounds; round++)
+            {
+                AtOnce(_ => keys.Add(ModelHub.ReserveObjectKey("CON")));
+            }
+
+            // validation
+            Assert.Equal(Rounds * Writers, keys.Distinct().Count());
+            Assert.All(keys, x => Assert.Matches("^CON-[0-9]+$", x));
+        }
+
+        /// <summary>
+        /// Tests that a key follows the highest number the workspace ever used: that of an object,
+        /// of one that is gone and of one that moved away, compared as numbers and among the keys
+        /// of this workspace only.
+        /// </summary>
+        [Fact]
+        public void KeyFollowsTheHighestNumber()
+        {
+            // arrange
+            var other = AddObject(9);
+            AddObject(100);
+
+            // act & validation
+            Assert.Equal("CON-101", ModelHub.ReserveObjectKey("CON"));
+
+            using (var db = ModelHub.CreateDbContext())
+            {
+                // an object that is gone, and one that moved away
+                db.IssuedObjectKeys.Add(new IssuedObjectKey { Key = "CON-200" });
+                db.SaveChanges();
+                Assert.Equal("CON-201", ModelHub.ReserveObjectKey("CON"));
+
+                db.ObjectKeyAliases.Add(new ObjectKeyAlias { Key = "CON-300", ObjectId = other });
+                db.SaveChanges();
+                Assert.Equal("CON-301", ModelHub.ReserveObjectKey("CON"));
+
+                // leading zeros count as their number, other workspaces and other texts not at all
+                db.IssuedObjectKeys.Add(new IssuedObjectKey { Key = "CON-000302" });
+                db.IssuedObjectKeys.Add(new IssuedObjectKey { Key = "CONX-900" });
+                db.IssuedObjectKeys.Add(new IssuedObjectKey { Key = "CON-9OO" });
+                db.SaveChanges();
+            }
+
+            Assert.Equal("CON-303", ModelHub.ReserveObjectKey("CON"));
         }
 
         /// <summary>
