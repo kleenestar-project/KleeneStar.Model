@@ -144,6 +144,22 @@ namespace KleeneStar.Model
         }
 
         /// <summary>
+        /// Returns the objects that satisfy the supplied query with nothing but their id, their
+        /// class and when they were created and last changed - what a clock needs of many objects.
+        /// </summary>
+        /// <param name="query">The query criteria. Paging must be left off.</param>
+        /// <returns>The objects; every other property is left at its default.</returns>
+        public static IReadOnlyList<Object> GetObjectStamps(IQuery<Object> query)
+        {
+            using var db = CreateDbContext();
+
+            return [.. query.Apply(db.Objects.AsNoTracking())
+                .Select(x => new { x.Id, x.ClassId, x.Created, x.Updated })
+                .AsEnumerable()
+                .Select(x => new Object(x.Id) { ClassId = x.ClassId, Created = x.Created, Updated = x.Updated })];
+        }
+
+        /// <summary>
         /// Returns the distinct parent ids of the objects that satisfy the supplied query,
         /// without loading the objects; objects without a parent contribute nothing.
         /// </summary>
