@@ -130,6 +130,20 @@ namespace KleeneStar.Model
         }
 
         /// <summary>
+        /// Returns the texts of the objects that satisfy the supplied query, without loading the
+        /// objects and what they refer to.
+        /// </summary>
+        /// <param name="query">The query criteria. Paging must be left off.</param>
+        /// <returns>The texts.</returns>
+        public static IReadOnlyList<ObjectText> GetObjectTexts(IQuery<Object> query)
+        {
+            using var db = CreateDbContext();
+
+            return [.. query.Apply(db.Objects.AsNoTracking())
+                .Select(x => new ObjectText(x.Id, x.ClassId, x.Key, x.Summary, x.Description))];
+        }
+
+        /// <summary>
         /// Returns the distinct parent ids of the objects that satisfy the supplied query,
         /// without loading the objects; objects without a parent contribute nothing.
         /// </summary>
