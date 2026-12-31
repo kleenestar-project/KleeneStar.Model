@@ -38,7 +38,3 @@
 // (ModelHub.Scim)
 [assembly: InternalsVisibleTo("KleeneStar.Scim")]
 [assembly: InternalsVisibleTo("KleeneStar.Scim.Test")]
-
-// the Atlassian import keeps former issue keys as aliases (ModelHub.ObjectKeyAlias)
-[assembly: InternalsVisibleTo("KleeneStar.Import.Atlas")]
-[assembly: InternalsVisibleTo("KleeneStar.Import.Atlas.Test")]
