@@ -2,6 +2,7 @@ using KleeneStar.Model.Entities;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using WebExpress.WebIndex.Queries;
 
@@ -109,6 +110,38 @@ namespace KleeneStar.Model
             existing.Updated = DateTime.UtcNow;
 
             db.SaveChanges();
+        }
+
+        /// <summary>
+        /// Marks a comment as deleted and drops its text, provided nobody changed it since it was
+        /// read.
+        /// </summary>
+        /// <param name="commentId">The id of the comment.</param>
+        /// <param name="expected">When the comment was last changed as the caller read it.</param>
+        /// <returns><see langword="false"/> when it was changed or deleted meanwhile.</returns>
+        public static bool TryDeleteComment(Guid commentId, DateTime expected)
+        {
+            using var db = CreateDbContext();
+
+            // comparison and write are one step: nobody writes in between
+            using var transaction = db.Database.IsRelational() ? db.Database.BeginTransaction(IsolationLevel.Serializable) : null;
+
+            var existing = db.Comments.FirstOrDefault(x => x.Id == commentId);
+
+            if (existing is null || existing.State == CommentState.Deleted || existing.Updated.Ticks != expected.Ticks)
+            {
+                return false;
+            }
+
+            existing.Content = string.Empty;
+            existing.State = CommentState.Deleted;
+            existing.DeletedAt = DateTime.UtcNow;
+            existing.Updated = DateTime.UtcNow;
+
+            db.SaveChanges();
+            transaction?.Commit();
+
+            return true;
         }
 
         /// <summary>

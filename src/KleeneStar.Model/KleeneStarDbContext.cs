@@ -1,4 +1,4 @@
-using KleeneStar.Model.Entities;
+﻿using KleeneStar.Model.Entities;
 using Microsoft.EntityFrameworkCore;
 using WebExpress.WebIndex.Queries;
 
@@ -9,7 +9,7 @@ namespace KleeneStar.Model
     /// application, providing access to the application's data entities and 
     /// database operations.
     /// </summary>
-    public class KleeneStarDbContext : DbContext, IQueryContext
+    public partial class KleeneStarDbContext : DbContext, IQueryContext
     {
         /// <summary>
         /// Gets or sets the collection of categories.
@@ -272,6 +272,41 @@ namespace KleeneStar.Model
         public DbSet<HierarchyPath> HierarchyPaths { get; set; }
 
         /// <summary>
+        /// Gets or sets the service portals.
+        /// </summary>
+        public DbSet<ServicePortal> ServicePortals { get; set; }
+
+        /// <summary>
+        /// Gets or sets the organizations.
+        /// </summary>
+        public DbSet<Organization> Organizations { get; set; }
+
+        /// <summary>
+        /// Gets or sets the service requests objects were ordered with.
+        /// </summary>
+        public DbSet<ObjectServiceRequest> ObjectServiceRequests { get; set; }
+
+        /// <summary>
+        /// Gets or sets the shares with groups and organizations.
+        /// </summary>
+        public DbSet<ObjectAudienceShare> ObjectAudienceShares { get; set; }
+
+        /// <summary>
+        /// Gets or sets the imports of the workspaces.
+        /// </summary>
+        public DbSet<ImportDefinition> ImportDefinitions { get; set; }
+
+        /// <summary>
+        /// Gets or sets the runs of the imports.
+        /// </summary>
+        public DbSet<ImportRun> ImportRuns { get; set; }
+
+        /// <summary>
+        /// Gets or sets the objects the rows of the imports became.
+        /// </summary>
+        public DbSet<ImportLink> ImportLinks { get; set; }
+
+        /// <summary>
         /// Gets or sets the group-to-policy grants the permission dialogs administer.
         /// </summary>
         public DbSet<PermissionAssignment> PermissionAssignments { get; set; }
@@ -373,6 +408,21 @@ namespace KleeneStar.Model
         public DbSet<PasswordReset> PasswordResets { get; set; }
 
         /// <summary>
+        /// Gets or sets the second factors of the internal accounts.
+        /// </summary>
+        public DbSet<SecondFactor> SecondFactors { get; set; }
+
+        /// <summary>
+        /// Gets or sets the one-time codes that stand in for a lost second factor.
+        /// </summary>
+        public DbSet<SecondFactorRecoveryCode> SecondFactorRecoveryCodes { get; set; }
+
+        /// <summary>
+        /// Gets or sets what the installation demands of a sign-in. Holds a single record.
+        /// </summary>
+        public DbSet<SignInPolicy> SignInPolicies { get; set; }
+
+        /// <summary>
         /// Gets or sets the per-identity saved searches over the object model.
         /// </summary>
         public DbSet<SavedSearch> SavedSearches { get; set; }
@@ -428,6 +478,42 @@ namespace KleeneStar.Model
         /// Gets or sets the persistent queue of automation jobs.
         /// </summary>
         public DbSet<AutomationJob> AutomationJobs { get; set; }
+
+        /// <summary>
+        /// Gets or sets the execution log of the automation jobs.
+        /// </summary>
+        public DbSet<AutomationJobStep> AutomationJobSteps { get; set; }
+
+        /// <summary>
+        /// Gets or sets the per-identity automation rule bookmarks (the favorites of the automation sidebar).
+        /// </summary>
+        public DbSet<AutomationRuleBookmark> AutomationRuleBookmarks { get; set; }
+
+        /// <summary>
+        /// Gets or sets the outbox of the mail plugin.
+        /// </summary>
+        public DbSet<MailMessage> MailMessages { get; set; }
+
+        /// <summary>
+        /// Gets or sets the used confirmations of the MCP server.
+        /// </summary>
+        public DbSet<McpConfirmation> McpConfirmations { get; set; }
+
+        /// <summary>
+        /// Gets or sets what identity providers know the accounts and groups by that they
+        /// provision through SCIM.
+        /// </summary>
+        public DbSet<ScimLink> ScimLinks { get; set; }
+
+        /// <summary>
+        /// Gets or sets the intakes of incoming mail.
+        /// </summary>
+        public DbSet<MailInbox> MailInboxes { get; set; }
+
+        /// <summary>
+        /// Gets or sets the log of incoming mail.
+        /// </summary>
+        public DbSet<InboundMail> InboundMails { get; set; }
 
         /// <summary>
         /// Gets or sets the connections of the workspaces to other systems.

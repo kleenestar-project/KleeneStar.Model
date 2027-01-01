@@ -150,23 +150,24 @@ namespace KleeneStar.Model
         {
             ArgumentNullException.ThrowIfNull(session);
 
-            using var db = CreateDbContext();
-
-            var existing = db.IdentitySessions.FirstOrDefault(x => x.GrantId == session.GrantId);
-
-            if (existing is null)
+            return AddOrChange(db =>
             {
-                db.IdentitySessions.Add(session);
+                var existing = db.IdentitySessions.FirstOrDefault(x => x.GrantId == session.GrantId);
+
+                if (existing is null)
+                {
+                    db.IdentitySessions.Add(session);
+                    db.SaveChanges();
+
+                    return session;
+                }
+
+                existing.LastActive = session.LastActive;
+                existing.IpAddress = session.IpAddress ?? existing.IpAddress;
                 db.SaveChanges();
 
-                return session;
-            }
-
-            existing.LastActive = session.LastActive;
-            existing.IpAddress = session.IpAddress ?? existing.IpAddress;
-            db.SaveChanges();
-
-            return existing;
+                return existing;
+            });
         }
 
         /// <summary>

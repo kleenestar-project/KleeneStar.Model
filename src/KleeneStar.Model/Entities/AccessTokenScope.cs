@@ -15,18 +15,60 @@ namespace KleeneStar.Model.Entities
     public sealed record AccessTokenScope(string Name, Guid Id, string Description)
     {
         /// <summary>
+        /// Reading objects and what belongs to them.
+        /// </summary>
+        public const string ReadTickets = "read:tickets";
+
+        /// <summary>
+        /// Changing objects and what belongs to them: comments, attachments, relations, approvals,
+        /// the boards and plans they are moved on, appointments, polls and portal requests.
+        /// </summary>
+        public const string WriteTickets = "write:tickets";
+
+        /// <summary>
+        /// Reading workflow definitions.
+        /// </summary>
+        public const string ReadWorkflows = "read:workflows";
+
+        /// <summary>
+        /// Changing workflow definitions and the statuses they are made of.
+        /// </summary>
+        public const string WriteWorkflows = "write:workflows";
+
+        /// <summary>
+        /// Reading forms.
+        /// </summary>
+        public const string ReadForms = "read:forms";
+
+        /// <summary>
+        /// Changing forms.
+        /// </summary>
+        public const string WriteForms = "write:forms";
+
+        /// <summary>
+        /// Reading the rest of the structure and configuration.
+        /// </summary>
+        public const string ReadStructure = "read:structure";
+
+        /// <summary>
+        /// Administering tenants.
+        /// </summary>
+        public const string AdminTenant = "admin:tenant";
+
+        /// <summary>
         /// Gets the scopes a token can be granted, in the order the create form offers them:
         /// reading before writing, administration last.
         /// </summary>
         public static IReadOnlyList<AccessTokenScope> All { get; } =
         [
-            new("read:tickets", Guid.Parse("B3E70D19-4A85-42C6-90F1-7D5C82A0E43B"), "kleenestar.core:profile.tokens.scope.readtickets"),
-            new("write:tickets", Guid.Parse("6F1C84A0-D253-4E97-B84D-0A9E37C6152F"), "kleenestar.core:profile.tokens.scope.writetickets"),
-            new("read:workflows", Guid.Parse("D825B639-0C7E-41A4-95F8-3B6017DA84C5"), "kleenestar.core:profile.tokens.scope.readworkflows"),
-            new("write:workflows", Guid.Parse("41A9E5C8-72B0-4D36-8E17-C05B9F2A63D4"), "kleenestar.core:profile.tokens.scope.writeworkflows"),
-            new("read:forms", Guid.Parse("9C0B4D71-58E6-42AF-B3D9-6E71A50C82B3"), "kleenestar.core:profile.tokens.scope.readforms"),
-            new("write:forms", Guid.Parse("2A76F3E0-B14C-4590-8D27-51C8E0B47A96"), "kleenestar.core:profile.tokens.scope.writeforms"),
-            new("admin:tenant", Guid.Parse("7E304B85-9AD1-4C62-B07F-E4823D91506C"), "kleenestar.core:profile.tokens.scope.admintenant")
+            new(ReadTickets, Guid.Parse("B3E70D19-4A85-42C6-90F1-7D5C82A0E43B"), "kleenestar.core:profile.tokens.scope.readtickets"),
+            new(WriteTickets, Guid.Parse("6F1C84A0-D253-4E97-B84D-0A9E37C6152F"), "kleenestar.core:profile.tokens.scope.writetickets"),
+            new(ReadWorkflows, Guid.Parse("D825B639-0C7E-41A4-95F8-3B6017DA84C5"), "kleenestar.core:profile.tokens.scope.readworkflows"),
+            new(WriteWorkflows, Guid.Parse("41A9E5C8-72B0-4D36-8E17-C05B9F2A63D4"), "kleenestar.core:profile.tokens.scope.writeworkflows"),
+            new(ReadForms, Guid.Parse("9C0B4D71-58E6-42AF-B3D9-6E71A50C82B3"), "kleenestar.core:profile.tokens.scope.readforms"),
+            new(WriteForms, Guid.Parse("2A76F3E0-B14C-4590-8D27-51C8E0B47A96"), "kleenestar.core:profile.tokens.scope.writeforms"),
+            new(ReadStructure, Guid.Parse("C61D2F9A-83B4-4E70-A5C7-1F0E9B62D748"), "kleenestar.core:profile.tokens.scope.readstructure"),
+            new(AdminTenant, Guid.Parse("7E304B85-9AD1-4C62-B07F-E4823D91506C"), "kleenestar.core:profile.tokens.scope.admintenant")
         ];
 
         /// <summary>

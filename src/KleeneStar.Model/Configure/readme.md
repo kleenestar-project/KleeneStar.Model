@@ -1,7 +1,7 @@
 ﻿# Entity Configuration
 
-This document explains how entity configurations in the `KleeneStar.Model` project are structured and how they interact with the multi-provider architecture of **KleeneStar**.
-All configurations implement `IEntityTypeConfiguration<T>` and are intentionally designed to be provider-neutral, ensuring compatibility with SQLite, PostgreSQL, and SQL Server.
+This document explains how entity configurations in the `KleeneStar.Model` project are structured and how they relate to the database provider of **KleeneStar**.
+All configurations implement `IEntityTypeConfiguration<T>` and are intentionally designed to be provider-neutral, so that a provider for a further database can use them unchanged. The only provider today is `KleeneStar.Model.Sqlite`; providers for Microsoft SQL Server and PostgreSQL are planned.
 
 All entity configurations are located in:
 

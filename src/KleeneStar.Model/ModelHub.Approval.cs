@@ -2,6 +2,7 @@ using KleeneStar.Model.Entities;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 
 namespace KleeneStar.Model
@@ -75,6 +76,7 @@ namespace KleeneStar.Model
             stored.Description = policy.Description;
             stored.Steps = policy.Steps;
             stored.State = policy.State;
+            stored.AccessModifier = policy.AccessModifier;
             stored.AllowSelfApproval = policy.AllowSelfApproval;
             stored.RequestStatusId = policy.RequestStatusId;
             stored.ApprovedStatusId = policy.ApprovedStatusId;
@@ -131,6 +133,43 @@ namespace KleeneStar.Model
         }
 
         /// <summary>
+        /// Returns the objects that have a pending approval, or whose latest approval ended in a
+        /// state. A withdrawn approval says nothing about approved and rejected and is passed over
+        /// there.
+        /// </summary>
+        /// <param name="state">The state.</param>
+        /// <param name="policy">The name of the policy the approvals follow, ignoring case, or
+        /// <see langword="null"/> for every policy.</param>
+        /// <returns>The ids of the objects, each once.</returns>
+        public static HashSet<Guid> GetApprovalObjectIds(ApprovalState state, string policy = null)
+        {
+            using var db = CreateDbContext();
+
+            IQueryable<Approval> approvals = db.Approvals;
+
+            if (policy is not null)
+            {
+                // databases fold only some letters, so the spelling is matched here
+                var names = db.Approvals.Select(x => x.PolicyName).Distinct().ToList()
+                    .Where(x => string.Equals(x, policy, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                approvals = approvals.Where(x => names.Contains(x.PolicyName));
+            }
+
+            var matches = approvals.Where(x => x.State == state);
+
+            if (state != ApprovalState.Pending)
+            {
+                var later = state == ApprovalState.Cancelled ? approvals : approvals.Where(x => x.State != ApprovalState.Cancelled);
+
+                matches = matches.Where(x => !later.Any(y => y.ObjectId == x.ObjectId && y.Requested > x.Requested));
+            }
+
+            return [.. matches.Select(x => x.ObjectId).Distinct()];
+        }
+
+        /// <summary>
         /// Returns an approval with its decisions.
         /// </summary>
         /// <param name="approvalId">The approval.</param>
@@ -162,13 +201,33 @@ namespace KleeneStar.Model
         /// </summary>
         /// <param name="approval">The approval carrying the new state and the version it was read at.</param>
         /// <param name="decision">The decision to record with it, or <see langword="null"/>.</param>
+        /// <param name="objectVersion">
+        /// The revision the object has to be at, compared in the same transaction, or
+        /// <see langword="null"/> for any.
+        /// </param>
         /// <returns><see langword="true"/> when written; <see langword="false"/> when somebody was
         /// faster, or the approver had already decided the step.</returns>
-        public static bool UpdateApproval(Approval approval, ApprovalDecision decision)
+        /// <exception cref="ObjectVersionConflictException">
+        /// The object is at another revision; nothing was written.
+        /// </exception>
+        public static bool UpdateApproval(Approval approval, ApprovalDecision decision, int? objectVersion = null)
         {
             ArgumentNullException.ThrowIfNull(approval);
 
             using var db = CreateDbContext();
+
+            // comparison and write are one step: no commit joins the object's chain in between
+            using var transaction = objectVersion.HasValue && db.Database.IsRelational() ? db.Database.BeginTransaction(IsolationLevel.Serializable) : null;
+
+            if (objectVersion is int number)
+            {
+                var head = db.Commits.Where(x => x.ObjectId == approval.ObjectId).Max(x => (int?)x.Number) ?? 0;
+
+                if (head != number)
+                {
+                    throw new ObjectVersionConflictException(approval.ObjectId, number, head);
+                }
+            }
 
             var stored = db.Approvals.FirstOrDefault(x => x.Id == approval.Id);
 
@@ -192,6 +251,7 @@ namespace KleeneStar.Model
             try
             {
                 db.SaveChanges();
+                transaction?.Commit();
             }
             catch (DbUpdateException)
             {

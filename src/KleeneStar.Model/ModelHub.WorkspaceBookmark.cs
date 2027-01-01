@@ -78,51 +78,52 @@ namespace KleeneStar.Model
         /// <returns>The persisted bookmark, or <see langword="null"/>.</returns>
         public static WorkspaceBookmark UpsertWorkspaceBookmark(Guid ownerId, Guid workspaceId, bool? favorite, bool recordVisit)
         {
-            using var db = CreateDbContext();
-
-            var ownerExists = db.Identities.AsNoTracking().Any(i => i.Id == ownerId);
-            var workspaceExists = db.Workspaces.AsNoTracking().Any(w => w.Id == workspaceId);
-            if (!ownerExists || !workspaceExists)
+            return AddOrChange(db =>
             {
-                return null;
-            }
-
-            var now = DateTime.UtcNow;
-            var bookmark = db.WorkspaceBookmarks
-                .FirstOrDefault(x => x.OwnerId == ownerId && x.WorkspaceId == workspaceId);
-
-            if (bookmark is null)
-            {
-                bookmark = new WorkspaceBookmark
+                var ownerExists = db.Identities.AsNoTracking().Any(i => i.Id == ownerId);
+                var workspaceExists = db.Workspaces.AsNoTracking().Any(w => w.Id == workspaceId);
+                if (!ownerExists || !workspaceExists)
                 {
-                    OwnerId = ownerId,
-                    WorkspaceId = workspaceId,
-                    Favorite = favorite ?? false,
-                    LastVisited = recordVisit ? now : default,
-                    Created = now,
-                    Updated = now
-                };
-
-                db.WorkspaceBookmarks.Add(bookmark);
-            }
-            else
-            {
-                if (favorite.HasValue)
-                {
-                    bookmark.Favorite = favorite.Value;
+                    return null;
                 }
 
-                if (recordVisit)
+                var now = DateTime.UtcNow;
+                var bookmark = db.WorkspaceBookmarks
+                    .FirstOrDefault(x => x.OwnerId == ownerId && x.WorkspaceId == workspaceId);
+
+                if (bookmark is null)
                 {
-                    bookmark.LastVisited = now;
+                    bookmark = new WorkspaceBookmark
+                    {
+                        OwnerId = ownerId,
+                        WorkspaceId = workspaceId,
+                        Favorite = favorite ?? false,
+                        LastVisited = recordVisit ? now : default,
+                        Created = now,
+                        Updated = now
+                    };
+
+                    db.WorkspaceBookmarks.Add(bookmark);
+                }
+                else
+                {
+                    if (favorite.HasValue)
+                    {
+                        bookmark.Favorite = favorite.Value;
+                    }
+
+                    if (recordVisit)
+                    {
+                        bookmark.LastVisited = now;
+                    }
+
+                    bookmark.Updated = now;
                 }
 
-                bookmark.Updated = now;
-            }
+                db.SaveChanges();
 
-            db.SaveChanges();
-
-            return bookmark;
+                return bookmark;
+            });
         }
     }
 }

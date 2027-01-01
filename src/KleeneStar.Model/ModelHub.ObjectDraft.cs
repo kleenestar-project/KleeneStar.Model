@@ -56,9 +56,8 @@ namespace KleeneStar.Model
 
         /// <summary>
         /// Writes the supplied prose values as the unpublished draft of the object, creating the
-        /// row on the first change and overwriting it on every later one. Read and write share a
-        /// single context so two saves arriving together cannot produce two draft rows for the
-        /// same object - which the unique index would refuse.
+        /// row on the first change and overwriting it on every later one. Of two first saves
+        /// arriving together the later one overwrites the other, so the object keeps one draft.
         /// </summary>
         /// <param name="objectId">The id of the object being drafted.</param>
         /// <param name="summary">The unpublished title.</param>
@@ -68,35 +67,36 @@ namespace KleeneStar.Model
         /// exist.</returns>
         public static ObjectDraft UpsertObjectDraft(Guid objectId, string summary, string description, Guid? updaterId)
         {
-            using var db = CreateDbContext();
-
-            if (!db.Objects.AsNoTracking().Any(x => x.Id == objectId))
+            return AddOrChange(db =>
             {
-                return null;
-            }
-
-            var now = DateTime.UtcNow;
-            var draft = db.ObjectDrafts.FirstOrDefault(x => x.ObjectId == objectId);
-
-            if (draft is null)
-            {
-                draft = new ObjectDraft
+                if (!db.Objects.AsNoTracking().Any(x => x.Id == objectId))
                 {
-                    ObjectId = objectId,
-                    Created = now
-                };
+                    return null;
+                }
 
-                db.ObjectDrafts.Add(draft);
-            }
+                var now = DateTime.UtcNow;
+                var draft = db.ObjectDrafts.FirstOrDefault(x => x.ObjectId == objectId);
 
-            draft.Summary = summary;
-            draft.Description = description;
-            draft.Updated = now;
-            draft.UpdaterId = updaterId;
+                if (draft is null)
+                {
+                    draft = new ObjectDraft
+                    {
+                        ObjectId = objectId,
+                        Created = now
+                    };
 
-            db.SaveChanges();
+                    db.ObjectDrafts.Add(draft);
+                }
 
-            return draft;
+                draft.Summary = summary;
+                draft.Description = description;
+                draft.Updated = now;
+                draft.UpdaterId = updaterId;
+
+                db.SaveChanges();
+
+                return draft;
+            });
         }
 
         /// <summary>

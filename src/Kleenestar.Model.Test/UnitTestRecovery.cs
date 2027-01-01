@@ -292,5 +292,92 @@ namespace KleeneStar.Model.Test
             Assert.Equal(["Insight only", "Shared", "Workspace only"], categories);
             Assert.Equal(2, loaded.Categories.Count);
         }
+
+        /// <summary>
+        /// A decision is stored only while the object is at the revision it was made on, compared
+        /// in the transaction of the real provider.
+        /// </summary>
+        [Fact]
+        public void Decision_ComparesTheRevisionOfTheObject()
+        {
+            var workspaceId = Guid.NewGuid();
+            var classId = Guid.NewGuid();
+            var objectId = Guid.NewGuid();
+            var approvalId = Guid.NewGuid();
+
+            using (var db = ModelHub.CreateDbContext())
+            {
+                db.Database.Migrate();
+                db.Workspaces.Add(new Workspace { Id = workspaceId, Key = "DEC", Name = "Decisions" });
+                db.Classes.Add(new Class { Id = classId, Name = "Ticket", WorkspaceId = workspaceId });
+                db.Objects.Add(new Entities.Object(objectId) { Key = "DEC-1", Summary = "First", WorkspaceId = workspaceId, ClassId = classId });
+                db.Approvals.Add(new Approval { Id = approvalId, ObjectId = objectId, PolicyId = Guid.NewGuid(), Steps = "[]", Requested = DateTime.UtcNow, StepStarted = DateTime.UtcNow, Version = Guid.NewGuid() });
+                db.SaveChanges();
+            }
+
+            ApprovalDecision Decision() => new() { Id = Guid.NewGuid(), ApprovalId = approvalId, IdentityId = Guid.NewGuid(), Decided = DateTime.UtcNow };
+
+            var approval = ModelHub.GetApproval(approvalId);
+
+            approval.State = ApprovalState.Approved;
+
+            Assert.Throws<ObjectVersionConflictException>(() => ModelHub.UpdateApproval(approval, Decision(), 1));
+            Assert.Equal(ApprovalState.Pending, ModelHub.GetApproval(approvalId).State);
+            Assert.Empty(ModelHub.GetApproval(approvalId).Decisions);
+
+            Assert.True(ModelHub.UpdateApproval(approval, Decision(), 0));
+            Assert.Equal(ApprovalState.Approved, ModelHub.GetApproval(approvalId).State);
+            Assert.Single(ModelHub.GetApproval(approvalId).Decisions);
+        }
+
+        /// <summary>
+        /// A comment and a relation go only at the state the caller read, on the real provider:
+        /// the time read back is the one compared.
+        /// </summary>
+        [Fact]
+        public void ConditionalDeletion_ComparesTheStoredState()
+        {
+            var workspaceId = Guid.NewGuid();
+            var classId = Guid.NewGuid();
+            var first = Guid.NewGuid();
+            var second = Guid.NewGuid();
+            var authorId = Guid.NewGuid();
+            var commentId = Guid.NewGuid();
+            var relationId = Guid.NewGuid();
+
+            using (var db = ModelHub.CreateDbContext())
+            {
+                db.Database.Migrate();
+                db.Workspaces.Add(new Workspace { Id = workspaceId, Key = "CND", Name = "Conditional" });
+                db.Classes.Add(new Class { Id = classId, Name = "Ticket", WorkspaceId = workspaceId });
+                db.Objects.Add(new Entities.Object(first) { Key = "CND-1", Summary = "First", WorkspaceId = workspaceId, ClassId = classId });
+                db.Objects.Add(new Entities.Object(second) { Key = "CND-2", Summary = "Second", WorkspaceId = workspaceId, ClassId = classId });
+                db.Identities.Add(new Identity(authorId) { Name = "Author", UserName = "author", Email = "author@example.org" });
+                db.Comments.Add(new Comment { Id = commentId, ObjectId = first, AuthorId = authorId, Content = "Hello", Created = DateTime.UtcNow, Updated = DateTime.UtcNow });
+                db.ObjectRelations.Add(new ObjectRelation { Id = relationId, SourceObjectId = first, TargetObjectId = second, TypeKey = "blocks", Created = DateTime.UtcNow, Updated = DateTime.UtcNow });
+                db.SaveChanges();
+            }
+
+            DateTime comment;
+            DateTime relation;
+
+            using (var db = ModelHub.CreateDbContext())
+            {
+                comment = db.Comments.Single(x => x.Id == commentId).Updated;
+                relation = db.ObjectRelations.Single(x => x.Id == relationId).Updated;
+            }
+
+            Assert.False(ModelHub.TryDeleteComment(commentId, comment.AddTicks(1)));
+            Assert.False(ModelHub.TryRemoveObjectRelation(relationId, relation.AddTicks(1)));
+            Assert.True(ModelHub.TryDeleteComment(commentId, comment));
+            Assert.True(ModelHub.TryRemoveObjectRelation(relationId, relation));
+            Assert.False(ModelHub.TryDeleteComment(commentId, comment));
+            Assert.False(ModelHub.TryRemoveObjectRelation(relationId, relation));
+
+            using var check = ModelHub.CreateDbContext();
+
+            Assert.Equal(string.Empty, check.Comments.Single(x => x.Id == commentId).Content);
+            Assert.Empty(check.ObjectRelations);
+        }
     }
 }

@@ -93,6 +93,53 @@ namespace KleeneStar.Model
         }
 
         /// <summary>
+        /// Adds accounts to a group and takes others out of it. An account that is already a
+        /// member, or none, is left out of the answer.
+        /// </summary>
+        /// <param name="groupId">The group.</param>
+        /// <param name="add">The accounts to add.</param>
+        /// <param name="remove">The accounts to take out.</param>
+        /// <returns>The accounts whose membership changed.</returns>
+        public static (IReadOnlyList<Identity> Added, IReadOnlyList<Identity> Removed) ChangeGroupMembers(Guid groupId, IReadOnlyCollection<Guid> add, IReadOnlyCollection<Guid> remove)
+        {
+            using var db = CreateDbContext();
+
+            var group = db.Groups
+                .Include(x => x.GroupMemberships)
+                    .ThenInclude(x => x.Identity)
+                .FirstOrDefault(x => x.Id == groupId);
+
+            if (group is null)
+            {
+                return ([], []);
+            }
+
+            var leaving = (remove ?? []).ToHashSet();
+            var present = group.GroupMemberships.Select(x => x.Identity.Id).ToHashSet();
+            var joining = (add ?? []).Where(x => !present.Contains(x) && !leaving.Contains(x)).Distinct().ToList();
+            var gone = group.GroupMemberships.Where(x => leaving.Contains(x.Identity.Id)).ToList();
+            var removed = gone.Select(x => x.Identity).ToList();
+            var added = new List<Identity>();
+
+            // in portions, because a database limits the parameters of a statement
+            foreach (var portion in joining.Chunk(500))
+            {
+                added.AddRange(db.Identities.Where(x => portion.Contains(x.Id)));
+            }
+
+            if (added.Count == 0 && gone.Count == 0)
+            {
+                return ([], []);
+            }
+
+            db.RemoveRange(gone);
+            db.AddRange(added.Select(x => new IdentityGroupMembership { IdentityId = x.RawId, GroupId = group.RawId }));
+            db.SaveChanges();
+
+            return (added, removed);
+        }
+
+        /// <summary>
         /// Removes the specified group from the database.
         /// </summary>
         /// <param name="group">The group to remove.</param>

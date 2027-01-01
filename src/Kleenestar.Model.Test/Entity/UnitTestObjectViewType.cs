@@ -29,6 +29,7 @@ namespace Kleenestar.Model.Test.Entity
         [InlineData(ObjectViewType.Kanban)]
         [InlineData(ObjectViewType.ScrumSprint)]
         [InlineData(ObjectViewType.ScrumBacklog)]
+        [InlineData(ObjectViewType.Graph)]
         [InlineData(ObjectViewType.Issues)]
         public void Text_ReturnsNonNull(ObjectViewType type)
         {
@@ -47,6 +48,7 @@ namespace Kleenestar.Model.Test.Entity
         [InlineData(ObjectViewType.Kanban)]
         [InlineData(ObjectViewType.ScrumSprint)]
         [InlineData(ObjectViewType.ScrumBacklog)]
+        [InlineData(ObjectViewType.Graph)]
         [InlineData(ObjectViewType.Issues)]
         public void Description_ReturnsNonNull(ObjectViewType type)
         {
@@ -65,6 +67,7 @@ namespace Kleenestar.Model.Test.Entity
         [InlineData(ObjectViewType.Kanban)]
         [InlineData(ObjectViewType.ScrumSprint)]
         [InlineData(ObjectViewType.ScrumBacklog)]
+        [InlineData(ObjectViewType.Graph)]
         [InlineData(ObjectViewType.Issues)]
         public void Text_And_Description_Differ(ObjectViewType type)
         {
@@ -82,6 +85,7 @@ namespace Kleenestar.Model.Test.Entity
         [InlineData(ObjectViewType.Kanban)]
         [InlineData(ObjectViewType.ScrumSprint)]
         [InlineData(ObjectViewType.ScrumBacklog)]
+        [InlineData(ObjectViewType.Graph)]
         [InlineData(ObjectViewType.Issues)]
         public void Icon_ReturnsNonNull(ObjectViewType type)
         {

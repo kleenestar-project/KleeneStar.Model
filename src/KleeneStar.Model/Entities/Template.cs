@@ -1,5 +1,6 @@
 using KleeneStar.Model.Converters;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using WebExpress.WebApp.WebAttribute;
 using WebExpress.WebApp.WebRestApi.WebExpress.WebApp.WebRestApi;
@@ -62,6 +63,28 @@ namespace KleeneStar.Model.Entities
         /// Gets or sets the JSON serialized collection of predefined field value presets.
         /// </summary>
         public string Presets { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the template is a service request: a
+        /// template the customer portal offers for the request types of the classes it serves,
+        /// and that the service team edits there.
+        /// </summary>
+        public bool ServiceRequest { get; set; }
+
+        /// <summary>
+        /// Gets or sets the service portals that offer a service request; none offers it in
+        /// every portal.
+        /// </summary>
+        [WqlIgnore]
+        public List<Guid> PortalIds { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets how the portal form of a service request treats the fields, as JSON
+        /// list of <see cref="PortalFieldSetting"/>.
+        /// </summary>
+        [IndexIgnore]
+        [WqlIgnore]
+        public string PortalFields { get; set; }
 
         /// <summary>
         /// Gets or sets the unique identifier of the class this template is bound to.

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20261218223338_InitialCreate : Migration
+public partial class _20261229172220_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -60,6 +60,9 @@ public partial class _20261218223338_InitialCreate : Migration
                 Attempts = table.Column<int>(type: "INTEGER", nullable: false),
                 CompletedActions = table.Column<int>(type: "INTEGER", nullable: false),
                 Actions = table.Column<string>(type: "TEXT", nullable: true),
+                Workspace = table.Column<Guid>(type: "TEXT", nullable: true),
+                Event = table.Column<string>(type: "TEXT", nullable: true),
+                Journal = table.Column<string>(type: "TEXT", nullable: true),
                 NextAttempt = table.Column<DateTime>(type: "TEXT", nullable: false),
                 LockedBy = table.Column<string>(type: "TEXT", maxLength: 128, nullable: true),
                 LockedUntil = table.Column<DateTime>(type: "TEXT", nullable: true),
@@ -71,6 +74,7 @@ public partial class _20261218223338_InitialCreate : Migration
             constraints: table =>
             {
                 table.PrimaryKey("PK_AutomationJob", x => x.Id);
+                table.UniqueConstraint("AK_AutomationJob_Guid", x => x.Guid);
             });
 
         migrationBuilder.CreateTable(
@@ -120,7 +124,8 @@ public partial class _20261218223338_InitialCreate : Migration
                 CreatedByName = table.Column<string>(type: "TEXT", nullable: true),
                 Created = table.Column<DateTime>(type: "TEXT", nullable: false),
                 Updated = table.Column<DateTime>(type: "TEXT", nullable: false),
-                Message = table.Column<string>(type: "TEXT", nullable: true)
+                Message = table.Column<string>(type: "TEXT", nullable: true),
+                Origin = table.Column<int>(type: "INTEGER", nullable: true)
             },
             constraints: table =>
             {
@@ -143,6 +148,47 @@ public partial class _20261218223338_InitialCreate : Migration
             {
                 table.PrimaryKey("PK_Group", x => x.Id);
                 table.UniqueConstraint("AK_Group_Guid", x => x.Guid);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "InboundMail",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                MessageId = table.Column<string>(type: "TEXT", maxLength: 512, nullable: false),
+                Folder = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                Sender = table.Column<string>(type: "TEXT", maxLength: 320, nullable: true),
+                Subject = table.Column<string>(type: "TEXT", maxLength: 998, nullable: true),
+                Raw = table.Column<byte[]>(type: "BLOB", nullable: true),
+                State = table.Column<int>(type: "INTEGER", nullable: false),
+                Reason = table.Column<string>(type: "TEXT", maxLength: 512, nullable: true),
+                InboxId = table.Column<Guid>(type: "TEXT", nullable: true),
+                ObjectId = table.Column<Guid>(type: "TEXT", nullable: true),
+                CommentId = table.Column<Guid>(type: "TEXT", nullable: true),
+                Attempts = table.Column<int>(type: "INTEGER", nullable: false),
+                NextAttempt = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Version = table.Column<Guid>(type: "TEXT", nullable: false),
+                Received = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_InboundMail", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "IssuedObjectKey",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Key = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_IssuedObjectKey", x => x.Id);
             });
 
         migrationBuilder.CreateTable(
@@ -181,6 +227,35 @@ public partial class _20261218223338_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
+            name: "MailMessage",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Key = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                Recipients = table.Column<string>(type: "TEXT", maxLength: 4096, nullable: false),
+                Subject = table.Column<string>(type: "TEXT", maxLength: 998, nullable: true),
+                Body = table.Column<string>(type: "TEXT", nullable: true),
+                Source = table.Column<string>(type: "TEXT", maxLength: 64, nullable: true),
+                Workspace = table.Column<Guid>(type: "TEXT", nullable: true),
+                Object = table.Column<Guid>(type: "TEXT", nullable: true),
+                State = table.Column<int>(type: "INTEGER", nullable: false),
+                Attempts = table.Column<int>(type: "INTEGER", nullable: false),
+                NextAttempt = table.Column<DateTime>(type: "TEXT", nullable: false),
+                LockedBy = table.Column<string>(type: "TEXT", maxLength: 128, nullable: true),
+                LockedUntil = table.Column<DateTime>(type: "TEXT", nullable: true),
+                Version = table.Column<Guid>(type: "TEXT", nullable: false),
+                LastError = table.Column<string>(type: "TEXT", maxLength: 2048, nullable: true),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Sent = table.Column<DateTime>(type: "TEXT", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_MailMessage", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
             name: "Maintenance",
             columns: table => new
             {
@@ -193,6 +268,21 @@ public partial class _20261218223338_InitialCreate : Migration
             constraints: table =>
             {
                 table.PrimaryKey("PK_Maintenance", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "McpConfirmation",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Used = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Expires = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_McpConfirmation", x => x.Id);
             });
 
         migrationBuilder.CreateTable(
@@ -295,6 +385,65 @@ public partial class _20261218223338_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
+            name: "Organization",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Description = table.Column<string>(type: "TEXT", nullable: true),
+                Parent = table.Column<Guid>(type: "TEXT", nullable: true),
+                Tenants = table.Column<string>(type: "TEXT", nullable: true),
+                Groups = table.Column<string>(type: "TEXT", nullable: true),
+                Identities = table.Column<string>(type: "TEXT", nullable: true),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_Organization", x => x.Id);
+                table.UniqueConstraint("AK_Organization_Guid", x => x.Guid);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "ServicePortal",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Key = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Description = table.Column<string>(type: "TEXT", nullable: true),
+                Icon = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                Background = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                Active = table.Column<bool>(type: "INTEGER", nullable: false),
+                Tenants = table.Column<string>(type: "TEXT", nullable: true),
+                Groups = table.Column<string>(type: "TEXT", nullable: true),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_ServicePortal", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "SignInPolicy",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                SecondFactorRequired = table.Column<bool>(type: "INTEGER", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_SignInPolicy", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
             name: "StatusCategory",
             columns: table => new
             {
@@ -361,6 +510,33 @@ public partial class _20261218223338_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
+            name: "AutomationJobStep",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Job = table.Column<Guid>(type: "TEXT", nullable: false),
+                Path = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                Line = table.Column<int>(type: "INTEGER", nullable: false),
+                Kind = table.Column<string>(type: "TEXT", maxLength: 64, nullable: true),
+                Object = table.Column<Guid>(type: "TEXT", nullable: true),
+                Outcome = table.Column<int>(type: "INTEGER", nullable: false),
+                Message = table.Column<string>(type: "TEXT", maxLength: 2048, nullable: true),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_AutomationJobStep", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_AutomationJobStep_AutomationJob_Job",
+                    column: x => x.Job,
+                    principalTable: "AutomationJob",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
             name: "Change",
             columns: table => new
             {
@@ -369,7 +545,7 @@ public partial class _20261218223338_InitialCreate : Migration
                 Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
                 Commit = table.Column<Guid>(type: "TEXT", nullable: false),
                 Field = table.Column<Guid>(type: "TEXT", nullable: true),
-                Name = table.Column<string>(type: "TEXT", nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 400, nullable: false),
                 OldValue = table.Column<string>(type: "TEXT", nullable: true),
                 NewValue = table.Column<string>(type: "TEXT", nullable: true),
                 Ordinal = table.Column<int>(type: "INTEGER", nullable: false, defaultValue: 0)
@@ -403,30 +579,6 @@ public partial class _20261218223338_InitialCreate : Migration
                     column: x => x.GroupId,
                     principalTable: "Group",
                     principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "PermissionAssignment",
-            columns: table => new
-            {
-                Id = table.Column<int>(type: "INTEGER", nullable: false)
-                    .Annotation("Sqlite:Autoincrement", true),
-                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
-                Group = table.Column<Guid>(type: "TEXT", nullable: false),
-                Policy = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
-                Scope = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
-                ScopeId = table.Column<string>(type: "TEXT", maxLength: 256, nullable: false),
-                Created = table.Column<DateTime>(type: "TEXT", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_PermissionAssignment", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_PermissionAssignment_Group_Group",
-                    column: x => x.Group,
-                    principalTable: "Group",
-                    principalColumn: "Guid",
                     onDelete: ReferentialAction.Cascade);
             });
 
@@ -566,7 +718,8 @@ public partial class _20261218223338_InitialCreate : Migration
                 PasswordChanged = table.Column<DateTime>(type: "TEXT", nullable: true),
                 PasswordChangeRequired = table.Column<bool>(type: "INTEGER", nullable: false, defaultValue: false),
                 AuthenticationSource = table.Column<string>(type: "TEXT", maxLength: 64, nullable: true),
-                ExternalSubject = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true)
+                ExternalSubject = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                CredentialsRevoked = table.Column<DateTime>(type: "TEXT", nullable: true)
             },
             constraints: table =>
             {
@@ -791,7 +944,8 @@ public partial class _20261218223338_InitialCreate : Migration
                 TokenHash = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
                 Created = table.Column<DateTime>(type: "TEXT", nullable: false),
                 Expires = table.Column<DateTime>(type: "TEXT", nullable: false),
-                Used = table.Column<DateTime>(type: "TEXT", nullable: true)
+                Used = table.Column<DateTime>(type: "TEXT", nullable: true),
+                RemovesSecondFactor = table.Column<bool>(type: "INTEGER", nullable: false)
             },
             constraints: table =>
             {
@@ -802,6 +956,44 @@ public partial class _20261218223338_InitialCreate : Migration
                     principalTable: "Identity",
                     principalColumn: "Guid",
                     onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "PermissionAssignment",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Group = table.Column<Guid>(type: "TEXT", nullable: true),
+                Identity = table.Column<Guid>(type: "TEXT", nullable: true),
+                Organization = table.Column<Guid>(type: "TEXT", nullable: true),
+                Policy = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
+                Scope = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                ScopeId = table.Column<string>(type: "TEXT", maxLength: 256, nullable: false),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_PermissionAssignment", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_PermissionAssignment_Group_Group",
+                    column: x => x.Group,
+                    principalTable: "Group",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.SetNull);
+                table.ForeignKey(
+                    name: "FK_PermissionAssignment_Identity_Identity",
+                    column: x => x.Identity,
+                    principalTable: "Identity",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.SetNull);
+                table.ForeignKey(
+                    name: "FK_PermissionAssignment_Organization_Organization",
+                    column: x => x.Organization,
+                    principalTable: "Organization",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.SetNull);
             });
 
         migrationBuilder.CreateTable(
@@ -833,6 +1025,68 @@ public partial class _20261218223338_InitialCreate : Migration
                     principalTable: "Identity",
                     principalColumn: "Guid",
                     onDelete: ReferentialAction.Restrict);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "ScimLink",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Connection = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Identity = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: true),
+                Group = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: true),
+                ExternalId = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                GivenName = table.Column<string>(type: "TEXT", maxLength: 128, nullable: true),
+                FamilyName = table.Column<string>(type: "TEXT", maxLength: 128, nullable: true),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Deleted = table.Column<DateTime>(type: "TEXT", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_ScimLink", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_ScimLink_Group_Group",
+                    column: x => x.Group,
+                    principalTable: "Group",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_ScimLink_Identity_Identity",
+                    column: x => x.Identity,
+                    principalTable: "Identity",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "SecondFactor",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Identity = table.Column<Guid>(type: "TEXT", nullable: false),
+                Secret = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                PendingSecret = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                Activated = table.Column<DateTime>(type: "TEXT", nullable: true),
+                LastStep = table.Column<long>(type: "INTEGER", nullable: false),
+                Failures = table.Column<int>(type: "INTEGER", nullable: false),
+                LockedUntil = table.Column<DateTime>(type: "TEXT", nullable: true),
+                Revision = table.Column<int>(type: "INTEGER", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_SecondFactor", x => x.Id);
+                table.UniqueConstraint("AK_SecondFactor_Guid", x => x.Guid);
+                table.ForeignKey(
+                    name: "FK_SecondFactor_Identity_Identity",
+                    column: x => x.Identity,
+                    principalTable: "Identity",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
             });
 
         migrationBuilder.CreateTable(
@@ -1076,6 +1330,28 @@ public partial class _20261218223338_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
+            name: "SecondFactorRecoveryCode",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                SecondFactor = table.Column<Guid>(type: "TEXT", nullable: false),
+                CodeHash = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
+                Used = table.Column<DateTime>(type: "TEXT", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_SecondFactorRecoveryCode", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_SecondFactorRecoveryCode_SecondFactor_SecondFactor",
+                    column: x => x.SecondFactor,
+                    principalTable: "SecondFactor",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
             name: "AppointmentCalendarSource",
             columns: table => new
             {
@@ -1116,13 +1392,16 @@ public partial class _20261218223338_InitialCreate : Migration
                 Description = table.Column<string>(type: "TEXT", nullable: true),
                 State = table.Column<int>(type: "INTEGER", nullable: false),
                 Workspace = table.Column<Guid>(type: "TEXT", nullable: false),
-                Class = table.Column<Guid>(type: "TEXT", nullable: true),
+                Classes = table.Column<string>(type: "TEXT", nullable: false),
                 Trigger = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
                 TriggerParameter = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
                 Condition = table.Column<string>(type: "TEXT", nullable: true),
                 Actions = table.Column<string>(type: "TEXT", nullable: true),
                 RunAs = table.Column<Guid>(type: "TEXT", nullable: true),
                 CreatedBy = table.Column<Guid>(type: "TEXT", nullable: true),
+                AccessModifier = table.Column<int>(type: "INTEGER", nullable: false),
+                Sealed = table.Column<bool>(type: "INTEGER", nullable: false),
+                Inherited = table.Column<Guid>(type: "TEXT", nullable: true),
                 NextRun = table.Column<DateTime>(type: "TEXT", nullable: true),
                 Created = table.Column<DateTime>(type: "TEXT", nullable: false),
                 Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
@@ -1130,6 +1409,7 @@ public partial class _20261218223338_InitialCreate : Migration
             constraints: table =>
             {
                 table.PrimaryKey("PK_AutomationRule", x => x.Id);
+                table.UniqueConstraint("AK_AutomationRule_Guid", x => x.Guid);
                 table.ForeignKey(
                     name: "FK_AutomationRule_Workspace_Workspace",
                     column: x => x.Workspace,
@@ -1388,6 +1668,36 @@ public partial class _20261218223338_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
+            name: "AutomationRuleBookmark",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Owner = table.Column<Guid>(type: "TEXT", nullable: false),
+                Rule = table.Column<Guid>(type: "TEXT", nullable: false),
+                Favorite = table.Column<bool>(type: "INTEGER", nullable: false),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_AutomationRuleBookmark", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_AutomationRuleBookmark_AutomationRule_Rule",
+                    column: x => x.Rule,
+                    principalTable: "AutomationRule",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_AutomationRuleBookmark_Identity_Owner",
+                    column: x => x.Owner,
+                    principalTable: "Identity",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
             name: "ApprovalPolicy",
             columns: table => new
             {
@@ -1397,9 +1707,10 @@ public partial class _20261218223338_InitialCreate : Migration
                 Workspace = table.Column<Guid>(type: "TEXT", nullable: false),
                 Class = table.Column<Guid>(type: "TEXT", nullable: false),
                 Name = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
-                Description = table.Column<string>(type: "TEXT", maxLength: 1024, nullable: true),
+                Description = table.Column<string>(type: "TEXT", nullable: true),
                 Steps = table.Column<string>(type: "TEXT", maxLength: 8192, nullable: false),
                 State = table.Column<int>(type: "INTEGER", nullable: false),
+                AccessModifier = table.Column<int>(type: "INTEGER", nullable: false),
                 AllowSelfApproval = table.Column<bool>(type: "INTEGER", nullable: false),
                 RequestStatus = table.Column<Guid>(type: "TEXT", nullable: true),
                 ApprovedStatus = table.Column<Guid>(type: "TEXT", nullable: true),
@@ -1559,6 +1870,92 @@ public partial class _20261218223338_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
+            name: "ImportDefinition",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                WorkspaceId = table.Column<Guid>(type: "TEXT", nullable: false),
+                ClassId = table.Column<Guid>(type: "TEXT", nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
+                SourceType = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Settings = table.Column<string>(type: "TEXT", nullable: true),
+                Mapping = table.Column<string>(type: "TEXT", nullable: true),
+                KeyColumn = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
+                Behavior = table.Column<int>(type: "INTEGER", nullable: false),
+                Schedule = table.Column<int>(type: "INTEGER", nullable: false),
+                IntervalMinutes = table.Column<int>(type: "INTEGER", nullable: false),
+                TimeOfDay = table.Column<string>(type: "TEXT", maxLength: 8, nullable: true),
+                Weekday = table.Column<int>(type: "INTEGER", nullable: false),
+                Enabled = table.Column<bool>(type: "INTEGER", nullable: false),
+                Creator = table.Column<Guid>(type: "TEXT", nullable: true),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false),
+                NextRun = table.Column<DateTime>(type: "TEXT", nullable: true),
+                LockedUntil = table.Column<DateTime>(type: "TEXT", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_ImportDefinition", x => x.Id);
+                table.UniqueConstraint("AK_ImportDefinition_Guid", x => x.Guid);
+                table.ForeignKey(
+                    name: "FK_ImportDefinition_Class_ClassId",
+                    column: x => x.ClassId,
+                    principalTable: "Class",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_ImportDefinition_Identity_Creator",
+                    column: x => x.Creator,
+                    principalTable: "Identity",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.SetNull);
+                table.ForeignKey(
+                    name: "FK_ImportDefinition_Workspace_WorkspaceId",
+                    column: x => x.WorkspaceId,
+                    principalTable: "Workspace",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "MailInbox",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Workspace = table.Column<Guid>(type: "TEXT", nullable: false),
+                Class = table.Column<Guid>(type: "TEXT", nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false),
+                Folder = table.Column<string>(type: "TEXT", maxLength: 256, nullable: false),
+                Address = table.Column<string>(type: "TEXT", maxLength: 320, nullable: true),
+                Mapping = table.Column<string>(type: "TEXT", nullable: true),
+                AcceptUnknown = table.Column<bool>(type: "INTEGER", nullable: false),
+                Enabled = table.Column<bool>(type: "INTEGER", nullable: false),
+                Owner = table.Column<Guid>(type: "TEXT", nullable: false),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_MailInbox", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_MailInbox_Class_Class",
+                    column: x => x.Class,
+                    principalTable: "Class",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_MailInbox_Workspace_Workspace",
+                    column: x => x.Workspace,
+                    principalTable: "Workspace",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
             name: "Priority",
             columns: table => new
             {
@@ -1664,6 +2061,9 @@ public partial class _20261218223338_InitialCreate : Migration
                 Icon = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true),
                 State = table.Column<int>(type: "INTEGER", nullable: false),
                 Presets = table.Column<string>(type: "TEXT", nullable: true),
+                ServiceRequest = table.Column<bool>(type: "INTEGER", nullable: false),
+                Portals = table.Column<string>(type: "TEXT", nullable: true),
+                PortalFields = table.Column<string>(type: "TEXT", nullable: true),
                 Class = table.Column<Guid>(type: "TEXT", nullable: false),
                 Created = table.Column<DateTime>(type: "TEXT", nullable: false),
                 Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
@@ -1878,6 +2278,37 @@ public partial class _20261218223338_InitialCreate : Migration
                     name: "FK_FormTab_Form_Form",
                     column: x => x.Form,
                     principalTable: "Form",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "ImportRun",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                DefinitionId = table.Column<Guid>(type: "TEXT", nullable: false),
+                Started = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Finished = table.Column<DateTime>(type: "TEXT", nullable: true),
+                Status = table.Column<int>(type: "INTEGER", nullable: false),
+                Scheduled = table.Column<bool>(type: "INTEGER", nullable: false),
+                Read = table.Column<int>(type: "INTEGER", nullable: false),
+                CreatedCount = table.Column<int>(type: "INTEGER", nullable: false),
+                UpdatedCount = table.Column<int>(type: "INTEGER", nullable: false),
+                Unchanged = table.Column<int>(type: "INTEGER", nullable: false),
+                Skipped = table.Column<int>(type: "INTEGER", nullable: false),
+                Failed = table.Column<int>(type: "INTEGER", nullable: false),
+                Log = table.Column<string>(type: "TEXT", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_ImportRun", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_ImportRun_ImportDefinition_DefinitionId",
+                    column: x => x.DefinitionId,
+                    principalTable: "ImportDefinition",
                     principalColumn: "Guid",
                     onDelete: ReferentialAction.Cascade);
             });
@@ -2442,6 +2873,57 @@ public partial class _20261218223338_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
+            name: "ImportLink",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                DefinitionId = table.Column<Guid>(type: "TEXT", nullable: false),
+                ExternalKey = table.Column<string>(type: "TEXT", maxLength: 512, nullable: false),
+                ObjectId = table.Column<Guid>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_ImportLink", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_ImportLink_ImportDefinition_DefinitionId",
+                    column: x => x.DefinitionId,
+                    principalTable: "ImportDefinition",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_ImportLink_Object_ObjectId",
+                    column: x => x.ObjectId,
+                    principalTable: "Object",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "ObjectAudienceShare",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Object = table.Column<Guid>(type: "TEXT", nullable: false),
+                Group = table.Column<Guid>(type: "TEXT", nullable: true),
+                Organization = table.Column<Guid>(type: "TEXT", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_ObjectAudienceShare", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_ObjectAudienceShare_Object_Object",
+                    column: x => x.Object,
+                    principalTable: "Object",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
             name: "ObjectDraft",
             columns: table => new
             {
@@ -2587,6 +3069,27 @@ public partial class _20261218223338_InitialCreate : Migration
                     principalTable: "Object",
                     principalColumn: "Guid",
                     onDelete: ReferentialAction.Restrict);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "ObjectServiceRequest",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Object = table.Column<Guid>(type: "TEXT", nullable: false),
+                Template = table.Column<Guid>(type: "TEXT", nullable: false),
+                Name = table.Column<string>(type: "TEXT", maxLength: 256, nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_ObjectServiceRequest", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_ObjectServiceRequest_Object_Object",
+                    column: x => x.Object,
+                    principalTable: "Object",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
             });
 
         migrationBuilder.CreateTable(
@@ -3095,9 +3598,30 @@ public partial class _20261218223338_InitialCreate : Migration
             columns: new[] { "State", "NextAttempt" });
 
         migrationBuilder.CreateIndex(
+            name: "IX_AutomationJob_Workspace",
+            table: "AutomationJob",
+            column: "Workspace");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_AutomationJobStep_Job",
+            table: "AutomationJobStep",
+            column: "Job");
+
+        migrationBuilder.CreateIndex(
             name: "IX_AutomationRule_Workspace_Trigger",
             table: "AutomationRule",
             columns: new[] { "Workspace", "Trigger" });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_AutomationRuleBookmark_Owner_Rule",
+            table: "AutomationRuleBookmark",
+            columns: new[] { "Owner", "Rule" },
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_AutomationRuleBookmark_Rule",
+            table: "AutomationRuleBookmark",
+            column: "Rule");
 
         migrationBuilder.CreateIndex(
             name: "IX_Branding_Guid",
@@ -3127,6 +3651,11 @@ public partial class _20261218223338_InitialCreate : Migration
             name: "IX_Change_Commit_Ordinal",
             table: "Change",
             columns: new[] { "Commit", "Ordinal" });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_Change_Field_Name",
+            table: "Change",
+            columns: new[] { "Field", "Name" });
 
         migrationBuilder.CreateIndex(
             name: "IX_Class_Blueprint",
@@ -3347,6 +3876,77 @@ public partial class _20261218223338_InitialCreate : Migration
             column: "Owner");
 
         migrationBuilder.CreateIndex(
+            name: "IX_ImportDefinition_ClassId",
+            table: "ImportDefinition",
+            column: "ClassId");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ImportDefinition_Creator",
+            table: "ImportDefinition",
+            column: "Creator");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ImportDefinition_Guid",
+            table: "ImportDefinition",
+            column: "Guid",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ImportDefinition_WorkspaceId",
+            table: "ImportDefinition",
+            column: "WorkspaceId");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ImportLink_DefinitionId_ExternalKey",
+            table: "ImportLink",
+            columns: new[] { "DefinitionId", "ExternalKey" },
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ImportLink_Guid",
+            table: "ImportLink",
+            column: "Guid",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ImportLink_ObjectId",
+            table: "ImportLink",
+            column: "ObjectId");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ImportRun_DefinitionId_Started",
+            table: "ImportRun",
+            columns: new[] { "DefinitionId", "Started" });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ImportRun_Guid",
+            table: "ImportRun",
+            column: "Guid",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_InboundMail_Guid",
+            table: "InboundMail",
+            column: "Guid",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_InboundMail_MessageId",
+            table: "InboundMail",
+            column: "MessageId",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_InboundMail_Sender_Received",
+            table: "InboundMail",
+            columns: new[] { "Sender", "Received" });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_InboundMail_State_NextAttempt",
+            table: "InboundMail",
+            columns: new[] { "State", "NextAttempt" });
+
+        migrationBuilder.CreateIndex(
             name: "IX_Insight_Creator",
             table: "Insight",
             column: "Creator");
@@ -3386,6 +3986,12 @@ public partial class _20261218223338_InitialCreate : Migration
             unique: true);
 
         migrationBuilder.CreateIndex(
+            name: "IX_IssuedObjectKey_Key",
+            table: "IssuedObjectKey",
+            column: "Key",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
             name: "IX_KanbanBoard_Workspace_Kind_View",
             table: "KanbanBoard",
             columns: new[] { "Workspace", "Kind", "View" },
@@ -3418,8 +4024,53 @@ public partial class _20261218223338_InitialCreate : Migration
             column: "Column");
 
         migrationBuilder.CreateIndex(
+            name: "IX_MailInbox_Class",
+            table: "MailInbox",
+            column: "Class");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_MailInbox_Guid",
+            table: "MailInbox",
+            column: "Guid",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_MailInbox_Workspace_Name",
+            table: "MailInbox",
+            columns: new[] { "Workspace", "Name" },
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_MailMessage_Guid",
+            table: "MailMessage",
+            column: "Guid",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_MailMessage_Key",
+            table: "MailMessage",
+            column: "Key",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_MailMessage_State_NextAttempt",
+            table: "MailMessage",
+            columns: new[] { "State", "NextAttempt" });
+
+        migrationBuilder.CreateIndex(
             name: "IX_Maintenance_Guid",
             table: "Maintenance",
+            column: "Guid",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_McpConfirmation_Expires",
+            table: "McpConfirmation",
+            column: "Expires");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_McpConfirmation_Guid",
+            table: "McpConfirmation",
             column: "Guid",
             unique: true);
 
@@ -3469,6 +4120,11 @@ public partial class _20261218223338_InitialCreate : Migration
             name: "IX_Object_Workspace_Kind",
             table: "Object",
             columns: new[] { "Workspace", "Kind" });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ObjectAudienceShare_Object",
+            table: "ObjectAudienceShare",
+            column: "Object");
 
         migrationBuilder.CreateIndex(
             name: "IX_ObjectCreation_Key",
@@ -3570,6 +4226,12 @@ public partial class _20261218223338_InitialCreate : Migration
             unique: true);
 
         migrationBuilder.CreateIndex(
+            name: "IX_ObjectServiceRequest_Object",
+            table: "ObjectServiceRequest",
+            column: "Object",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
             name: "IX_ObjectShare_Identity",
             table: "ObjectShare",
             column: "Identity");
@@ -3615,6 +4277,12 @@ public partial class _20261218223338_InitialCreate : Migration
             unique: true);
 
         migrationBuilder.CreateIndex(
+            name: "IX_Organization_Guid",
+            table: "Organization",
+            column: "Guid",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
             name: "IX_PasswordReset_Identity",
             table: "PasswordReset",
             column: "Identity");
@@ -3637,6 +4305,16 @@ public partial class _20261218223338_InitialCreate : Migration
             unique: true);
 
         migrationBuilder.CreateIndex(
+            name: "IX_PermissionAssignment_Identity",
+            table: "PermissionAssignment",
+            column: "Identity");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_PermissionAssignment_Organization",
+            table: "PermissionAssignment",
+            column: "Organization");
+
+        migrationBuilder.CreateIndex(
             name: "IX_PermissionAssignment_Scope_ScopeId",
             table: "PermissionAssignment",
             columns: new[] { "Scope", "ScopeId" });
@@ -3645,6 +4323,18 @@ public partial class _20261218223338_InitialCreate : Migration
             name: "IX_PermissionAssignment_Scope_ScopeId_Group_Policy",
             table: "PermissionAssignment",
             columns: new[] { "Scope", "ScopeId", "Group", "Policy" },
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_PermissionAssignment_Scope_ScopeId_Identity_Policy",
+            table: "PermissionAssignment",
+            columns: new[] { "Scope", "ScopeId", "Identity", "Policy" },
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_PermissionAssignment_Scope_ScopeId_Organization_Policy",
+            table: "PermissionAssignment",
+            columns: new[] { "Scope", "ScopeId", "Organization", "Policy" },
             unique: true);
 
         migrationBuilder.CreateIndex(
@@ -3686,9 +4376,61 @@ public partial class _20261218223338_InitialCreate : Migration
             column: "Owner");
 
         migrationBuilder.CreateIndex(
+            name: "IX_ScimLink_Connection_ExternalId",
+            table: "ScimLink",
+            columns: new[] { "Connection", "ExternalId" });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ScimLink_Group",
+            table: "ScimLink",
+            column: "Group",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ScimLink_Identity",
+            table: "ScimLink",
+            column: "Identity",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_SecondFactor_Guid",
+            table: "SecondFactor",
+            column: "Guid",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_SecondFactor_Identity",
+            table: "SecondFactor",
+            column: "Identity",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_SecondFactorRecoveryCode_SecondFactor",
+            table: "SecondFactorRecoveryCode",
+            column: "SecondFactor");
+
+        migrationBuilder.CreateIndex(
             name: "IX_SecurityLevel_Class_Name",
             table: "SecurityLevel",
             columns: new[] { "Class", "Name" },
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ServicePortal_Guid",
+            table: "ServicePortal",
+            column: "Guid",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_ServicePortal_Key",
+            table: "ServicePortal",
+            column: "Key",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_SignInPolicy_Guid",
+            table: "SignInPolicy",
+            column: "Guid",
             unique: true);
 
         migrationBuilder.CreateIndex(
@@ -3957,10 +4699,10 @@ public partial class _20261218223338_InitialCreate : Migration
             name: "AuditDelta");
 
         migrationBuilder.DropTable(
-            name: "AutomationJob");
+            name: "AutomationJobStep");
 
         migrationBuilder.DropTable(
-            name: "AutomationRule");
+            name: "AutomationRuleBookmark");
 
         migrationBuilder.DropTable(
             name: "Branding");
@@ -4008,6 +4750,15 @@ public partial class _20261218223338_InitialCreate : Migration
             name: "IdentitySession");
 
         migrationBuilder.DropTable(
+            name: "ImportLink");
+
+        migrationBuilder.DropTable(
+            name: "ImportRun");
+
+        migrationBuilder.DropTable(
+            name: "InboundMail");
+
+        migrationBuilder.DropTable(
             name: "InsightBookmark");
 
         migrationBuilder.DropTable(
@@ -4015,6 +4766,9 @@ public partial class _20261218223338_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "InsightView");
+
+        migrationBuilder.DropTable(
+            name: "IssuedObjectKey");
 
         migrationBuilder.DropTable(
             name: "KanbanBoardColumn");
@@ -4026,10 +4780,22 @@ public partial class _20261218223338_InitialCreate : Migration
             name: "KindDashboardWidget");
 
         migrationBuilder.DropTable(
+            name: "MailInbox");
+
+        migrationBuilder.DropTable(
+            name: "MailMessage");
+
+        migrationBuilder.DropTable(
             name: "Maintenance");
 
         migrationBuilder.DropTable(
+            name: "McpConfirmation");
+
+        migrationBuilder.DropTable(
             name: "NavigatorLink");
+
+        migrationBuilder.DropTable(
+            name: "ObjectAudienceShare");
 
         migrationBuilder.DropTable(
             name: "ObjectCreation");
@@ -4054,6 +4820,9 @@ public partial class _20261218223338_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "ObjectRelationType");
+
+        migrationBuilder.DropTable(
+            name: "ObjectServiceRequest");
 
         migrationBuilder.DropTable(
             name: "ObjectShare");
@@ -4087,6 +4856,18 @@ public partial class _20261218223338_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "SavedSearch");
+
+        migrationBuilder.DropTable(
+            name: "ScimLink");
+
+        migrationBuilder.DropTable(
+            name: "SecondFactorRecoveryCode");
+
+        migrationBuilder.DropTable(
+            name: "ServicePortal");
+
+        migrationBuilder.DropTable(
+            name: "SignInPolicy");
 
         migrationBuilder.DropTable(
             name: "SlaEscalationLevel");
@@ -4146,6 +4927,12 @@ public partial class _20261218223338_InitialCreate : Migration
             name: "AuditEvent");
 
         migrationBuilder.DropTable(
+            name: "AutomationJob");
+
+        migrationBuilder.DropTable(
+            name: "AutomationRule");
+
+        migrationBuilder.DropTable(
             name: "Commit");
 
         migrationBuilder.DropTable(
@@ -4153,6 +4940,9 @@ public partial class _20261218223338_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "FormTab");
+
+        migrationBuilder.DropTable(
+            name: "ImportDefinition");
 
         migrationBuilder.DropTable(
             name: "KanbanBoard");
@@ -4167,10 +4957,16 @@ public partial class _20261218223338_InitialCreate : Migration
             name: "Sprint");
 
         migrationBuilder.DropTable(
-            name: "Group");
+            name: "Organization");
 
         migrationBuilder.DropTable(
             name: "PollOption");
+
+        migrationBuilder.DropTable(
+            name: "Group");
+
+        migrationBuilder.DropTable(
+            name: "SecondFactor");
 
         migrationBuilder.DropTable(
             name: "SlaPolicy");

@@ -1,4 +1,4 @@
-using KleeneStar.Model.Entities;
+﻿using KleeneStar.Model.Entities;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -37,19 +37,6 @@ namespace KleeneStar.Model
 
             db.ObjectKeyAliases.Add(new ObjectKeyAlias { Key = key, ObjectId = objectId, Created = DateTime.UtcNow });
             db.SaveChanges();
-        }
-
-        /// <summary>
-        /// Returns the former keys that start with a workspace key and a dash - the key numbering
-        /// must not hand one of them out again.
-        /// </summary>
-        public static IReadOnlyList<string> GetAliasKeysWithPrefix(string prefix)
-        {
-            using var db = CreateDbContext();
-
-            var start = prefix + "-";
-
-            return [.. db.ObjectKeyAliases.AsNoTracking().Where(x => x.Key.StartsWith(start)).Select(x => x.Key)];
         }
 
         /// <summary>

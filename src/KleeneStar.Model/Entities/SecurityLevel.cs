@@ -42,6 +42,7 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// Gets or sets the name of the security level, e.g. <c>Vertraulich</c>.
         /// </summary>
+        [WqlText]
         public string Name { get; set; }
 
         /// <summary>
@@ -121,6 +122,16 @@ namespace KleeneStar.Model.Entities
         public SecurityLevel(Guid id)
         {
             Id = id;
+        }
+
+        /// <summary>
+        /// Returns the name, which a WQL condition on a reference to this record compares
+        /// (<see cref="WqlTextAttribute"/>).
+        /// </summary>
+        /// <returns>The name.</returns>
+        public override string ToString()
+        {
+            return Name;
         }
     }
 }

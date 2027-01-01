@@ -224,7 +224,8 @@ namespace KleeneStar.Model
         /// </summary>
         /// <remarks>
         /// The link is re-read inside the write and must still be open, so two submissions of
-        /// the same link cannot both set a password.
+        /// the same link cannot both set a password. A link of the administrator's recovery
+        /// (<see cref="PasswordReset.RemovesSecondFactor"/>) removes the second factor with it.
         /// </remarks>
         /// <param name="resetId">The link.</param>
         /// <param name="hash">The hash of the new password.</param>
@@ -262,6 +263,12 @@ namespace KleeneStar.Model
             if (!keepChangeRequired)
             {
                 identity.PasswordChangeRequired = false;
+            }
+
+            if (reset.RemovesSecondFactor
+                && db.SecondFactors.Include(x => x.RecoveryCodes).FirstOrDefault(x => x.IdentityId == identity.Id) is { } factor)
+            {
+                RemoveSecondFactor(db, factor);
             }
 
             db.SaveChanges();

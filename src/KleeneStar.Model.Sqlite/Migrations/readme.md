@@ -18,6 +18,10 @@ Each provider assembly contains:
 
 - The model assembly contains no provider-specific logic.
 
+## Alpha Phase
+
+Until the alpha phase ends, the migrations are folded into one `InitialCreate` with every change of the model, so a database of an earlier version is not upgraded: the start refuses it and leaves it unchanged. Incremental migrations that are kept begin after the alpha phase. What this means for an installation is described in `KleeneStar.Core/docs/kleenestar.recovery.md` (*Updating during the alpha phase*).
+
 ## Creating and Managing Migrations
 
 Because KleeneStar supports multiple database engines, each provider requires its own migration set.

@@ -108,6 +108,9 @@ namespace KleeneStar.Model
             dbEntry.Icon = templateEntry.Icon;
             dbEntry.State = templateEntry.State;
             dbEntry.Presets = templateEntry.Presets;
+            dbEntry.ServiceRequest = templateEntry.ServiceRequest;
+            dbEntry.PortalIds = [.. templateEntry.PortalIds ?? []];
+            dbEntry.PortalFields = templateEntry.PortalFields;
 
             if (templateEntry.ClassId != Guid.Empty)
             {

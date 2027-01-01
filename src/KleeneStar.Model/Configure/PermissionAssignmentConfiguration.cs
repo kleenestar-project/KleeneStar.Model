@@ -28,15 +28,36 @@ namespace KleeneStar.Model.Configure
                 .IsRequired()
                 .HasMaxLength(36);
 
+            // a grant outlives a removed group, account or organization without a holder: taken away
+            // with it, the last grant of a resource would leave it unadministered, and so open to all
             builder.Property(x => x.GroupId)
-                .HasColumnName("Group")
-                .IsRequired();
+                .HasColumnName("Group");
 
             builder.HasOne(x => x.Group)
                 .WithMany()
                 .HasForeignKey(x => x.GroupId)
                 .HasPrincipalKey(x => x.Id)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.SetNull);
+
+            builder.Property(x => x.IdentityId)
+                .HasColumnName("Identity");
+
+            builder.HasOne<Identity>()
+                .WithMany()
+                .HasForeignKey(x => x.IdentityId)
+                .HasPrincipalKey(x => x.Id)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            builder.Property(x => x.OrganizationId)
+                .HasColumnName("Organization");
+
+            builder.HasOne<Organization>()
+                .WithMany()
+                .HasForeignKey(x => x.OrganizationId)
+                .HasPrincipalKey(x => x.Id)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            builder.Ignore(x => x.HolderId);
 
             builder.Property(x => x.Policy)
                 .HasColumnName("Policy")
@@ -60,9 +81,16 @@ namespace KleeneStar.Model.Configure
             // the dialog fills itself from exactly this lookup
             builder.HasIndex(x => new { x.Scope, x.ScopeId });
 
-            // granting the same policy to the same group twice on one resource says nothing more
-            // than granting it once, and would show up as a duplicate row in the dialog
+            // granting the same policy to the same holder twice on one resource says nothing more
+            // than granting it once, and would show up as a duplicate row in the dialog; one index
+            // per kind of holder, because the two holders not set are null
             builder.HasIndex(x => new { x.Scope, x.ScopeId, x.GroupId, x.Policy })
+                .IsUnique();
+
+            builder.HasIndex(x => new { x.Scope, x.ScopeId, x.IdentityId, x.Policy })
+                .IsUnique();
+
+            builder.HasIndex(x => new { x.Scope, x.ScopeId, x.OrganizationId, x.Policy })
                 .IsUnique();
 
             builder.HasIndex(x => x.Id)

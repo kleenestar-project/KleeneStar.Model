@@ -80,14 +80,16 @@ namespace KleeneStar.Model
         /// <summary>
         /// The columns an ordinary update never writes: the credentials and the link to an
         /// external account. They are written by <see cref="SetPasswordHash"/>,
-        /// <see cref="CompletePasswordReset"/> and <see cref="SetExternalSubject"/> alone.
+        /// <see cref="CompletePasswordReset"/> and <see cref="SetExternalSubject"/> alone, and
+        /// the revocation mark by the change of the state itself.
         /// </summary>
         private static readonly string[] _credentialColumns =
         [
             nameof(Identity.PasswordHash),
             nameof(Identity.PasswordChanged),
             nameof(Identity.PasswordChangeRequired),
-            nameof(Identity.ExternalSubject)
+            nameof(Identity.ExternalSubject),
+            nameof(Identity.CredentialsRevoked)
         ];
 
         /// <summary>
@@ -98,9 +100,21 @@ namespace KleeneStar.Model
         /// blanked - the REST serializer ships every public property, so the endpoints strip
         /// it - and the whole-row update would write that blank back. So the credential columns
         /// keep their stored values whatever the incoming copy says.
+        /// <para>
+        /// An account that stops being active has its credentials voided in the same save
+        /// (<see cref="Identity.CredentialsRevoked"/>), so there is no moment in which it is
+        /// disabled and its sign-ins would outlast that. An account that was already inactive
+        /// before the mark existed gets it when it is activated again.
+        /// </para>
+        /// <para>
+        /// An account that moves to another authentication source loses its link to the identity
+        /// provider of the former one (<see cref="ScimLink"/>) in the same save, so that provider
+        /// neither finds it again nor counts it as one it deleted, also after a move back.
+        /// </para>
         /// </remarks>
         /// <param name="identity">The identity to update.</param>
-        public static void Update(Identity identity)
+        /// <returns><see langword="true"/> when the account stopped being active.</returns>
+        public static bool Update(Identity identity)
         {
             ArgumentNullException.ThrowIfNull(identity);
 
@@ -110,6 +124,7 @@ namespace KleeneStar.Model
 
             var tracked = db.ChangeTracker.Entries<Identity>()
                 .FirstOrDefault(x => x.Entity.RawId == identity.RawId);
+            var deactivated = false;
 
             if (tracked is not null)
             {
@@ -120,9 +135,28 @@ namespace KleeneStar.Model
                     property.CurrentValue = property.OriginalValue;
                     property.IsModified = false;
                 }
+
+                var state = tracked.Property(x => x.State);
+                var revoked = tracked.Property(x => x.CredentialsRevoked);
+
+                deactivated = state.OriginalValue == IdentityState.Active && state.CurrentValue != IdentityState.Active;
+
+                if (deactivated || (state.OriginalValue != IdentityState.Active && state.CurrentValue == IdentityState.Active && revoked.OriginalValue is null))
+                {
+                    revoked.CurrentValue = DateTime.UtcNow;
+                }
+
+                var source = tracked.Property(x => x.AuthenticationSource);
+
+                if (!IdentitySource.AreEqual(source.OriginalValue, source.CurrentValue))
+                {
+                    db.ScimLinks.RemoveRange(db.ScimLinks.Where(x => x.IdentityId == identity.Id));
+                }
             }
 
             db.SaveChanges();
+
+            return deactivated;
         }
 
         /// <summary>

@@ -42,8 +42,10 @@ namespace KleeneStar.Model.Configure
             builder.Property(x => x.FieldId)
                 .HasColumnName("Field");
 
+            // bounded, since SQL Server indexes no text of unlimited length
             builder.Property(x => x.Name)
                 .HasColumnName("Name")
+                .HasMaxLength(400)
                 .IsRequired();
 
             builder.Property(x => x.OldValue)
@@ -59,6 +61,10 @@ namespace KleeneStar.Model.Configure
             builder.Ignore(x => x.Field);
 
             builder.HasIndex(x => new { x.CommitId, x.Ordinal });
+
+            // the search for former values reads the changes of one attribute across all objects:
+            // a class field by its id, a system property by its name beside no id
+            builder.HasIndex(x => new { x.FieldId, x.Name });
         }
     }
 }

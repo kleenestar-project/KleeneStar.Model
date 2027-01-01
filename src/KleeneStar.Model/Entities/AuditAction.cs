@@ -186,7 +186,35 @@ namespace KleeneStar.Model.Entities
         /// <summary>
         /// A signed-in user gave up every confirmation of their sign-in.
         /// </summary>
-        ElevationDropped
+        ElevationDropped,
+
+        /// <summary>
+        /// The second factor of an account was set up, or moved to another device. The secret
+        /// reaches the log in no form.
+        /// </summary>
+        SecondFactorActivated,
+
+        /// <summary>
+        /// The second factor of an account was removed - by its owner, by an administrator, or
+        /// through the recovery link of the administrator account. The actor says which.
+        /// </summary>
+        SecondFactorRemoved,
+
+        /// <summary>
+        /// The recovery codes of an account were issued anew; the earlier ones stopped working.
+        /// </summary>
+        RecoveryCodesIssued,
+
+        /// <summary>
+        /// A recovery code stood in for the second factor of an account and is spent.
+        /// </summary>
+        RecoveryCodeUsed,
+
+        /// <summary>
+        /// A sign-in brought the right password and was asked for the second factor. Without a
+        /// sign-in after it, somebody else knows the password.
+        /// </summary>
+        SecondFactorRequested
     }
 
     /// <summary>
@@ -233,6 +261,11 @@ namespace KleeneStar.Model.Entities
                 AuditAction.Elevated => "elevated",
                 AuditAction.ElevationFailed => "elevationfailed",
                 AuditAction.ElevationDropped => "elevationdropped",
+                AuditAction.SecondFactorActivated => "secondfactoractivated",
+                AuditAction.SecondFactorRemoved => "secondfactorremoved",
+                AuditAction.RecoveryCodesIssued => "recoverycodesissued",
+                AuditAction.RecoveryCodeUsed => "recoverycodeused",
+                AuditAction.SecondFactorRequested => "secondfactorrequested",
                 _ => "updated"
             };
         }

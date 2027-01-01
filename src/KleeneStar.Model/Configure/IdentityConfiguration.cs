@@ -81,6 +81,9 @@ namespace KleeneStar.Model.Configure
                 .HasColumnName("ExternalSubject")
                 .HasMaxLength(256);
 
+            builder.Property(x => x.CredentialsRevoked)
+                .HasColumnName("CredentialsRevoked");
+
             // one stored account per external subject; the internal accounts carry no subject
             // and a null never collides
             builder.HasIndex(x => new { x.AuthenticationSource, x.ExternalSubject })

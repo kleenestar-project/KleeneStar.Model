@@ -84,57 +84,58 @@ namespace KleeneStar.Model
         /// <returns>The persisted visit, or <see langword="null"/>.</returns>
         public static ObjectVisit UpsertObjectVisit(Guid ownerId, Guid objectId, bool? favorite, bool recordVisit, bool? liked = null)
         {
-            using var db = CreateDbContext();
-
-            var ownerExists = db.Identities.AsNoTracking().Any(i => i.Id == ownerId);
-            var objectExists = db.Objects.AsNoTracking().Any(o => o.Id == objectId);
-            if (!ownerExists || !objectExists)
+            return AddOrChange(db =>
             {
-                return null;
-            }
-
-            var now = DateTime.UtcNow;
-            var visit = db.ObjectVisits
-                .FirstOrDefault(x => x.OwnerId == ownerId && x.ObjectId == objectId);
-
-            if (visit is null)
-            {
-                visit = new ObjectVisit
+                var ownerExists = db.Identities.AsNoTracking().Any(i => i.Id == ownerId);
+                var objectExists = db.Objects.AsNoTracking().Any(o => o.Id == objectId);
+                if (!ownerExists || !objectExists)
                 {
-                    OwnerId = ownerId,
-                    ObjectId = objectId,
-                    Favorite = favorite ?? false,
-                    Liked = liked ?? false,
-                    LastVisited = recordVisit ? now : default,
-                    Created = now,
-                    Updated = now
-                };
-
-                db.ObjectVisits.Add(visit);
-            }
-            else
-            {
-                if (favorite.HasValue)
-                {
-                    visit.Favorite = favorite.Value;
+                    return null;
                 }
 
-                if (liked.HasValue)
+                var now = DateTime.UtcNow;
+                var visit = db.ObjectVisits
+                    .FirstOrDefault(x => x.OwnerId == ownerId && x.ObjectId == objectId);
+
+                if (visit is null)
                 {
-                    visit.Liked = liked.Value;
+                    visit = new ObjectVisit
+                    {
+                        OwnerId = ownerId,
+                        ObjectId = objectId,
+                        Favorite = favorite ?? false,
+                        Liked = liked ?? false,
+                        LastVisited = recordVisit ? now : default,
+                        Created = now,
+                        Updated = now
+                    };
+
+                    db.ObjectVisits.Add(visit);
+                }
+                else
+                {
+                    if (favorite.HasValue)
+                    {
+                        visit.Favorite = favorite.Value;
+                    }
+
+                    if (liked.HasValue)
+                    {
+                        visit.Liked = liked.Value;
+                    }
+
+                    if (recordVisit)
+                    {
+                        visit.LastVisited = now;
+                    }
+
+                    visit.Updated = now;
                 }
 
-                if (recordVisit)
-                {
-                    visit.LastVisited = now;
-                }
+                db.SaveChanges();
 
-                visit.Updated = now;
-            }
-
-            db.SaveChanges();
-
-            return visit;
+                return visit;
+            });
         }
     }
 }

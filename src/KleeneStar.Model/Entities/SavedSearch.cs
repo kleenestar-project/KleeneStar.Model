@@ -74,7 +74,7 @@ namespace KleeneStar.Model.Entities
         public Identity Owner { get; set; }
 
         /// <summary>
-        /// Gets or sets the accounts and groups the owner shared the saved search with for
+        /// Gets or sets the accounts, groups and organizations the owner shared the saved search with for
         /// viewing, by id, on the <i>Share</i> tab of its dialog. A listed recipient sees and runs
         /// it; changing it needs the edit list (<see cref="SharedEditWith"/>). The group of
         /// signed-in accounts stands for everyone; empty keeps it to its owner and its editors.
@@ -85,7 +85,7 @@ namespace KleeneStar.Model.Entities
         public List<Guid> SharedWith { get; set; } = [];
 
         /// <summary>
-        /// Gets or sets the accounts and groups the owner shared the saved search with for
+        /// Gets or sets the accounts, groups and organizations the owner shared the saved search with for
         /// editing, by id, on the <i>Share</i> tab of its dialog. A listed recipient may change
         /// its name, query, description and columns, and - since editing includes viewing - see
         /// and run it. Deleting it and changing either share list stay the owner's.

@@ -44,8 +44,8 @@ namespace KleeneStar.Model
         /// database provider and connection string.
         /// </summary>
         /// <param name="provider">
-        /// The name of the database provider to use. Supported values are "SqlServer", 
-        /// "PostgreSQL", and "SQLite". The comparison is case-sensitive.
+        /// The invariant name of the ADO.NET provider, for example "Microsoft.Data.Sqlite". 
+        /// The context itself is built by the assembly named in <paramref name="assemblyName"/>.
         /// </param>
         /// <param name="connectionString">
         /// The connection string to use for connecting to the database. Must be valid for the 

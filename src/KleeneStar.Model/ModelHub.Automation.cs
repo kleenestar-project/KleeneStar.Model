@@ -71,8 +71,18 @@ namespace KleeneStar.Model
         {
             using var db = CreateDbContext();
 
+            var jobs = db.AutomationJobs.Where(x => x.RuleId == ruleId).Select(x => x.Id).ToList();
+
+            db.AutomationJobSteps.RemoveRange(db.AutomationJobSteps.Where(x => jobs.Contains(x.JobId)));
             db.AutomationJobs.RemoveRange(db.AutomationJobs.Where(x => x.RuleId == ruleId));
             db.AutomationRules.RemoveRange(db.AutomationRules.Where(x => x.Id == ruleId));
+
+            // an override of the removed rule stays as a rule of its own
+            foreach (var @override in db.AutomationRules.Where(x => x.InheritedId == ruleId))
+            {
+                @override.InheritedId = null;
+            }
+
             db.SaveChanges();
         }
 
@@ -103,6 +113,43 @@ namespace KleeneStar.Model
             {
                 // the same event was queued in parallel between the check and the write; the
                 // unique index decided, and the other one stands
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Adds the jobs of one run in a single write, all or none.
+        /// </summary>
+        /// <param name="jobs">The jobs, each with a deduplication key of its own.</param>
+        /// <returns><see langword="true"/> when they were added; <see langword="false"/> when there are none or one of them was queued before.</returns>
+        public static bool TryEnqueueAutomationJobs(IReadOnlyCollection<AutomationJob> jobs)
+        {
+            if (jobs is null || jobs.Count == 0)
+            {
+                return false;
+            }
+
+            using var db = CreateDbContext();
+
+            // the keys of a run share its id, so the first one stands for all
+            var first = jobs.First().Deduplication;
+
+            if (db.AutomationJobs.Any(x => x.Deduplication == first))
+            {
+                return false;
+            }
+
+            db.AutomationJobs.AddRange(jobs);
+
+            try
+            {
+                db.SaveChanges();
+            }
+            catch (DbUpdateException)
+            {
+                // the same run was queued in parallel; the unique index decided
                 return false;
             }
 
@@ -262,6 +309,18 @@ namespace KleeneStar.Model
         /// Writes the progress or outcome of a job - when <paramref name="worker"/> is named, only
         /// while that worker still holds it.
         /// </summary>
+        /// <param name="job">The job carrying the new values.</param>
+        /// <param name="worker">The worker that must hold the job, or <see langword="null"/> for no check.</param>
+        /// <returns><see langword="true"/> when the job was written.</returns>
+        public static bool UpdateAutomationJob(AutomationJob job, string worker)
+        {
+            return UpdateAutomationJob(job, worker, null);
+        }
+
+        /// <summary>
+        /// Writes the progress or outcome of a job - when <paramref name="worker"/> is named, only
+        /// while that worker still holds it.
+        /// </summary>
         /// <remarks>
         /// A worker whose lease ran out may find its job taken over by another; its writes then
         /// fail instead of overwriting the other worker's progress, and it stops. While the job
@@ -270,8 +329,10 @@ namespace KleeneStar.Model
         /// </remarks>
         /// <param name="job">The job carrying the new values.</param>
         /// <param name="worker">The worker that must hold the job, or <see langword="null"/> for no check.</param>
+        /// <param name="steps">The entries of the execution log written with the progress, in
+        /// the same transaction, or <see langword="null"/>.</param>
         /// <returns><see langword="true"/> when the job was written.</returns>
-        public static bool UpdateAutomationJob(AutomationJob job, string worker)
+        public static bool UpdateAutomationJob(AutomationJob job, string worker, IReadOnlyCollection<AutomationJobStep> steps)
         {
             ArgumentNullException.ThrowIfNull(job);
 
@@ -289,6 +350,7 @@ namespace KleeneStar.Model
                 stored.State = job.State;
                 stored.CompletedActions = job.CompletedActions;
                 stored.Actions = job.Actions ?? stored.Actions;
+                stored.Journal = job.Journal ?? stored.Journal;
                 stored.NextAttempt = job.NextAttempt;
                 stored.LastError = job.LastError;
                 stored.Attempts = job.Attempts;
@@ -301,6 +363,11 @@ namespace KleeneStar.Model
 
                 stored.Version = Guid.NewGuid();
                 stored.Updated = DateTime.UtcNow;
+
+                if (steps is { Count: > 0 })
+                {
+                    db.AutomationJobSteps.AddRange(steps);
+                }
 
                 try
                 {
@@ -341,13 +408,40 @@ namespace KleeneStar.Model
         /// <returns>The jobs.</returns>
         public static IReadOnlyList<AutomationJob> GetAutomationJobs(IReadOnlyCollection<Guid> ruleIds, AutomationJobState? state, int limit)
         {
+            return GetAutomationJobs(ruleIds, null, state, limit);
+        }
+
+        /// <summary>
+        /// Returns automation jobs, newest first: those of some rules, or those that acted in a
+        /// workspace, or both.
+        /// </summary>
+        /// <param name="ruleIds">The rules whose jobs are returned, or <c>null</c>.</param>
+        /// <param name="workspaceId">The workspace whose jobs are returned as well, or <c>null</c>.</param>
+        /// <param name="state">The state the jobs are in, or <c>null</c> for any.</param>
+        /// <param name="limit">How many jobs to return at most.</param>
+        /// <returns>The jobs.</returns>
+        /// <remarks>
+        /// With both given, a job is returned when it belongs to one of the rules or acted in the
+        /// workspace: a workspace's page lists the jobs of its own rules wherever they ran and the
+        /// jobs that inherited rules ran in it.
+        /// </remarks>
+        public static IReadOnlyList<AutomationJob> GetAutomationJobs(IReadOnlyCollection<Guid> ruleIds, Guid? workspaceId, AutomationJobState? state, int limit)
+        {
             using var db = CreateDbContext();
 
             var query = db.AutomationJobs.AsNoTracking();
 
-            if (ruleIds is not null)
+            if (ruleIds is not null && workspaceId is Guid workspace)
+            {
+                query = query.Where(x => ruleIds.Contains(x.RuleId) || x.WorkspaceId == workspace);
+            }
+            else if (ruleIds is not null)
             {
                 query = query.Where(x => ruleIds.Contains(x.RuleId));
+            }
+            else if (workspaceId is Guid only)
+            {
+                query = query.Where(x => x.WorkspaceId == only);
             }
 
             if (state is AutomationJobState wanted)
@@ -382,11 +476,25 @@ namespace KleeneStar.Model
             var stale = db.AutomationJobs
                 .Where(x => (x.State == AutomationJobState.Succeeded || x.State == AutomationJobState.Skipped) && x.Updated < before)
                 .ToList();
+            var ids = stale.Select(x => x.Id).ToList();
 
+            db.AutomationJobSteps.RemoveRange(db.AutomationJobSteps.Where(x => ids.Contains(x.JobId)));
             db.AutomationJobs.RemoveRange(stale);
             db.SaveChanges();
 
             return stale.Count;
+        }
+
+        /// <summary>
+        /// Returns the execution log of a job, in the order the statements ran.
+        /// </summary>
+        /// <param name="jobId">The job.</param>
+        /// <returns>The entries.</returns>
+        public static IReadOnlyList<AutomationJobStep> GetAutomationJobSteps(Guid jobId)
+        {
+            using var db = CreateDbContext();
+
+            return [.. db.AutomationJobSteps.AsNoTracking().Where(x => x.JobId == jobId).OrderBy(x => x.RawId)];
         }
     }
 }

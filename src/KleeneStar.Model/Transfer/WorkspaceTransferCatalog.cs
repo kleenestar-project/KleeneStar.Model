@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -29,7 +29,7 @@ namespace KleeneStar.Model.Transfer
 
         /// <summary>
         /// Data that belongs to the installation and is never exported (accounts, groups,
-        /// tenants): only the id and the name of a referenced row are written, so an import can
+        /// tenants, organizations): only the id and the name of a referenced row are written, so an import can
         /// map the reference onto the row of the same id or name, or leave it empty.
         /// </summary>
         External,
@@ -64,6 +64,18 @@ namespace KleeneStar.Model.Transfer
     /// <param name="Target">The table referred to.</param>
     /// <param name="TargetProperty">The property of the target the value names.</param>
     public sealed record WorkspaceTransferReference(string Property, string Target, string TargetProperty = "Id");
+
+    /// <summary>
+    /// A property that former versions wrote under another name.
+    /// </summary>
+    /// <remarks>
+    /// The import reads the former name only when the file lacks the present one. Where the
+    /// property became a list, the single value becomes a list of one and an empty one an empty
+    /// list. Without the entry the value would be left out as an unknown column.
+    /// </remarks>
+    /// <param name="FormerName">The name in the files of former versions.</param>
+    /// <param name="Property">The property that holds the value now.</param>
+    public sealed record WorkspaceTransferRename(string FormerName, string Property);
 
     /// <summary>
     /// The description of one table for the transfer of workspaces.
@@ -106,6 +118,17 @@ namespace KleeneStar.Model.Transfer
         public IReadOnlyList<string> Requires { get; init; } = [];
 
         /// <summary>
+        /// Gets the code of the note the import reports when it clears a reference of a row, or
+        /// null for the general one that names the column.
+        /// </summary>
+        public string ClearedNote { get; init; }
+
+        /// <summary>
+        /// Returns the properties that former versions wrote under another name.
+        /// </summary>
+        public IReadOnlyList<WorkspaceTransferRename> Renamed { get; init; } = [];
+
+        /// <summary>
         /// Returns why an excluded table is not exported.
         /// </summary>
         public string Reason { get; init; }
@@ -135,8 +158,20 @@ namespace KleeneStar.Model.Transfer
             Owned("Sprint", "WorkspaceId", "Workspace"),
             Owned("ApprovalPolicy", "WorkspaceId", "Workspace", new WorkspaceTransferReference("CreatedById", "Identity")),
             Owned("TemplateHierarchy", "WorkspaceId", "Workspace"),
-            Owned("AutomationRule", "WorkspaceId", "Workspace", new WorkspaceTransferReference("RunAsId", "Identity"), new WorkspaceTransferReference("CreatedById", "Identity")),
+            new WorkspaceTransferTable
+            {
+                Name = "AutomationRule",
+                Role = WorkspaceTransferRole.Content,
+                Owners = [new WorkspaceTransferLink("WorkspaceId", "Workspace", "Id")],
+                References = [new WorkspaceTransferReference("RunAsId", "Identity"), new WorkspaceTransferReference("CreatedById", "Identity")],
+                // a rule was narrowed to one class before it took several; left out, it would
+                // act on every class
+                Renamed = [new WorkspaceTransferRename("ClassId", "ClassIds")]
+            },
             Owned("Webhook", "WorkspaceId", "Workspace"),
+            Owned("MailInbox", "WorkspaceId", "Workspace", new WorkspaceTransferReference("ClassId", "Class"), new WorkspaceTransferReference("OwnerId", "Identity")),
+            Owned("ImportDefinition", "WorkspaceId", "Workspace", new WorkspaceTransferReference("ClassId", "Class"), new WorkspaceTransferReference("CreatorId", "Identity")),
+            Owned("ImportLink", "DefinitionId", "ImportDefinition", new WorkspaceTransferReference("ObjectId", "Object")),
             Owned("AppointmentCalendarSource", "WorkspaceId", "Workspace", new WorkspaceTransferReference("CreatedById", "Identity")),
             Owned("KanbanBoard", "WorkspaceId", "Workspace"),
             Owned("KindDashboard", "WorkspaceId", "Workspace"),
@@ -171,7 +206,9 @@ namespace KleeneStar.Model.Transfer
             Owned("KindDashboardColumn", "BoardId", "KindDashboard"),
             Owned("KindDashboardWidget", "ColumnId", "KindDashboardColumn"),
 
-            // the grants of the workspace, its classes, objects and calendars
+            // the grants of the workspace, its classes, objects and calendars; a grant whose holder
+            // the target does not know stays without one: left out, the last grant of a resource
+            // would leave it unadministered, and so open to all
             new WorkspaceTransferTable
             {
                 Name = "PermissionAssignment",
@@ -182,7 +219,8 @@ namespace KleeneStar.Model.Transfer
                     new("ScopeId", "Class", "Id"),
                     new("ScopeId", "Object", "Id"),
                     new("ScopeId", "Calendar", "Id")
-                ]
+                ],
+                ClearedNote = "grant-unheld"
             },
 
             // object level
@@ -208,6 +246,8 @@ namespace KleeneStar.Model.Transfer
                 Requires = ["TargetObjectId"]
             },
             Owned("ObjectShare", "ObjectId", "Object"),
+            Owned("ObjectServiceRequest", "ObjectId", "Object", new WorkspaceTransferReference("TemplateId", "Template")),
+            Owned("ObjectAudienceShare", "ObjectId", "Object", new WorkspaceTransferReference("GroupId", "Group")),
             Owned("ObjectTag", "ObjectId", "Object"),
             Owned("Approval", "ObjectId", "Object", new WorkspaceTransferReference("RequestedById", "Identity")),
             Owned("ApprovalDecision", "ApprovalId", "Approval", new WorkspaceTransferReference("IdentityId", "Identity")),
@@ -227,17 +267,22 @@ namespace KleeneStar.Model.Transfer
             External("Identity", "UserName"),
             External("Group", "Name"),
             External("Tenant", "Name"),
+            External("Organization", "Name"),
 
             // not part of a workspace
             Excluded("AccessToken", "credential of an account"),
             Excluded("PasswordReset", "credential of an account"),
+            Excluded("SecondFactor", "credential of an account"),
+            Excluded("SecondFactorRecoveryCode", "credential of an account"),
             Excluded("IdentitySession", "session of an account"),
             Excluded("UserSession", "per-user setting"),
             Excluded("UserNotification", "per-user notification"),
+            Excluded("IssuedObjectKey", "numbers given out by this installation"),
             Excluded("WqlHistory", "per-user search history"),
             Excluded("SavedSearch", "per-user search"),
             Excluded("CustomQuickfilter", "per-user quickfilter"),
             Excluded("HierarchyPath", "per-user hierarchy path"),
+            Excluded("ServicePortal", "setting of the installation's customer portal"),
             Excluded("WorkspaceBookmark", "per-user bookmark"),
             Excluded("InsightBookmark", "per-user bookmark"),
             Excluded("ObjectVisit", "per-user visit"),
@@ -247,7 +292,14 @@ namespace KleeneStar.Model.Transfer
             Excluded("AuditEvent", "the audit log is append-only and belongs to the installation"),
             Excluded("AuditDelta", "the audit log is append-only and belongs to the installation"),
             Excluded("AutomationJob", "runtime queue"),
+            Excluded("AutomationJobStep", "runtime log of the queue"),
+            Excluded("AutomationRuleBookmark", "per-user bookmark"),
+            Excluded("MailMessage", "outbox of the mail plugin"),
+            Excluded("InboundMail", "intake log of the mail plugin"),
+            Excluded("McpConfirmation", "used confirmations of the MCP server"),
+            Excluded("ScimLink", "link of an account or group to its identity provider"),
             Excluded("ObjectCreation", "runtime record of a creation run"),
+            Excluded("ImportRun", "runtime log of the imports"),
             Excluded("ObjectOperation", "runtime record of an operation"),
             Excluded("ObjectOperationItem", "runtime record of an operation"),
             Excluded("ObjectPath", "index, rebuilt after an import"),
@@ -258,6 +310,7 @@ namespace KleeneStar.Model.Transfer
             Excluded("Widget", "insights span workspaces"),
             Excluded("Branding", "configuration of the installation"),
             Excluded("Maintenance", "configuration of the installation"),
+            Excluded("SignInPolicy", "configuration of the installation"),
             Excluded("NavigatorLink", "configuration of the installation")
         ];
 

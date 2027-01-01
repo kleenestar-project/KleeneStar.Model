@@ -1,3 +1,8 @@
+using System.Text.Json;
+using System.Linq;
+using System.Collections.Generic;
+using System;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using KleeneStar.Model.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -50,6 +55,28 @@ namespace KleeneStar.Model.Configure
 
             builder.Property(x => x.Presets)
                 .HasColumnName("Presets");
+
+            builder.Property(x => x.ServiceRequest)
+                .HasColumnName("ServiceRequest");
+
+            var comparer = new ValueComparer<List<Guid>>
+            (
+                (a, b) => (a ?? new List<Guid>()).SequenceEqual(b ?? new List<Guid>()),
+                v => v == null ? 0 : v.Aggregate(0, (hash, x) => HashCode.Combine(hash, x)),
+                v => v == null ? new List<Guid>() : v.ToList()
+            );
+
+            builder.Property(x => x.PortalIds)
+                .HasColumnName("Portals")
+                .HasConversion
+                (
+                    v => JsonSerializer.Serialize(v, (JsonSerializerOptions)null),
+                    v => string.IsNullOrEmpty(v) ? new List<Guid>() : JsonSerializer.Deserialize<List<Guid>>(v, (JsonSerializerOptions)null),
+                    comparer
+                );
+
+            builder.Property(x => x.PortalFields)
+                .HasColumnName("PortalFields");
 
             builder.Property(x => x.Created)
                 .HasColumnName("Created")

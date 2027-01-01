@@ -6,8 +6,11 @@ using WebExpress.WebIndex.WebAttribute;
 namespace KleeneStar.Model.Entities
 {
     /// <summary>
-    /// Grants a group a policy on one resource: the assignment the permission dialogs administer
-    /// (Identity → Group → Policy → Permission, narrowed to the thing being protected).
+    /// Grants a group, a single account or an organization a policy on one resource: the
+    /// assignment the permission dialogs administer. One of the three holders is set, and who
+    /// belongs to it is asked whenever a permission is judged; none is set once the account or
+    /// organization was removed. Such a grant holds for nobody but keeps its resource
+    /// administered, and with that closed.
     /// </summary>
     /// <remarks>
     /// The policy is held by its registered name rather than by a foreign key, because policies are
@@ -34,10 +37,11 @@ namespace KleeneStar.Model.Entities
         public Guid Id { get; set; }
 
         /// <summary>
-        /// Gets or sets the identifier of the group the policy is granted to.
+        /// Gets or sets the identifier of the group the policy is granted to, or null when it is
+        /// granted to an account or an organization.
         /// </summary>
         [WqlIgnore]
-        public Guid GroupId { get; set; }
+        public Guid? GroupId { get; set; }
 
         /// <summary>
         /// Gets or sets the group the policy is granted to.
@@ -45,6 +49,27 @@ namespace KleeneStar.Model.Entities
         [IndexIgnore]
         [JsonIgnore]
         public Group Group { get; set; }
+
+        /// <summary>
+        /// Gets or sets the identifier of the account the policy is granted to, or null.
+        /// </summary>
+        [WqlIgnore]
+        public Guid? IdentityId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the identifier of the organization the policy is granted to, or null.
+        /// </summary>
+        [WqlIgnore]
+        public Guid? OrganizationId { get; set; }
+
+        /// <summary>
+        /// Gets the identifier of the holder of the grant, whichever of the three it is, or
+        /// <see cref="Guid.Empty"/> when none is set.
+        /// </summary>
+        [IndexIgnore]
+        [WqlIgnore]
+        [JsonIgnore]
+        public Guid HolderId => GroupId ?? IdentityId ?? OrganizationId ?? Guid.Empty;
 
         /// <summary>
         /// Gets or sets the registered name of the granted policy, for example

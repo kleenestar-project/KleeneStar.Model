@@ -62,13 +62,15 @@ namespace KleeneStar.Model
 
             using var db = CreateDbContext();
 
-            // the same policy granted to the same group on the same resource twice says nothing
+            // the same policy granted to the same holder on the same resource twice says nothing
             // more than granting it once
             var duplicate = db.PermissionAssignments.Any
             (
                 x => x.Scope == assignmentEntry.Scope &&
                      x.ScopeId == assignmentEntry.ScopeId &&
                      x.GroupId == assignmentEntry.GroupId &&
+                     x.IdentityId == assignmentEntry.IdentityId &&
+                     x.OrganizationId == assignmentEntry.OrganizationId &&
                      x.Policy == assignmentEntry.Policy
             );
 

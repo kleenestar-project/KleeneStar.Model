@@ -70,6 +70,9 @@ namespace KleeneStar.Model.Configure
             builder.Property(x => x.Message)
                 .HasColumnName("Message");
 
+            builder.Property(x => x.Origin)
+                .HasColumnName("Origin");
+
             builder.Property(x => x.Created)
                 .HasColumnName("Created")
                 .IsRequired();

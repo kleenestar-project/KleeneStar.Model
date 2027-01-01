@@ -1,4 +1,5 @@
 ﻿using KleeneStar.Model.Settings;
+using Microsoft.EntityFrameworkCore;
 using System;
 using WebExpress.WebCore;
 using WebExpress.WebCore.WebApplication;
@@ -48,6 +49,34 @@ namespace KleeneStar.Model
             }
 
             return KleeneStarDbContextFactory.Create(DatabaseSettings);
+        }
+
+        /// <summary>
+        /// Runs a write that looks a row up and adds it when there is none.
+        /// </summary>
+        /// <remarks>
+        /// Two requests that look at the same moment both find nothing, and the unique index
+        /// refuses the row of the slower one. That one then runs again on a context of its own,
+        /// finds the row of the other and changes it. The write must therefore do nothing but
+        /// read and save through the context it is given.
+        /// </remarks>
+        /// <typeparam name="T">The type of the row.</typeparam>
+        /// <param name="write">The write.</param>
+        /// <returns>What the write returns.</returns>
+        private static T AddOrChange<T>(Func<KleeneStarDbContext, T> write)
+        {
+            try
+            {
+                using var db = CreateDbContext();
+
+                return write(db);
+            }
+            catch (DbUpdateException)
+            {
+                using var db = CreateDbContext();
+
+                return write(db);
+            }
         }
     }
 }
