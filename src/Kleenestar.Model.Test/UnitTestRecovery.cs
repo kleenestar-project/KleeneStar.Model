@@ -65,6 +65,18 @@ namespace KleeneStar.Model.Test
         }
 
         /// <summary>
+        /// The initial migration is the baseline the databases of the beta phase are carried
+        /// from: it stays, and every change of the model is a migration of its own after it.
+        /// </summary>
+        [Fact]
+        public void Migrations_StartAtTheBetaBaseline()
+        {
+            using var db = ModelHub.CreateDbContext();
+
+            Assert.Equal("20261229172220_InitialCreate", db.Database.GetMigrations().First());
+        }
+
+        /// <summary>
         /// Persists allowed children on creation and supports replacing or clearing the selection.
         /// </summary>
         [Fact]

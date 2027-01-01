@@ -18,9 +18,9 @@ Each provider assembly contains:
 
 - The model assembly contains no provider-specific logic.
 
-## Alpha Phase
+## Beta Phase
 
-Until the alpha phase ends, the migrations are folded into one `InitialCreate` with every change of the model, so a database of an earlier version is not upgraded: the start refuses it and leaves it unchanged. Incremental migrations that are kept begin after the alpha phase. What this means for an installation is described in `KleeneStar.Core/docs/kleenestar.recovery.md` (*Updating during the alpha phase*).
+Since the beta phase a database is carried from version to version. `20261229172220_InitialCreate` is the baseline: it is never regenerated, renamed or edited, and every change of the model adds a migration of its own that keeps the stored data. A migration that has been released stays as it is. What this means for an installation is described in `KleeneStar.Core/docs/kleenestar.recovery.md` (*Updating during the beta phase*).
 
 ## Creating and Managing Migrations
 
@@ -38,10 +38,10 @@ To create a new migration for a specific database provider, navigate to the root
 
 ```
 cd ..\..\KleeneStar.Model\src\KleeneStar.Model.Sqlite\
-dotnet ef migrations add InitialCreate --context KleeneStar.Model.KleeneStarDbContext
+dotnet ef migrations add MyMigration --context KleeneStar.Model.KleeneStarDbContext
 ```
 
-The value `InitialCreate` is simply the name of the migration you want to generate.
+The value `MyMigration` is simply the name of the migration you want to generate.
 Choose a descriptive name that reflects the change (e.g., `AddUserTable`, `RenameColumnX`, `AddIndexes`).
 
 
