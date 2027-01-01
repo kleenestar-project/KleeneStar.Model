@@ -20,7 +20,7 @@ Each provider assembly contains:
 
 ## Beta Phase
 
-Since the beta phase a database is carried from version to version. `20261229172220_InitialCreate` is the baseline: it is never regenerated, renamed or edited, and every change of the model adds a migration of its own that keeps the stored data. A migration that has been released stays as it is. What this means for an installation is described in `KleeneStar.Core/docs/kleenestar.recovery.md` (*Updating during the beta phase*).
+Since the beta phase a database is carried from version to version. `20270101220247_InitialCreate` is the baseline: it is never regenerated, renamed or edited, and every change of the model adds a migration of its own that keeps the stored data. A migration that has been released stays as it is. What this means for an installation is described in `KleeneStar.Core/docs/kleenestar.recovery.md` (*Updating during the beta phase*).
 
 ## Creating and Managing Migrations
 

@@ -140,7 +140,7 @@ namespace KleeneStar.Model
             using var db = CreateDbContext();
 
             return [.. query.Apply(db.Objects.AsNoTracking())
-                .Select(x => new ObjectText(x.Id, x.ClassId, x.Key, x.Summary, x.Description))];
+                .Select(x => new ObjectText(x.Id, x.ClassId, x.Key, x.Summary, x.Description, x.Updated))];
         }
 
         /// <summary>

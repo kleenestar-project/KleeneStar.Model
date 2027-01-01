@@ -11,5 +11,6 @@ namespace KleeneStar.Model
     /// <param name="Key">The key.</param>
     /// <param name="Summary">The title.</param>
     /// <param name="Description">The description as it is stored: an editor document, a workbook or a plain text.</param>
-    public sealed record ObjectText(Guid Id, Guid ClassId, string Key, string Summary, string Description);
+    /// <param name="Updated">When the object was changed last (UTC).</param>
+    public sealed record ObjectText(Guid Id, Guid ClassId, string Key, string Summary, string Description, DateTime Updated);
 }

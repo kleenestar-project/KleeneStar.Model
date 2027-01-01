@@ -69,6 +69,14 @@ namespace KleeneStar.Model.Configure
                     v => string.IsNullOrEmpty(v) ? new List<Guid>() : JsonSerializer.Deserialize<List<Guid>>(v, (JsonSerializerOptions)null),
                     comparer
                 );
+            builder.Property(x => x.KnowledgeClassIds)
+                .HasColumnName("KnowledgeClasses")
+                .HasConversion
+                (
+                    v => JsonSerializer.Serialize(v, (JsonSerializerOptions)null),
+                    v => string.IsNullOrEmpty(v) ? new List<Guid>() : JsonSerializer.Deserialize<List<Guid>>(v, (JsonSerializerOptions)null),
+                    comparer
+                );
             builder.Property(x => x.Created).HasColumnName("Created").IsRequired();
             builder.Property(x => x.Updated).HasColumnName("Updated").IsRequired();
             builder.HasIndex(x => x.Id).IsUnique();

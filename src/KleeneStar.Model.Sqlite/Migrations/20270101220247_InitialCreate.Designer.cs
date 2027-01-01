@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 [DbContext(typeof(KleeneStarDbContext))]
-[Migration("20261229172220_InitialCreate")]
-partial class _20261229172220_InitialCreate
+[Migration("20270101220247_InitialCreate")]
+partial class _20270101220247_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -5227,6 +5227,10 @@ partial class _20261229172220_InitialCreate
                     .HasMaxLength(64)
                     .HasColumnType("TEXT")
                     .HasColumnName("Key");
+
+                b.Property<string>("KnowledgeClassIds")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("KnowledgeClasses");
 
                 b.Property<string>("Name")
                     .IsRequired()

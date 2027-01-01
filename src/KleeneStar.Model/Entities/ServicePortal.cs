@@ -65,6 +65,12 @@ namespace KleeneStar.Model.Entities
         public List<Guid> GroupIds { get; set; } = [];
 
         /// <summary>
+        /// Gets or sets the document classes whose published articles form the knowledge base
+        /// of the portal; empty for a portal without one.
+        /// </summary>
+        public List<Guid> KnowledgeClassIds { get; set; } = [];
+
+        /// <summary>
         /// Gets or sets when the portal was created.
         /// </summary>
         public DateTime Created { get; set; }
