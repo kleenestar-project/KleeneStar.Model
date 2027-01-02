@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace KleeneStar.Model.Sqlite.Migrations;
 
 /// <inheritdoc />
-public partial class _20270101220247_InitialCreate : Migration
+public partial class _20270102083415_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -1505,6 +1505,32 @@ public partial class _20270101220247_InitialCreate : Migration
             });
 
         migrationBuilder.CreateTable(
+            name: "PluginSetting",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "INTEGER", nullable: false)
+                    .Annotation("Sqlite:Autoincrement", true),
+                Guid = table.Column<Guid>(type: "TEXT", maxLength: 36, nullable: false),
+                Plugin = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
+                Workspace = table.Column<Guid>(type: "TEXT", nullable: true),
+                Name = table.Column<string>(type: "TEXT", maxLength: 128, nullable: false),
+                Value = table.Column<string>(type: "TEXT", nullable: true),
+                UpdatedBy = table.Column<Guid>(type: "TEXT", nullable: true),
+                Created = table.Column<DateTime>(type: "TEXT", nullable: false),
+                Updated = table.Column<DateTime>(type: "TEXT", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_PluginSetting", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_PluginSetting_Workspace_Workspace",
+                    column: x => x.Workspace,
+                    principalTable: "Workspace",
+                    principalColumn: "Guid",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
             name: "Sprint",
             columns: table => new
             {
@@ -1713,6 +1739,7 @@ public partial class _20270101220247_InitialCreate : Migration
                 State = table.Column<int>(type: "INTEGER", nullable: false),
                 AccessModifier = table.Column<int>(type: "INTEGER", nullable: false),
                 AllowSelfApproval = table.Column<bool>(type: "INTEGER", nullable: false),
+                DecisiveFields = table.Column<string>(type: "TEXT", nullable: false),
                 RequestStatus = table.Column<Guid>(type: "TEXT", nullable: true),
                 ApprovedStatus = table.Column<Guid>(type: "TEXT", nullable: true),
                 RejectedStatus = table.Column<Guid>(type: "TEXT", nullable: true),
@@ -4339,6 +4366,23 @@ public partial class _20270101220247_InitialCreate : Migration
             unique: true);
 
         migrationBuilder.CreateIndex(
+            name: "IX_PluginSetting_Guid",
+            table: "PluginSetting",
+            column: "Guid",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_PluginSetting_Plugin_Workspace_Name",
+            table: "PluginSetting",
+            columns: new[] { "Plugin", "Workspace", "Name" },
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_PluginSetting_Workspace",
+            table: "PluginSetting",
+            column: "Workspace");
+
+        migrationBuilder.CreateIndex(
             name: "IX_Poll_Closed_Deadline",
             table: "Poll",
             columns: new[] { "Closed", "Deadline" });
@@ -4845,6 +4889,9 @@ public partial class _20270101220247_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "PermissionAssignment");
+
+        migrationBuilder.DropTable(
+            name: "PluginSetting");
 
         migrationBuilder.DropTable(
             name: "Poll");

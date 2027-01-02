@@ -173,6 +173,7 @@ namespace KleeneStar.Model.Transfer
             Owned("ImportDefinition", "WorkspaceId", "Workspace", new WorkspaceTransferReference("ClassId", "Class"), new WorkspaceTransferReference("CreatorId", "Identity")),
             Owned("ImportLink", "DefinitionId", "ImportDefinition", new WorkspaceTransferReference("ObjectId", "Object")),
             Owned("AppointmentCalendarSource", "WorkspaceId", "Workspace", new WorkspaceTransferReference("CreatedById", "Identity")),
+            Owned("PluginSetting", "WorkspaceId", "Workspace", new WorkspaceTransferReference("UpdatedById", "Identity")),
             Owned("KanbanBoard", "WorkspaceId", "Workspace"),
             Owned("KindDashboard", "WorkspaceId", "Workspace"),
 

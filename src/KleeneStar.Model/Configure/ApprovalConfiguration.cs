@@ -72,6 +72,11 @@ namespace KleeneStar.Model.Configure
                 .HasColumnName("AllowSelfApproval")
                 .IsRequired();
 
+            // the fields travel as one column: a JSON list of ids, read only with the policy
+            builder.Property(x => x.DecisiveFieldIds)
+                .HasColumnName("DecisiveFields")
+                .IsRequired();
+
             builder.Property(x => x.AccessModifier)
                 .HasColumnName("AccessModifier")
                 .IsRequired();

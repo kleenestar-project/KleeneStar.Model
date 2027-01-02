@@ -196,6 +196,15 @@ namespace KleeneStar.Model.Entities
         }
 
         /// <summary>
+        /// Copies the record, so whoever goes on with one does not change the other.
+        /// </summary>
+        /// <returns>The copy; what it refers to is shared.</returns>
+        internal Object Copy()
+        {
+            return (Object)MemberwiseClone();
+        }
+
+        /// <summary>
         /// Returns the summary, which a WQL condition on a reference to this record compares
         /// (<see cref="WqlTextAttribute"/>).
         /// </summary>

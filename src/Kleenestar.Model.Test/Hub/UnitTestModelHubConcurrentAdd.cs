@@ -257,6 +257,91 @@ namespace Kleenestar.Model.Test.Hub
         }
 
         /// <summary>
+        /// Tests that a setting of a plugin saved for the first time by several requests at once
+        /// is kept once. The index over plugin, workspace and name does not see to it for a
+        /// setting of the installation: two empty workspaces are different ones to it.
+        /// </summary>
+        /// <param name="installation">Whether the setting belongs to the installation rather
+        /// than to a workspace.</param>
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void PluginSettings(bool installation)
+        {
+            for (var round = 0; round < Rounds; round++)
+            {
+                // arrange
+                var name = $"setting{round}";
+                Guid? workspaceId = installation ? null : _workspaceId;
+
+                // act
+                AtOnce(x => ModelHub.SetPluginSetting("test.plugin", workspaceId, name, $"{x}", null));
+
+                // validation
+                var setting = Assert.Single(ModelHub.GetPluginSettings("test.plugin", name));
+                Assert.Equal(workspaceId, setting.WorkspaceId);
+                Assert.Equal(setting.Value, ModelHub.GetPluginSetting("test.plugin", workspaceId, name).Value);
+            }
+        }
+
+        /// <summary>
+        /// Tests on a real database which objects count as approved: those whose latest approval
+        /// that was not withdrawn is approved, unless a policy that had approved was asked again.
+        /// </summary>
+        [Fact]
+        public void ApprovedObjects()
+        {
+            // arrange
+            var (manager, budget) = (Guid.NewGuid(), Guid.NewGuid());
+            var number = 0;
+
+            Guid Ask(params (Guid Policy, ApprovalState State)[] approvals)
+            {
+                var objectId = AddObject(100 + number++);
+                using var db = ModelHub.CreateDbContext();
+
+                db.Approvals.AddRange(approvals.Select((x, i) => new Approval
+                {
+                    Id = Guid.NewGuid(),
+                    ObjectId = objectId,
+                    PolicyId = x.Policy,
+                    PolicyName = x.Policy == manager ? "Manager" : "Budget",
+                    Steps = "[]",
+                    State = x.State,
+                    RequestedById = _ownerId,
+                    Requested = DateTime.UtcNow.AddHours(i - 10),
+                    StepStarted = DateTime.UtcNow,
+                    Version = Guid.NewGuid()
+                }));
+                db.SaveChanges();
+
+                return objectId;
+            }
+
+            Guid[] approved =
+            [
+                Ask((manager, ApprovalState.Approved)),
+                Ask((manager, ApprovalState.Rejected), (manager, ApprovalState.Approved)),
+                Ask((manager, ApprovalState.Approved), (budget, ApprovalState.Cancelled)),
+                Ask((manager, ApprovalState.Approved), (manager, ApprovalState.Cancelled), (manager, ApprovalState.Approved))
+            ];
+            Guid[] others =
+            [
+                Ask(),
+                Ask((manager, ApprovalState.Pending)),
+                Ask((manager, ApprovalState.Approved), (manager, ApprovalState.Cancelled)),
+                Ask((manager, ApprovalState.Approved), (budget, ApprovalState.Rejected)),
+                Ask((manager, ApprovalState.Approved), (budget, ApprovalState.Approved), (manager, ApprovalState.Pending), (budget, ApprovalState.Approved)),
+                Ask((budget, ApprovalState.Approved), (manager, ApprovalState.Approved), (manager, ApprovalState.Cancelled))
+            ];
+
+            // act and validation
+            Assert.Equal(approved.Order(), ModelHub.GetApprovalObjectIds(ApprovalState.Approved).Order());
+            Assert.All(approved, x => Assert.True(ModelHub.IsApproved(x)));
+            Assert.All(others, x => Assert.False(ModelHub.IsApproved(x)));
+        }
+
+        /// <summary>
         /// Runs a write on several threads that start together, and fails when one of them does.
         /// </summary>
         /// <param name="write">The write, given the number of its thread.</param>

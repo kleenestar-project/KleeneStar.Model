@@ -147,14 +147,33 @@ namespace KleeneStar.Model
         /// Checks whether another object carries a value in a field.
         /// </summary>
         /// <param name="fieldId">The field.</param>
-        /// <param name="data">The value.</param>
+        /// <param name="spellings">The value in every form it may be stored in.</param>
         /// <param name="exceptObjectId">The object that may carry it.</param>
         /// <returns>True when it is taken.</returns>
-        public static bool IsValueTaken(Guid fieldId, string data, Guid exceptObjectId)
+        public static bool IsValueTaken(Guid fieldId, IReadOnlyCollection<string> spellings, Guid exceptObjectId)
         {
             using var db = CreateDbContext();
 
-            return db.Values.Any(x => x.FieldId == fieldId && x.Data == data && x.ObjectId != exceptObjectId);
+            return db.Values.Any(x => x.FieldId == fieldId && spellings.Contains(x.Data) && x.ObjectId != exceptObjectId);
+        }
+
+        /// <summary>
+        /// Returns the values other objects carry in a field that contain a fragment, for a
+        /// comparison the database cannot make.
+        /// </summary>
+        /// <param name="fieldId">The field.</param>
+        /// <param name="fragment">The fragment.</param>
+        /// <param name="exponents">Whether numbers written with an exponent are returned as well.</param>
+        /// <param name="exceptObjectId">The object left out.</param>
+        /// <returns>The values.</returns>
+        public static IReadOnlyList<string> GetValueData(Guid fieldId, string fragment, bool exponents, Guid exceptObjectId)
+        {
+            using var db = CreateDbContext();
+
+            return [.. db.Values
+                .Where(x => x.FieldId == fieldId && x.ObjectId != exceptObjectId && x.Data != null)
+                .Where(x => x.Data.Contains(fragment) || (exponents && (x.Data.Contains("e") || x.Data.Contains("E"))))
+                .Select(x => x.Data)];
         }
 
         /// <summary>

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using WebExpress.WebIndex.WebAttribute;
 
@@ -11,8 +12,10 @@ namespace KleeneStar.Model.Entities
     /// <remarks>
     /// <para>
     /// The steps are written as lines, one per step, in the order they are passed:
-    /// <c>&lt;name&gt;: &lt;any | all | n of&gt; &lt;approvers&gt; [if &lt;WQL&gt;] [within &lt;hours&gt;h]</c> -
-    /// approvers are accounts or <c>group:&lt;name&gt;</c>, the condition makes a step apply only
+    /// <c>&lt;name&gt;: &lt;any | all | n of&gt; &lt;approvers&gt; [else &lt;approvers&gt;] [if &lt;WQL&gt;] [within &lt;hours&gt;h]</c> -
+    /// approvers are accounts, <c>group:&lt;name&gt;</c>, or <c>@&lt;source&gt;</c> for somebody
+    /// determined when the approval is requested (<c>@supervisor</c>); <c>else</c> names who
+    /// reviews the request when nobody could be determined. The condition makes a step apply only
     /// to the objects it matches when the approval is requested.
     /// </para>
     /// <para>
@@ -80,6 +83,14 @@ namespace KleeneStar.Model.Entities
         /// by default: a change is not approved by the person who wants it.
         /// </summary>
         public bool AllowSelfApproval { get; set; }
+
+        /// <summary>
+        /// Gets or sets the fields an approval is given for. When one of them changes after the
+        /// approval was requested or granted, the approval no longer counts and is requested
+        /// again. Empty when no change matters.
+        /// </summary>
+        [WqlIgnore]
+        public List<Guid> DecisiveFieldIds { get; set; } = [];
 
         /// <summary>
         /// Gets or sets the state whose reaching requests an approval, or <c>null</c> when it is

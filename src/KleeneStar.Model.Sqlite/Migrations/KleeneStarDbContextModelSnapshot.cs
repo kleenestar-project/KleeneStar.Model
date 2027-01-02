@@ -15,7 +15,7 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270101220247_InitialCreate";
+    public override string LastMigrationId => "20270102083415_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -535,6 +535,11 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("CreatedById")
                     .HasColumnType("TEXT")
                     .HasColumnName("CreatedBy");
+
+                b.Property<string>("DecisiveFieldIds")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("DecisiveFields");
 
                 b.Property<string>("Description")
                     .HasColumnType("TEXT")
@@ -4661,6 +4666,63 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("PermissionAssignment");
             });
 
+        modelBuilder.Entity("KleeneStar.Model.Entities.PluginSetting", b =>
+            {
+                b.Property<int>("RawId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasColumnName("Id");
+
+                b.Property<DateTime>("Created")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Created");
+
+                b.Property<Guid>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Guid");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Name");
+
+                b.Property<string>("PluginId")
+                    .IsRequired()
+                    .HasMaxLength(128)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Plugin");
+
+                b.Property<DateTime>("Updated")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Updated");
+
+                b.Property<Guid?>("UpdatedById")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("UpdatedBy");
+
+                b.Property<string>("Value")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Value");
+
+                b.Property<Guid?>("WorkspaceId")
+                    .HasColumnType("TEXT")
+                    .HasColumnName("Workspace");
+
+                b.HasKey("RawId");
+
+                b.HasIndex("Id")
+                    .IsUnique();
+
+                b.HasIndex("WorkspaceId");
+
+                b.HasIndex("PluginId", "WorkspaceId", "Name")
+                    .IsUnique();
+
+                b.ToTable("PluginSetting");
+            });
+
         modelBuilder.Entity("KleeneStar.Model.Entities.Poll", b =>
             {
                 b.Property<int>("RawId")
@@ -7679,6 +7741,15 @@ partial class KleeneStarDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.SetNull);
 
                 b.Navigation("Group");
+            });
+
+        modelBuilder.Entity("KleeneStar.Model.Entities.PluginSetting", b =>
+            {
+                b.HasOne("KleeneStar.Model.Entities.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .HasPrincipalKey("Id")
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
         modelBuilder.Entity("KleeneStar.Model.Entities.Poll", b =>

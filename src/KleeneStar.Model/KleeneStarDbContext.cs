@@ -521,6 +521,11 @@ namespace KleeneStar.Model
         public DbSet<Webhook> Webhooks { get; set; }
 
         /// <summary>
+        /// Gets or sets the settings the plugins keep in the database.
+        /// </summary>
+        public DbSet<PluginSetting> PluginSettings { get; set; }
+
+        /// <summary>
         /// Gets or sets the approval policies.
         /// </summary>
         public DbSet<ApprovalPolicy> ApprovalPolicies { get; set; }

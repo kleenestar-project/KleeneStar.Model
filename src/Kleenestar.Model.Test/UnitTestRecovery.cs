@@ -73,7 +73,7 @@ namespace KleeneStar.Model.Test
         {
             using var db = ModelHub.CreateDbContext();
 
-            Assert.Equal("20270101220247_InitialCreate", db.Database.GetMigrations().First());
+            Assert.Equal("20270102083415_InitialCreate", db.Database.GetMigrations().First());
         }
 
         /// <summary>

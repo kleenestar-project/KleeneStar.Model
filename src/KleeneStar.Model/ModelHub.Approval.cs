@@ -78,6 +78,7 @@ namespace KleeneStar.Model
             stored.State = policy.State;
             stored.AccessModifier = policy.AccessModifier;
             stored.AllowSelfApproval = policy.AllowSelfApproval;
+            stored.DecisiveFieldIds = [.. policy.DecisiveFieldIds ?? []];
             stored.RequestStatusId = policy.RequestStatusId;
             stored.ApprovedStatusId = policy.ApprovedStatusId;
             stored.RejectedStatusId = policy.RejectedStatusId;
@@ -135,7 +136,8 @@ namespace KleeneStar.Model
         /// <summary>
         /// Returns the objects that have a pending approval, or whose latest approval ended in a
         /// state. A withdrawn approval says nothing about approved and rejected and is passed over
-        /// there.
+        /// there, unless it asked a policy again that had approved the object: see
+        /// <see cref="Approved"/>.
         /// </summary>
         /// <param name="state">The state.</param>
         /// <param name="policy">The name of the policy the approvals follow, ignoring case, or
@@ -157,6 +159,11 @@ namespace KleeneStar.Model
                 approvals = approvals.Where(x => names.Contains(x.PolicyName));
             }
 
+            if (state == ApprovalState.Approved)
+            {
+                return [.. Approved(approvals).Select(x => x.ObjectId).Distinct()];
+            }
+
             var matches = approvals.Where(x => x.State == state);
 
             if (state != ApprovalState.Pending)
@@ -167,6 +174,40 @@ namespace KleeneStar.Model
             }
 
             return [.. matches.Select(x => x.ObjectId).Distinct()];
+        }
+
+        /// <summary>
+        /// Determines whether an object is approved.
+        /// </summary>
+        /// <param name="objectId">The object.</param>
+        /// <returns><see langword="true"/> when its latest approval, withdrawn ones aside, is
+        /// approved and no policy that had approved it was asked again since.</returns>
+        public static bool IsApproved(Guid objectId)
+        {
+            using var db = CreateDbContext();
+
+            return Approved(db.Approvals.Where(x => x.ObjectId == objectId)).Any();
+        }
+
+        /// <summary>
+        /// Narrows approvals to those that make their object an approved one.
+        /// </summary>
+        /// <remarks>
+        /// Asking a policy again takes its approval back, until it approves again. The new
+        /// request may be pending, rejected or withdrawn: a requester who changed the amount
+        /// after the approval would otherwise get the former approval back by withdrawing the
+        /// request the change made, and the approval of another policy would cover for it.
+        /// </remarks>
+        /// <param name="approvals">The approvals to judge by.</param>
+        /// <returns>The approvals that count.</returns>
+        private static IQueryable<Approval> Approved(IQueryable<Approval> approvals)
+        {
+            return approvals
+                .Where(x => x.State == ApprovalState.Approved)
+                .Where(x => !approvals.Any(y => y.ObjectId == x.ObjectId && y.State != ApprovalState.Cancelled && y.Requested > x.Requested))
+                .Where(x => !approvals.Any(y => y.ObjectId == x.ObjectId && y.State != ApprovalState.Approved
+                    && approvals.Any(z => z.ObjectId == y.ObjectId && z.PolicyId == y.PolicyId && z.State == ApprovalState.Approved && z.Requested < y.Requested)
+                    && !approvals.Any(z => z.ObjectId == y.ObjectId && z.PolicyId == y.PolicyId && z.State == ApprovalState.Approved && z.Requested > y.Requested)));
         }
 
         /// <summary>
@@ -237,6 +278,7 @@ namespace KleeneStar.Model
             }
 
             stored.State = approval.State;
+            stored.Steps = approval.Steps;
             stored.CurrentStep = approval.CurrentStep;
             stored.StepStarted = approval.StepStarted;
             stored.Completed = approval.Completed;
