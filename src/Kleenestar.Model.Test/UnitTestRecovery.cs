@@ -1,6 +1,8 @@
 using KleeneStar.Model.Entities;
 using KleeneStar.Model.Settings;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace KleeneStar.Model.Test
 {
@@ -74,6 +76,47 @@ namespace KleeneStar.Model.Test
             using var db = ModelHub.CreateDbContext();
 
             Assert.Equal("20270102083415_InitialCreate", db.Database.GetMigrations().First());
+        }
+
+        /// <summary>
+        /// The responsibilities reach a database with organizations: these stay and name nobody
+        /// yet, and of the settings only the employee directory goes, whose place they take.
+        /// </summary>
+        [Fact]
+        public void Migrations_KeepOrganizationsAndRemoveTheEmployeeDirectory()
+        {
+            using var db = ModelHub.CreateDbContext();
+            var (organizationId, memberId) = (Guid.NewGuid(), Guid.NewGuid());
+
+            db.GetService<IMigrator>().Migrate("20270102083415_InitialCreate");
+            db.Database.ExecuteSql($"""INSERT INTO "Organization" ("Guid", "Name", "Tenants", "Groups", "Identities", "Created", "Updated") VALUES ({organizationId}, 'Sales', '[]', '[]', {$"[\"{memberId}\"]"}, {DateTime.UtcNow}, {DateTime.UtcNow})""");
+
+            foreach (var (plugin, name) in new[] { ("kleenestar.core", "employees"), ("kleenestar.core", "other"), ("kleenestar.inventory", "employees") })
+            {
+                db.Database.ExecuteSql($"""INSERT INTO "PluginSetting" ("Guid", "Plugin", "Name", "Value", "Created", "Updated") VALUES ({Guid.NewGuid()}, {plugin}, {name}, {"{}"}, {DateTime.UtcNow}, {DateTime.UtcNow})""");
+            }
+
+            db.Database.Migrate();
+
+            var stored = Assert.Single(db.Organizations.AsNoTracking());
+
+            Assert.Equal((organizationId, "Sales"), (stored.Id, stored.Name));
+            Assert.Equal([memberId], stored.IdentityIds);
+            Assert.Empty(stored.Responsibilities);
+            Assert.Empty(stored.Codes);
+            Assert.Equal([("kleenestar.core", "other"), ("kleenestar.inventory", "employees")], db.PluginSettings.AsNoTracking().OrderBy(x => x.PluginId).Select(x => ValueTuple.Create(x.PluginId, x.Name)));
+
+            // and what is entered afterwards is kept, also when it is changed
+            stored.Codes = ["4711"];
+            stored.Responsibilities = [new OrganizationResponsibility { Function = OrganizationResponsibility.Head, IdentityIds = [memberId] }];
+            ModelHub.Update(stored);
+            stored.Responsibilities[0].GroupIds.Add(organizationId);
+            ModelHub.Update(stored);
+
+            var changed = Assert.Single(ModelHub.GetOrganizations());
+
+            Assert.Equal(["4711"], changed.Codes);
+            Assert.Equal((memberId, organizationId), (changed.Responsibilities[0].IdentityIds[0], changed.Responsibilities[0].GroupIds[0]));
         }
 
         /// <summary>

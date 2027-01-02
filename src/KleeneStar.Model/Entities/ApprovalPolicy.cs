@@ -14,7 +14,8 @@ namespace KleeneStar.Model.Entities
     /// The steps are written as lines, one per step, in the order they are passed:
     /// <c>&lt;name&gt;: &lt;any | all | n of&gt; &lt;approvers&gt; [else &lt;approvers&gt;] [if &lt;WQL&gt;] [within &lt;hours&gt;h]</c> -
     /// approvers are accounts, <c>group:&lt;name&gt;</c>, or <c>@&lt;source&gt;</c> for somebody
-    /// determined when the approval is requested (<c>@supervisor</c>); <c>else</c> names who
+    /// determined when the approval is requested (<c>@supervisor</c>, the head of the
+    /// applicant's unit, or <c>@responsible:Budget</c>); <c>else</c> names who
     /// reviews the request when nobody could be determined. The condition makes a step apply only
     /// to the objects it matches when the approval is requested.
     /// </para>

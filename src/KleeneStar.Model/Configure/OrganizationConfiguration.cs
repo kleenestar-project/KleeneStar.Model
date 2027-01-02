@@ -27,6 +27,14 @@ namespace KleeneStar.Model.Configure
                 v => v == null ? new List<Guid>() : v.ToList()
             );
 
+            // compared and copied as what is stored, since the entries are changed in place
+            var responsibilities = new ValueComparer<List<OrganizationResponsibility>>
+            (
+                (a, b) => JsonSerializer.Serialize(a, (JsonSerializerOptions)null) == JsonSerializer.Serialize(b, (JsonSerializerOptions)null),
+                v => JsonSerializer.Serialize(v, (JsonSerializerOptions)null).GetHashCode(),
+                v => JsonSerializer.Deserialize<List<OrganizationResponsibility>>(JsonSerializer.Serialize(v, (JsonSerializerOptions)null), (JsonSerializerOptions)null)
+            );
+
             builder.ToTable("Organization");
             builder.HasKey(x => x.RawId);
             builder.Property(x => x.RawId).HasColumnName("Id").ValueGeneratedOnAdd();
@@ -56,6 +64,16 @@ namespace KleeneStar.Model.Configure
                     v => JsonSerializer.Serialize(v, (JsonSerializerOptions)null),
                     v => string.IsNullOrEmpty(v) ? new List<Guid>() : JsonSerializer.Deserialize<List<Guid>>(v, (JsonSerializerOptions)null),
                     comparer
+                );
+            builder.Property(x => x.Codes).HasColumnName("Codes").IsRequired();
+            builder.Property(x => x.Responsibilities)
+                .HasColumnName("Responsibilities")
+                .IsRequired()
+                .HasConversion
+                (
+                    v => JsonSerializer.Serialize(v, (JsonSerializerOptions)null),
+                    v => string.IsNullOrEmpty(v) ? new List<OrganizationResponsibility>() : JsonSerializer.Deserialize<List<OrganizationResponsibility>>(v, (JsonSerializerOptions)null),
+                    responsibilities
                 );
             builder.Property(x => x.ParentId).HasColumnName("Parent");
             builder.Property(x => x.Created).HasColumnName("Created").IsRequired();
